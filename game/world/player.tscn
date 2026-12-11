@@ -1,0 +1,159 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Script" path="res://game/world/player.gd" id="1_player"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_player"]
+radius = 0.12
+height = 0.4
+
+[sub_resource type="Shader" id="Shader_contact"]
+code = "shader_type spatial;
+render_mode unshaded, shadows_disabled;
+
+void fragment() {
+	float distance_to_center = length(UV * 2.0 - 1.0);
+	ALBEDO = vec3(0.018, 0.035, 0.042);
+	ALPHA = (1.0 - smoothstep(0.18, 0.96, distance_to_center)) * 0.66;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_contact"]
+shader = SubResource("Shader_contact")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_contact"]
+material = SubResource("ShaderMaterial_contact")
+size = Vector2(0.58, 0.48)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cloak"]
+albedo_color = Color(0.16, 0.53, 0.48, 1)
+roughness = 0.92
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hat"]
+albedo_color = Color(0.18, 0.39, 0.42, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_brass"]
+albedo_color = Color(0.88, 0.59, 0.28, 1)
+roughness = 0.72
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pale"]
+albedo_color = Color(0.95, 0.83, 0.64, 1)
+roughness = 0.84
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_leather"]
+albedo_color = Color(0.32, 0.19, 0.11, 1)
+roughness = 0.9
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cloak"]
+material = SubResource("StandardMaterial3D_cloak")
+top_radius = 0.077
+bottom_radius = 0.145
+height = 0.31
+radial_segments = 8
+rings = 0
+
+[sub_resource type="SphereMesh" id="SphereMesh_face"]
+material = SubResource("StandardMaterial3D_pale")
+radius = 0.087
+height = 0.173
+radial_segments = 10
+rings = 5
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_brim"]
+material = SubResource("StandardMaterial3D_hat")
+top_radius = 0.181
+bottom_radius = 0.19
+height = 0.037
+radial_segments = 12
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hat"]
+material = SubResource("StandardMaterial3D_hat")
+top_radius = 0.021
+bottom_radius = 0.124
+height = 0.208
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_band"]
+material = SubResource("StandardMaterial3D_brass")
+top_radius = 0.109
+bottom_radius = 0.124
+height = 0.028
+radial_segments = 8
+rings = 0
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_staff"]
+material = SubResource("StandardMaterial3D_leather")
+top_radius = 0.018
+bottom_radius = 0.013
+height = 0.43
+radial_segments = 6
+rings = 0
+
+[sub_resource type="SphereMesh" id="SphereMesh_charm"]
+material = SubResource("StandardMaterial3D_brass")
+radius = 0.039
+height = 0.104
+radial_segments = 6
+rings = 3
+
+[sub_resource type="BoxMesh" id="BoxMesh_shoe"]
+material = SubResource("StandardMaterial3D_leather")
+size = Vector3(0.066, 0.06, 0.115)
+
+[node name="Player" type="CharacterBody3D"]
+collision_layer = 2
+motion_mode = 1
+script = ExtResource("1_player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.2, 0)
+shape = SubResource("CapsuleShape3D_player")
+
+[node name="ContactShadow" type="MeshInstance3D" parent="."]
+position = Vector3(0.015, 0.022, 0.01)
+cast_shadow = 0
+mesh = SubResource("PlaneMesh_contact")
+
+[node name="Mage" type="Node3D" parent="."]
+
+[node name="LeftShoe" type="MeshInstance3D" parent="Mage"]
+position = Vector3(-0.06, 0.033, 0.029)
+mesh = SubResource("BoxMesh_shoe")
+
+[node name="RightShoe" type="MeshInstance3D" parent="Mage"]
+position = Vector3(0.06, 0.033, 0.029)
+mesh = SubResource("BoxMesh_shoe")
+
+[node name="Cloak" type="MeshInstance3D" parent="Mage"]
+position = Vector3(0, 0.198, 0)
+mesh = SubResource("CylinderMesh_cloak")
+
+[node name="Face" type="MeshInstance3D" parent="Mage"]
+position = Vector3(0, 0.357, 0.026)
+mesh = SubResource("SphereMesh_face")
+
+[node name="HatBrim" type="MeshInstance3D" parent="Mage"]
+position = Vector3(0, 0.436, 0)
+mesh = SubResource("CylinderMesh_brim")
+
+[node name="HatCrown" type="MeshInstance3D" parent="Mage"]
+position = Vector3(0.009, 0.555, 0)
+rotation = Vector3(0, 0, -0.09)
+mesh = SubResource("CylinderMesh_hat")
+
+[node name="HatBand" type="MeshInstance3D" parent="Mage"]
+position = Vector3(0, 0.469, 0)
+mesh = SubResource("CylinderMesh_band")
+
+[node name="Staff" type="Node3D" parent="Mage"]
+position = Vector3(0.151, 0.04, 0.062)
+rotation = Vector3(0, 0, -0.09)
+
+[node name="Shaft" type="MeshInstance3D" parent="Mage/Staff"]
+position = Vector3(0, 0.215, 0)
+mesh = SubResource("CylinderMesh_staff")
+
+[node name="Charm" type="MeshInstance3D" parent="Mage/Staff"]
+position = Vector3(0, 0.455, 0)
+mesh = SubResource("SphereMesh_charm")

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/content/pulse_spell_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+damage = 4
+radius_by_level = Array[float]([0.9, 1.2, 1.2])
+cooldown_by_level = Array[float]([3.0, 3.0, 2.4])
+chill_seconds = 2.0
+chilled_speed_factor = 0.7

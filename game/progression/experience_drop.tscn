@@ -1,0 +1,22 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/progression/experience_drop.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Crystal"]
+shading_mode = 0
+albedo_color = Color(0.63, 0.95, 0.37, 1)
+
+[sub_resource type="SphereMesh" id="Gem"]
+material = SubResource("Crystal")
+radius = 0.092
+height = 0.28
+radial_segments = 4
+rings = 1
+
+[node name="ExperienceDrop" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Gem" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.17, 0)
+rotation = Vector3(0, 0.785398, 0.21)
+mesh = SubResource("Gem")

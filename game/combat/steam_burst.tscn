@@ -1,0 +1,48 @@
+[gd_scene load_steps=5 format=3]
+
+[sub_resource type="StandardMaterial3D" id="VaporGround"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.84, 1, 0.96, 0.64)
+
+[sub_resource type="CylinderMesh" id="Octagon"]
+material = SubResource("VaporGround")
+top_radius = 1.0
+bottom_radius = 1.0
+height = 0.025
+radial_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Vapor"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(0.91, 1, 1, 0.75)
+
+[sub_resource type="SphereMesh" id="Puff"]
+material = SubResource("Vapor")
+radius = 0.26
+height = 0.43
+radial_segments = 9
+rings = 4
+
+[node name="SteamBurst" type="Node3D"]
+
+[node name="Wave" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.063, 0)
+rotation = Vector3(0, 0.392699, 0)
+cast_shadow = 0
+mesh = SubResource("Octagon")
+
+[node name="PuffA" type="MeshInstance3D" parent="."]
+position = Vector3(-0.36, 0.34, 0.10)
+cast_shadow = 0
+mesh = SubResource("Puff")
+
+[node name="PuffB" type="MeshInstance3D" parent="."]
+position = Vector3(0.16, 0.58, -0.18)
+cast_shadow = 0
+mesh = SubResource("Puff")
+
+[node name="PuffC" type="MeshInstance3D" parent="."]
+position = Vector3(0.40, 0.28, 0.26)
+cast_shadow = 0
+mesh = SubResource("Puff")

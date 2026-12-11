@@ -1,0 +1,116 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://game/world/chaser.gd" id="1"]
+
+[sub_resource type="CapsuleShape3D" id="Shape"]
+radius = 0.19
+height = 0.44
+
+[sub_resource type="StandardMaterial3D" id="Skin"]
+albedo_color = Color(0.53, 0.15, 0.10, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="HitFlash"]
+shading_mode = 0
+albedo_color = Color(1, 0.85, 0.62, 1)
+
+[sub_resource type="SphereMesh" id="Body"]
+material = SubResource("Skin")
+radius = 0.20
+height = 0.32
+radial_segments = 7
+rings = 3
+
+[sub_resource type="StandardMaterial3D" id="MaskMaterial"]
+albedo_color = Color(0.24, 0.065, 0.05, 1)
+roughness = 0.88
+
+[sub_resource type="BoxMesh" id="Mask"]
+material = SubResource("MaskMaterial")
+size = Vector3(0.27, 0.10, 0.09)
+
+[sub_resource type="StandardMaterial3D" id="EyeMaterial"]
+shading_mode = 0
+albedo_color = Color(1, 0.74, 0.40, 1)
+
+[sub_resource type="BoxMesh" id="Eye"]
+material = SubResource("EyeMaterial")
+size = Vector3(0.051, 0.032, 0.025)
+
+[sub_resource type="CylinderMesh" id="Horn"]
+material = SubResource("MaskMaterial")
+top_radius = 0.01
+bottom_radius = 0.051
+height = 0.17
+radial_segments = 5
+
+[sub_resource type="StandardMaterial3D" id="ChillTint"]
+shading_mode = 0
+albedo_color = Color(0.50, 0.94, 1.0, 1)
+
+[sub_resource type="StandardMaterial3D" id="BurnTint"]
+shading_mode = 0
+albedo_color = Color(1.0, 0.49, 0.14, 1)
+
+[sub_resource type="BoxMesh" id="ChillMark"]
+material = SubResource("ChillTint")
+size = Vector3(0.11, 0.11, 0.11)
+
+[sub_resource type="SphereMesh" id="BurnMark"]
+material = SubResource("BurnTint")
+radius = 0.074
+height = 0.21
+radial_segments = 6
+rings = 2
+
+[node name="Chaser" type="CharacterBody3D"]
+collision_layer = 4
+collision_mask = 5
+motion_mode = 1
+axis_lock_linear_y = true
+script = ExtResource("1")
+
+[node name="Collider" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.22, 0)
+shape = SubResource("Shape")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.166, 0)
+mesh = SubResource("Body")
+material_overlay = SubResource("HitFlash")
+
+[node name="Mask" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.18, 0.163)
+mesh = SubResource("Mask")
+
+[node name="EyeLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.069, 0.194, 0.21)
+mesh = SubResource("Eye")
+
+[node name="EyeRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.069, 0.194, 0.21)
+mesh = SubResource("Eye")
+
+[node name="HornLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.125, 0.317, 0.022)
+rotation = Vector3(-0.17, 0, 0.35)
+mesh = SubResource("Horn")
+
+[node name="HornRight" type="MeshInstance3D" parent="."]
+position = Vector3(0.125, 0.317, 0.022)
+rotation = Vector3(-0.17, 0, -0.35)
+mesh = SubResource("Horn")
+
+[node name="ChillMark" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(-0.15, 0.47, 0)
+rotation = Vector3(0.35, 0.0, 0.785398)
+cast_shadow = 0
+mesh = SubResource("ChillMark")
+
+[node name="BurnMark" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0.15, 0.49, 0)
+rotation = Vector3(0.18, 0.0, -0.19)
+cast_shadow = 0
+mesh = SubResource("BurnMark")

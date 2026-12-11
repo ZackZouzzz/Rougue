@@ -1,0 +1,64 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://game/run/run.gd" id="1_run"]
+[ext_resource type="Script" path="res://game/world/graybox_arena.gd" id="2_arena"]
+[ext_resource type="PackedScene" path="res://game/world/player.tscn" id="3_player"]
+[ext_resource type="Script" path="res://game/world/spawn_director.gd" id="4_director"]
+[ext_resource type="Script" path="res://game/combat/player_health.gd" id="5_health"]
+[ext_resource type="Script" path="res://game/combat/spell_combat.gd" id="6_combat"]
+[ext_resource type="Script" path="res://game/progression/run_progression.gd" id="7_progression"]
+[ext_resource type="PackedScene" path="res://game/world/lamp_objective.tscn" id="8_objective"]
+
+[sub_resource type="Environment" id="Environment_arena"]
+background_mode = 1
+background_color = Color(0.043, 0.065, 0.08, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.68, 0.81, 0.9, 1)
+ambient_light_energy = 0.62
+reflected_light_source = 1
+
+[node name="Run" type="Node3D"]
+script = ExtResource("1_run")
+time_limit_seconds = 180
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_arena")
+
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.95, -0.62, 0)
+light_color = Color(1, 0.91, 0.76, 1)
+light_energy = 0.95
+shadow_enabled = true
+directional_shadow_max_distance = 24.0
+
+[node name="Arena" type="StaticBody3D" parent="."]
+collision_mask = 0
+script = ExtResource("2_arena")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+
+[node name="PlayerHealth" type="Node" parent="."]
+script = ExtResource("5_health")
+
+[node name="Enemies" type="Node3D" parent="."]
+script = ExtResource("4_director")
+
+[node name="SpellCombat" type="Node3D" parent="."]
+script = ExtResource("6_combat")
+
+[node name="Bolts" type="Node3D" parent="SpellCombat"]
+
+[node name="Effects" type="Node3D" parent="SpellCombat"]
+
+[node name="Experience" type="Node3D" parent="."]
+script = ExtResource("7_progression")
+
+[node name="LampObjective" parent="." instance=ExtResource("8_objective")]
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 8.19152, 5.73576)
+rotation = Vector3(-0.959931, 0, 0)
+projection = 1
+current = true
+size = 6.4
+far = 45.0

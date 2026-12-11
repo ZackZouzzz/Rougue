@@ -1,0 +1,38 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/combat/straight_projectile.gd" id="1"]
+
+[sub_resource type="StandardMaterial3D" id="Flame"]
+shading_mode = 0
+albedo_color = Color(1, 0.38, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="Core"]
+shading_mode = 0
+albedo_color = Color(1, 0.92, 0.63, 1)
+
+[sub_resource type="SphereMesh" id="Tip"]
+material = SubResource("Core")
+radius = 0.054
+height = 0.108
+radial_segments = 8
+rings = 4
+
+[sub_resource type="CylinderMesh" id="Tail"]
+material = SubResource("Flame")
+top_radius = 0.0
+bottom_radius = 0.066
+height = 0.37
+radial_segments = 6
+
+[node name="FireBolt" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, -0.17)
+rotation = Vector3(-1.570796, 0, 0)
+cast_shadow = 0
+mesh = SubResource("Tail")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Tip")

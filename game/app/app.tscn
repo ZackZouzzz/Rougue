@@ -1,0 +1,459 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://game/app/app.gd" id="1_app"]
+
+[sub_resource type="Gradient" id="Gradient_menu"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(0.118, 0.164, 0.155, 1, 0.071, 0.099, 0.109, 1, 0.028, 0.042, 0.055, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_menu"]
+gradient = SubResource("Gradient_menu")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.4)
+fill_to = Vector2(1, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_button"]
+content_margin_left = 18.0
+content_margin_top = 7.0
+content_margin_right = 18.0
+content_margin_bottom = 7.0
+bg_color = Color(0.105, 0.151, 0.166, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.359, 0.472, 0.475, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hover"]
+bg_color = Color(0.173, 0.238, 0.242, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.642, 0.736, 0.694, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pressed"]
+bg_color = Color(0.073, 0.105, 0.119, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.642, 0.736, 0.694, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_focus"]
+draw_center = false
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.898, 0.731, 0.458, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="Theme" id="Theme_app"]
+default_font_size = 18
+Button/colors/font_color = Color(0.905, 0.937, 0.925, 1)
+Button/colors/font_focus_color = Color(1, 0.949, 0.815, 1)
+Button/styles/normal = SubResource("StyleBoxFlat_button")
+Button/styles/hover = SubResource("StyleBoxFlat_hover")
+Button/styles/pressed = SubResource("StyleBoxFlat_pressed")
+Button/styles/focus = SubResource("StyleBoxFlat_focus")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hint"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.035, 0.058, 0.068, 0.95)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_track"]
+bg_color = Color(0.035, 0.058, 0.068, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(0.85, 0.39, 0.27, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_summary"]
+content_margin_left = 30.0
+content_margin_top = 25.0
+content_margin_right = 30.0
+content_margin_bottom = 27.0
+bg_color = Color(0.069, 0.105, 0.119, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.359, 0.472, 0.475, 1)
+corner_radius_top_left = 9
+corner_radius_top_right = 9
+corner_radius_bottom_right = 9
+corner_radius_bottom_left = 9
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_xp_fill"]
+bg_color = Color(0.63, 0.86, 0.36, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_charge_fill"]
+bg_color = Color(0.94, 0.69, 0.32, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="App" type="Node"]
+process_mode = 3
+script = ExtResource("1_app")
+
+[node name="RunContainer" type="Node3D" parent="."]
+process_mode = 1
+
+[node name="UI" type="CanvasLayer" parent="."]
+
+[node name="MainMenu" type="Control" parent="UI"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_app")
+
+[node name="Background" type="TextureRect" parent="UI/MainMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("GradientTexture2D_menu")
+expand_mode = 1
+
+[node name="Center" type="CenterContainer" parent="UI/MainMenu"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Actions" type="VBoxContainer" parent="UI/MainMenu/Center"]
+custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
+theme_override_constants/separation = 28
+
+[node name="Title" type="Label" parent="UI/MainMenu/Center/Actions"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.993, 0.907, 0.719, 1)
+theme_override_font_sizes/font_size = 54
+text = "守灯人"
+horizontal_alignment = 1
+
+[node name="Start" type="Button" parent="UI/MainMenu/Center/Actions"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 22
+text = "开始"
+
+[node name="Practice" type="Button" parent="UI/MainMenu/Center/Actions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "末段充能练习"
+
+[node name="RunHUD" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_app")
+
+[node name="Margin" type="MarginContainer" parent="UI/RunHUD"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 18
+
+[node name="Row" type="HBoxContainer" parent="UI/RunHUD/Margin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ControlsHint" type="Label" parent="UI/RunHUD/Margin/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+text = "WASD 移动"
+
+[node name="Health" type="VBoxContainer" parent="UI/RunHUD/Margin/Row"]
+custom_minimum_size = Vector2(132, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Status" type="Label" parent="UI/RunHUD/Margin/Row/Health"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
+[node name="Bar" type="ProgressBar" parent="UI/RunHUD/Margin/Row/Health"]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_health_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+
+[node name="Defeated" type="Label" parent="UI/RunHUD/Margin/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
+[node name="Experience" type="VBoxContainer" parent="UI/RunHUD/Margin/Row"]
+custom_minimum_size = Vector2(130, 0)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Status" type="Label" parent="UI/RunHUD/Margin/Row/Experience"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
+[node name="Bar" type="ProgressBar" parent="UI/RunHUD/Margin/Row/Experience"]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_health_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_xp_fill")
+
+[node name="Spacer" type="Control" parent="UI/RunHUD/Margin/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Pause" type="Button" parent="UI/RunHUD/Margin/Row"]
+custom_minimum_size = Vector2(114, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "暂停  Esc"
+
+[node name="ReturnToMenu" type="Button" parent="UI/RunHUD/Margin/Row"]
+custom_minimum_size = Vector2(112, 42)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回菜单"
+
+[node name="Objective" type="VBoxContainer" parent="UI/RunHUD"]
+offset_left = 18.0
+offset_top = 80.0
+custom_minimum_size = Vector2(236, 0)
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Status" type="Label" parent="UI/RunHUD/Objective"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
+[node name="Charge" type="ProgressBar" parent="UI/RunHUD/Objective"]
+custom_minimum_size = Vector2(0, 7)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_health_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_charge_fill")
+
+[node name="Hint" type="Label" parent="UI/RunHUD/Objective"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
+[node name="DebugInfo" type="Label" parent="UI/RunHUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 18.0
+offset_top = -57.0
+offset_bottom = -18.0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
+[node name="Spells" type="Label" parent="UI/RunHUD"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -57.0
+offset_right = -18.0
+offset_bottom = -18.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
+[node name="RunOverlay" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_app")
+
+[node name="Dim" type="ColorRect" parent="UI/RunOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.025, 0.036, 0.045, 0.63)
+
+[node name="Center" type="CenterContainer" parent="UI/RunOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/RunOverlay/Center"]
+custom_minimum_size = Vector2(296, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_summary")
+
+[node name="Actions" type="VBoxContainer" parent="UI/RunOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="UI/RunOverlay/Center/Panel/Actions"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.993, 0.907, 0.719, 1)
+horizontal_alignment = 1
+
+[node name="Summary" type="Label" parent="UI/RunOverlay/Center/Panel/Actions"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.875, 0.87, 1)
+theme_override_constants/line_spacing = 5
+horizontal_alignment = 1
+
+[node name="Resume" type="Button" parent="UI/RunOverlay/Center/Panel/Actions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "继续"
+
+[node name="Restart" type="Button" parent="UI/RunOverlay/Center/Panel/Actions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "重新开始"
+
+[node name="ReturnToMenu" type="Button" parent="UI/RunOverlay/Center/Panel/Actions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回菜单"
+
+[node name="UpgradeOverlay" type="Control" parent="UI"]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_app")
+
+[node name="Dim" type="ColorRect" parent="UI/UpgradeOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.025, 0.036, 0.045, 0.60)
+
+[node name="Center" type="CenterContainer" parent="UI/UpgradeOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="UI/UpgradeOverlay/Center"]
+custom_minimum_size = Vector2(386, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_summary")
+
+[node name="Cards" type="VBoxContainer" parent="UI/UpgradeOverlay/Center/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="UI/UpgradeOverlay/Center/Panel/Cards"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.993, 0.907, 0.719, 1)
+horizontal_alignment = 1
+
+[node name="Option1" type="Button" parent="UI/UpgradeOverlay/Center/Panel/Cards"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+
+[node name="Option2" type="Button" parent="UI/UpgradeOverlay/Center/Panel/Cards"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+
+[node name="Option3" type="Button" parent="UI/UpgradeOverlay/Center/Panel/Cards"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+mouse_default_cursor_shape = 2
