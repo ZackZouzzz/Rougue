@@ -5,6 +5,7 @@ const EnemyStatus = preload("res://game/combat/enemy_status.gd")
 @export var move_speed: float = 1.05
 @export var contact_damage: int = 10
 @export var max_health: int = 20
+@export var damage_source: StringName = &"chaser"
 
 var entity_id: int
 var status := EnemyStatus.new()

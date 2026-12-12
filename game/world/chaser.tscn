@@ -81,24 +81,29 @@ material_overlay = SubResource("HitFlash")
 
 [node name="Mask" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.18, 0.163)
+cast_shadow = 0
 mesh = SubResource("Mask")
 
 [node name="EyeLeft" type="MeshInstance3D" parent="."]
 position = Vector3(-0.069, 0.194, 0.21)
+cast_shadow = 0
 mesh = SubResource("Eye")
 
 [node name="EyeRight" type="MeshInstance3D" parent="."]
 position = Vector3(0.069, 0.194, 0.21)
+cast_shadow = 0
 mesh = SubResource("Eye")
 
 [node name="HornLeft" type="MeshInstance3D" parent="."]
 position = Vector3(-0.125, 0.317, 0.022)
 rotation = Vector3(-0.17, 0, 0.35)
+cast_shadow = 0
 mesh = SubResource("Horn")
 
 [node name="HornRight" type="MeshInstance3D" parent="."]
 position = Vector3(0.125, 0.317, 0.022)
 rotation = Vector3(-0.17, 0, -0.35)
+cast_shadow = 0
 mesh = SubResource("Horn")
 
 [node name="ChillMark" type="MeshInstance3D" parent="."]

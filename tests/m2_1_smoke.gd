@@ -20,6 +20,7 @@ func _verify() -> void:
 
 	await _verify_pickup(run, director)
 	await _verify_levels(run)
+	_verify_pickup_across_cells(run)
 	_click_button(current_scene.get_node(RETURN_BUTTON) as Button)
 	await process_frame
 	await process_frame
@@ -46,6 +47,25 @@ func _verify_pickup(run: Run, director: SpawnDirector) -> void:
 		"Walking within range consumes the drop and grants XP exactly once")
 	await _wait_ticks(6)
 	_check(progress.experience == 1, "Remaining at the pickup position adds no further XP")
+
+
+func _verify_pickup_across_cells(run: Run) -> void:
+	var progress := run.progression
+	var previous := progress.experience
+	for index in 72:
+		progress.drop_experience(Vector3(2.0 + index * 0.01, 0.0, 3.0), 1)
+	progress.drop_experience(Vector3(-0.08, 0.0, 0.08), 2)
+	progress.drop_experience(Vector3(0.08, 0.0, -0.08), 3)
+	progress.drop_experience(Vector3(-0.7, 0.0, -0.7), 4)
+	progress.collect_near(Vector3.ZERO)
+	progress.collect_near(Vector3.ZERO)
+	_check(progress.experience == previous + 5 and progress.get_child_count() == 73,
+		"Nearby drops across cell boundaries are collected once and distant XP stays")
+	var instances := progress._experience_field.multimesh
+	if instances != null:
+		var tail_position := instances.get_instance_transform(72).origin
+		_check(instances.visible_instance_count == 73 and tail_position.is_equal_approx(Vector3(-0.7, 0.17, -0.7)),
+			"Batch growth and swap removal preserve the positions of surviving crystals")
 
 
 func _verify_levels(run: Run) -> void:

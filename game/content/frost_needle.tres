@@ -1,0 +1,12 @@
+[gd_resource type="Resource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/content/straight_spell_def.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+element = 2
+cooldown_seconds = 1.5
+range_units = 4.2
+speed_units_s = 6.5
+damage_by_level = Array[int]([5, 8, 8])
+pierce_by_level = Array[int]([0, 0, 1])

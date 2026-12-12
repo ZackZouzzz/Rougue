@@ -7,10 +7,12 @@ const WALL_HEIGHT := 0.24
 const VISIBLE_WALL_HEIGHT := 0.16
 const FloorShader = preload("res://game/world/arena_floor.gdshader")
 
+@export var half_size := HALF_SIZE
+
 
 func _ready() -> void:
 	var floor_mesh := PlaneMesh.new()
-	floor_mesh.size = HALF_SIZE * 2.0
+	floor_mesh.size = half_size * 2.0
 	var floor_material := ShaderMaterial.new()
 	floor_material.shader = FloorShader
 	_add_mesh(floor_mesh, floor_material, Vector3.ZERO)
@@ -19,7 +21,7 @@ func _ready() -> void:
 	var wall_stone := _stone_material(Color("#495c64"))
 	var copper := _stone_material(Color("#806647"))
 	var arena_base := BoxMesh.new()
-	arena_base.size = Vector3(HALF_SIZE.x * 2.0 + 0.92, 0.24, HALF_SIZE.y * 2.0 + 0.92)
+	arena_base.size = Vector3(half_size.x * 2.0 + 0.92, 0.24, half_size.y * 2.0 + 0.92)
 	_add_mesh(arena_base, stone, Vector3(0.0, -0.126, 0.0))
 
 	var spawn_marker := CylinderMesh.new()
@@ -29,9 +31,9 @@ func _ready() -> void:
 	spawn_marker.height = 0.064
 	_add_mesh(spawn_marker, wall_stone, Vector3(0.0, -0.012, 0.0))
 
-	var across_x := Vector3(HALF_SIZE.x * 2.0 + WALL_THICKNESS * 2.0, WALL_HEIGHT, WALL_THICKNESS)
-	var across_z := Vector3(WALL_THICKNESS, WALL_HEIGHT, HALF_SIZE.y * 2.0)
-	var wall_center := HALF_SIZE + Vector2.ONE * WALL_THICKNESS * 0.5
+	var across_x := Vector3(half_size.x * 2.0 + WALL_THICKNESS * 2.0, WALL_HEIGHT, WALL_THICKNESS)
+	var across_z := Vector3(WALL_THICKNESS, WALL_HEIGHT, half_size.y * 2.0)
+	var wall_center := half_size + Vector2.ONE * WALL_THICKNESS * 0.5
 	for side in [-1.0, 1.0]:
 		_add_wall(Vector3(0.0, WALL_HEIGHT * 0.5, side * wall_center.y), across_x, wall_stone, copper)
 		_add_wall(Vector3(side * wall_center.x, WALL_HEIGHT * 0.5, 0.0), across_z, wall_stone, copper)

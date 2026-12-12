@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1")
+element = 1
 cooldown_seconds = 1.0
 range_units = 4.8
 speed_units_s = 9.0

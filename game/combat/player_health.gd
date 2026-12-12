@@ -20,6 +20,12 @@ func increase_max_health(amount: int) -> void:
 	health_changed.emit(current_health, max_health)
 
 
+func revive() -> void:
+	current_health = ceili(max_health * 0.5)
+	protection_ticks = Engine.physics_ticks_per_second
+	health_changed.emit(current_health, max_health)
+
+
 func take_damage(amount: int) -> void:
 	if current_health == 0 or protection_ticks > 0 or amount <= 0:
 		return

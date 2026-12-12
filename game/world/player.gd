@@ -25,3 +25,9 @@ func set_hurt_flash(visible_flash: bool) -> void:
 	var material := _hurt_material if visible_flash else null
 	if _cloak.material_override != material:
 		_cloak.material_override = material
+
+
+func set_downed(downed: bool) -> void:
+	var height := 0.45 if downed else 1.0
+	if _visual.scale.y != height:
+		_visual.scale.y = height

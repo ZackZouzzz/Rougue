@@ -1,0 +1,66 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/charger.tscn" id="1"]
+[ext_resource type="Script" path="res://game/world/gatekeeper.gd" id="2"]
+[ext_resource type="Shader" path="res://game/world/circle_warning.gdshader" id="3"]
+
+[sub_resource type="StandardMaterial3D" id="Basalt"]
+albedo_color = Color(0.24, 0.17, 0.35, 1)
+roughness = 0.78
+
+[sub_resource type="CapsuleShape3D" id="Collider"]
+radius = 0.36
+height = 0.76
+
+[sub_resource type="ShaderMaterial" id="CircleMaterial"]
+render_priority = 1
+shader = ExtResource("3")
+
+[sub_resource type="PlaneMesh" id="Circle"]
+material = SubResource("CircleMaterial")
+size = Vector2(2.2, 2.2)
+
+[node name="Gatekeeper" instance=ExtResource("1")]
+script = ExtResource("2")
+collision_mask = 1
+move_speed = 1.08
+contact_damage = 24
+damage_source = &"gatekeeper"
+max_health = 180
+hit_radius = 0.56
+body_clearance = 0.38
+
+[node name="Collider" parent="." index="0"]
+position = Vector3(0, 0.38, 0)
+shape = SubResource("Collider")
+
+[node name="Body" parent="." index="1"]
+position = Vector3(0, 0.32, 0)
+scale = Vector3(1.92, 1.85, 1.92)
+material_override = SubResource("Basalt")
+
+[node name="Mask" parent="." index="2"]
+position = Vector3(0, 0.38, 0.30)
+scale = Vector3(1.85, 1.85, 1.85)
+
+[node name="EyeLeft" parent="." index="3"]
+position = Vector3(-0.13, 0.4, 0.39)
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="EyeRight" parent="." index="4"]
+position = Vector3(0.13, 0.4, 0.39)
+scale = Vector3(1.8, 1.8, 1.8)
+
+[node name="HornLeft" parent="." index="5"]
+position = Vector3(-0.25, 0.64, 0.05)
+scale = Vector3(2, 2.7, 2)
+
+[node name="HornRight" parent="." index="6"]
+position = Vector3(0.25, 0.64, 0.05)
+scale = Vector3(2, 2.7, 2)
+
+[node name="CircleWarning" type="MeshInstance3D" parent="." index="10"]
+top_level = true
+visible = false
+cast_shadow = 0
+mesh = SubResource("Circle")

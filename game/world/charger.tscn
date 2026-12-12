@@ -21,6 +21,7 @@ size = Vector2(0.84, 3.7)
 script = ExtResource("2")
 move_speed = 1.12
 contact_damage = 20
+damage_source = &"charger"
 max_health = 35
 
 [node name="Body" parent="." index="1"]

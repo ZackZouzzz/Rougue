@@ -13,7 +13,13 @@ var _failures := 0
 
 
 func _initialize() -> void:
+	node_added.connect(_isolate_profile)
 	_verify.call_deferred()
+
+
+func _isolate_profile(node: Node) -> void:
+	if node.name == &"App" and "profile_path" in node:
+		node.profile_path = "user://smoke-profile-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
 
 
 func _verify() -> void:

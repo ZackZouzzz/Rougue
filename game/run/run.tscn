@@ -48,6 +48,8 @@ script = ExtResource("6_combat")
 
 [node name="Bolts" type="Node3D" parent="SpellCombat"]
 
+[node name="HostileBolts" type="Node3D" parent="SpellCombat"]
+
 [node name="Effects" type="Node3D" parent="SpellCombat"]
 
 [node name="Experience" type="Node3D" parent="."]

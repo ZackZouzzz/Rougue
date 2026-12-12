@@ -1,6 +1,7 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://game/app/app.gd" id="1_app"]
+[ext_resource type="Script" path="res://game/app/touch_controls.gd" id="2_touch"]
 
 [sub_resource type="Gradient" id="Gradient_menu"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -184,13 +185,27 @@ custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
-text = "开始"
+text = "三分钟试玩"
+
+[node name="FullLevel" type="Button" parent="UI/MainMenu/Center/Actions"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 21
+text = "完整关卡"
 
 [node name="Practice" type="Button" parent="UI/MainMenu/Center/Actions"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "末段充能练习"
+
+[node name="StartingSpell" type="OptionButton" parent="UI/MainMenu/Center/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+alignment = 1
 
 [node name="RunHUD" type="Control" parent="UI"]
 visible = false
@@ -308,6 +323,34 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
 
+[node name="Stations" type="Label" parent="UI/RunHUD/Objective"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
+[node name="Boss" type="VBoxContainer" parent="UI/RunHUD"]
+visible = false
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 80.0
+offset_right = 150.0
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Status" type="Label" parent="UI/RunHUD/Boss"]
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+horizontal_alignment = 1
+
+[node name="Bar" type="ProgressBar" parent="UI/RunHUD/Boss"]
+custom_minimum_size = Vector2(0, 9)
+layout_mode = 2
+mouse_filter = 2
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_health_track")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+
 [node name="DebugInfo" type="Label" parent="UI/RunHUD"]
 visible = false
 layout_mode = 1
@@ -334,6 +377,17 @@ offset_bottom = -18.0
 grow_horizontal = 0
 grow_vertical = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
+[node name="TouchControls" type="Control" parent="UI/RunHUD"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("2_touch")
 
 [node name="RunOverlay" type="Control" parent="UI"]
 visible = false

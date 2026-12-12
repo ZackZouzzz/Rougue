@@ -1,8 +1,10 @@
 extends Node3D
 
 signal experience_changed
+signal experience_gained(amount: int)
 
 const ExperienceDrop = preload("res://game/progression/experience_drop.gd")
+const ExperienceField = preload("res://game/progression/experience_field.gd")
 const DROP_SCENE: PackedScene = preload("res://game/progression/experience_drop.tscn")
 
 const VITALITY := &"vitality"
@@ -10,8 +12,9 @@ const HASTE := &"haste"
 const REACH := &"reach"
 const FIRE := &"fire_bolt"
 const FROST := &"frost_nova"
+const NEEDLE := &"frost_needle"
 const GENERIC_OPTIONS: Array[StringName] = [VITALITY, HASTE, REACH]
-const AVAILABLE_SPELLS: Array[StringName] = [FIRE, FROST]
+const AVAILABLE_SPELLS: Array[StringName] = [FIRE, FROST, NEEDLE]
 const SPELL_SLOTS := 2
 const MAX_SPELL_LEVEL := 3
 const HEALTH_GAIN := 10
@@ -23,9 +26,23 @@ var experience := 0
 var pickup_radius := 0.48
 var offer_id := 0
 var offer_options: Array[StringName] = []
+var include_frost_needle := false
 var _spell_levels: Dictionary[StringName, int] = {FIRE: 1}
 var _next_offer_id := 1
 var _upgrade_rng := RandomNumberGenerator.new()
+@onready var _experience_field := ExperienceField.new()
+
+
+func _ready() -> void:
+	add_child(_experience_field, false, Node.INTERNAL_MODE_BACK)
+	child_entered_tree.connect(_experience_field.register_drop)
+	child_exiting_tree.connect(_experience_field.unregister_drop)
+	for drop in get_children():
+		_experience_field.register_drop(drop)
+
+
+func set_arena_bounds(half_size: Vector2) -> void:
+	_experience_field.set_arena_bounds(half_size)
 
 
 func set_run_seed(value: int) -> void:
@@ -39,6 +56,11 @@ func spell_level(spell: StringName) -> int:
 func add_starting_spell(spell: StringName) -> void:
 	if spell in AVAILABLE_SPELLS and spell_level(spell) == 0 and _spell_levels.size() < SPELL_SLOTS:
 		_spell_levels[spell] = 1
+
+
+func set_starting_spell(spell: StringName) -> void:
+	_spell_levels.clear()
+	add_starting_spell(spell)
 
 
 func experience_needed() -> int:
@@ -55,15 +77,18 @@ func drop_experience(point: Vector3, value: int) -> void:
 func collect_near(player_position: Vector3, radius_bonus: float = 0.0) -> void:
 	var collected := 0
 	var radius := pickup_radius + radius_bonus
-	for drop: ExperienceDrop in get_children():
-		var offset := drop.position - player_position
-		if Vector2(offset.x, offset.z).length_squared() <= radius * radius:
-			collected += drop.value
-			remove_child(drop)
-			drop.queue_free()
+	for drop in _experience_field.nearby(player_position, radius):
+		collected += drop.value
+		remove_child(drop)
+		drop.queue_free()
 	if collected > 0:
-		experience += collected
-		experience_changed.emit()
+		grant_experience(collected)
+
+
+func grant_experience(amount: int) -> void:
+	experience += amount
+	experience_changed.emit()
+	experience_gained.emit(amount)
 
 
 func open_next_offer() -> bool:
@@ -73,6 +98,8 @@ func open_next_offer() -> bool:
 	_next_offer_id += 1
 	var spells: Array[StringName] = []
 	for spell in AVAILABLE_SPELLS:
+		if spell == NEEDLE and not include_frost_needle:
+			continue
 		var current := spell_level(spell)
 		if current < MAX_SPELL_LEVEL and (current > 0 or _spell_levels.size() < SPELL_SLOTS):
 			spells.append(spell)
