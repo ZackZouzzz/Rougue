@@ -4,8 +4,10 @@ const Player = preload("res://game/world/player.gd")
 const Health = preload("res://game/combat/player_health.gd")
 const Progress = preload("res://game/progression/run_progression.gd")
 const Combat = preload("res://game/combat/spell_combat.gd")
+const Heroes = preload("res://game/content/hero_catalog.gd")
+const RunSetup = preload("res://game/run/run_setup.gd")
 const PLAYER_SCENE = preload("res://game/world/player.tscn")
-const HOST_ID := 1
+const HOST_ID := RunSetup.HOST_ID
 const REVIVE_RADIUS := 0.8
 const REVIVE_SECONDS := 3
 
@@ -39,19 +41,26 @@ func configure(run: Node, ids: PackedInt32Array) -> void:
 		guest.actor = PLAYER_SCENE.instantiate() as Player
 		guest.actor.position = host.actor.position + Vector3(0.52 * members.size(), 0.0, 0.45)
 		run.add_child(guest.actor)
+		var pick: Dictionary = run.setup.selection_for(id)
+		guest.actor.set_hero(pick.hero_id)
 		guest.health = Health.new()
 		run.add_child(guest.health)
 		guest.progress = Progress.new()
-		guest.progress.include_frost_needle = run.full_level
+		guest.progress.simple_mode = run.simple_mode
+		guest.progress.set_starting_spell(Heroes.definition(pick.hero_id).primary_spell)
+		guest.progress.add_starting_spell(pick.secondary_spell)
 		guest.progress.set_run_seed(hash([run.run_seed, members.size()]))
 		run.add_child(guest.progress)
 		guest.combat = host.combat.duplicate(Node.DUPLICATE_SCRIPTS) as Combat
+		guest.combat.simple_mode = run.simple_mode
 		run.add_child(guest.combat)
-		guest.combat._burst_targets = host.combat._burst_targets
+		guest.combat.configure(run.objective, guest.progress, hash([run.run_seed, id]), guest.actor.hero_id)
 		guest.combat.enemy_died.connect(run._record_enemy_death)
-		guest.combat.steam_burst_triggered.connect(_record_guest_burst)
+		guest.combat.reaction_triggered.connect(_record_guest_reaction)
+		guest.combat.shake_requested.connect(run._shake)
 		members[id] = guest
 	host.progress.experience_gained.connect(_share_experience)
+	host.progress.relics_gained.connect(_share_relics)
 	run.get_node("Enemies").party_size = members.size()
 
 
@@ -60,8 +69,7 @@ func remove(id: int) -> void:
 	if member == null:
 		return
 	if carrier == id:
-		if _run.objective.carrying:
-			_run.objective.advance(member.actor.position, true, [], true)
+		_run.objective.drop_carried_lamp(member.actor.position)
 		carrier = HOST_ID
 	_requests.erase(id)
 	members.erase(id)
@@ -72,7 +80,7 @@ func remove(id: int) -> void:
 	member.combat.queue_free()
 
 
-func move_remote(tick: int) -> void:
+func move_remote(tick: int, delta: float) -> void:
 	for id in members:
 		if id == HOST_ID:
 			continue
@@ -80,7 +88,7 @@ func move_remote(tick: int) -> void:
 		member.health.advance_tick()
 		if member.health.current_health > 0:
 			var fresh := tick - member.updated_at < 30
-			member.actor.apply_movement(member.movement if fresh else Vector2.ZERO)
+			member.actor.apply_movement(member.movement if fresh else Vector2.ZERO, _run.objective, tick, delta)
 		member.actor.set_hurt_flash(member.health.current_health > 0 and member.health.protection_ticks % 10 > 4)
 
 
@@ -90,6 +98,14 @@ func living_positions() -> Array[Vector3]:
 		if member.health.current_health > 0:
 			positions.append(member.actor.position)
 	return positions
+
+
+func living_players() -> Array[Player]:
+	var players: Array[Player] = []
+	for member in members.values():
+		if member.health.current_health > 0:
+			players.append(member.actor)
+	return players
 
 
 func nearest_living(point: Vector3) -> Player:
@@ -117,7 +133,7 @@ func advance_lamp(host_requested: bool) -> void:
 	var objective = _run.objective
 	var holder := members[carrier]
 	if objective.carrying and holder.health.current_health == 0:
-		objective.advance(holder.actor.position, true, living_positions(), true)
+		objective.drop_carried_lamp(holder.actor.position)
 	var toggle := false
 	var order := _requests.keys()
 	order.sort()
@@ -132,6 +148,7 @@ func advance_lamp(host_requested: bool) -> void:
 			toggle = true
 			break
 	_requests.clear()
+	objective.set_radius_bonus(float(holder.progress.modifiers.get("lanternRadiusBonus", 0.0)))
 	objective.advance(holder.actor.position, toggle, living_positions(), true)
 
 
@@ -145,10 +162,8 @@ func advance_spells(delta: float, enemies: Array[Node]) -> void:
 		var member := members[id]
 		if id == HOST_ID:
 			continue
-		var builds := member.progress
 		member.combat.auto_cast = member.health.current_health > 0
-		member.combat.advance(delta, member.actor.position, enemies,
-			builds.spell_level(Progress.FIRE), builds.spell_level(Progress.FROST), builds.spell_level(Progress.NEEDLE))
+		member.combat.advance(delta, member.actor.position, enemies)
 
 
 func advance_revives() -> void:
@@ -186,10 +201,18 @@ func _share_experience(amount: int) -> void:
 			members[id].progress.grant_experience(amount)
 
 
-func _record_guest_burst() -> void:
+func _share_relics(amount: int) -> void:
+	for id in members:
+		if id != HOST_ID:
+			members[id].progress.grant_relics(amount)
+
+
+func _record_guest_reaction(id: StringName) -> void:
 	var combat := members[HOST_ID].combat
-	combat.steam_burst_count += 1
-	combat.steam_burst_triggered.emit()
+	combat.reaction_count += 1
+	if id == &"react_steam":
+		combat.steam_burst_count += 1
+	combat.reaction_triggered.emit(id)
 
 
 func open_offers() -> bool:

@@ -1,24 +1,27 @@
 extends Node3D
 
 signal enemy_died(entity_id: int, ground_position: Vector3)
-signal steam_burst_triggered
+signal reaction_triggered(id: StringName)
+signal shake_requested
 
+const Config = preload("res://game/content/combat_config.gd")
 const Chaser = preload("res://game/world/chaser.gd")
 const Projectile = preload("res://game/combat/straight_projectile.gd")
-const StraightDef = preload("res://game/content/straight_spell_def.gd")
+const Elemental = preload("res://game/combat/elemental_combat.gd")
 const FIRE_BOLT: PackedScene = preload("res://game/combat/fire_bolt.tscn")
+const FIREBALL: PackedScene = preload("res://game/combat/small_fireball.tscn")
 const FROST_NEEDLE: PackedScene = preload("res://game/combat/frost_needle.tscn")
+const WIND_BLADE: PackedScene = preload("res://game/combat/wind_blade.tscn")
 const HOSTILE_BOLT: PackedScene = preload("res://game/combat/hostile_bolt.tscn")
-const FIRE_DEFINITION = preload("res://game/content/fire_bolt.tres")
-const FROST_DEFINITION = preload("res://game/content/frost_nova.tres")
-const NEEDLE_DEFINITION = preload("res://game/content/frost_needle.tres")
 const HOSTILE_DEFINITION = preload("res://game/content/hostile_bolt.tres")
-const STEAM_BURST: PackedScene = preload("res://game/combat/steam_burst.tscn")
-const STEAM_RADIUS := 0.64
-const STEAM_DAMAGE := 8
 const LAUNCH_HEIGHT := Vector3(0.0, 0.21, 0.0)
-const WALL_AND_ENEMY_MASK := 5
-const WALL_AND_PLAYER_MASK := 3
+const REACTION_COLORS := {
+	&"react_steam": Color("#ffd5ad"), &"react_overload": Color("#ffc471"),
+	&"react_tornado": Color("#ff7b52"), &"react_supercond": Color("#9eb8ff"),
+	&"react_blizzard": Color("#99e5ff"), &"react_storm": Color("#b4d0ff"),
+}
+const FEEDBACK_LIMIT := 64
+const LANTERN_WAVE := &"lantern_wave"
 
 @export var auto_cast := true
 
@@ -26,41 +29,37 @@ const WALL_AND_PLAYER_MASK := 3
 @onready var hostile_bolts: Node3D = $HostileBolts
 @onready var _effects: Node3D = $Effects
 
-var _cooldown := 0.0
-var _frost_cooldown := 0.0
-var _needle_cooldown := 0.0
+var simple_mode := false
+var elemental := Elemental.new()
+var steam_burst_count := 0
+var reaction_count := 0
+var feedback_events: Array[Array] = []
 var _query := PhysicsRayQueryParameters3D.new()
 var _hostile_query := PhysicsRayQueryParameters3D.new()
-var _burst_targets: Dictionary[int, bool] = {}
-var _death_ring: TorusMesh
-var _frost_ring: TorusMesh
-var steam_burst_count := 0
+var _ring_meshes: Dictionary[Color, TorusMesh] = {}
+var _feedback_clock := 0.0
+static var _feedback_id := 0
 
 
 func _ready() -> void:
-	_query.collision_mask = WALL_AND_ENEMY_MASK
+	_query.collision_mask = 5
 	_query.hit_from_inside = true
-	_hostile_query.collision_mask = WALL_AND_PLAYER_MASK
+	_hostile_query.collision_mask = 3
 	_hostile_query.hit_from_inside = true
-	_death_ring = _make_ring(0.145, 0.18, Color("#ffb264"))
-	_frost_ring = _make_ring(0.93, 1.0, Color("#82edff"))
 
 
-func _make_ring(inner: float, outer: float, tint: Color) -> TorusMesh:
-	var mesh := TorusMesh.new()
-	mesh.inner_radius = inner
-	mesh.outer_radius = outer
-	mesh.rings = 36
-	mesh.ring_segments = 6
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = tint
-	mesh.material = material
-	return mesh
+func configure(objective: Node, progression: Node, seed_value: int, hero_id: StringName) -> void:
+	elemental.configure(self, objective, progression, seed_value, hero_id, simple_mode)
+
+
+func projectile_scene(element: StringName) -> PackedScene:
+	match element:
+		&"ICE": return FROST_NEEDLE
+		&"WIND": return WIND_BLADE
+		_: return FIREBALL if simple_mode else FIRE_BOLT
 
 
 func advance_statuses(enemies: Array[Node]) -> void:
-	_burst_targets.clear()
 	for enemy: Chaser in enemies:
 		if enemy.health == 0:
 			continue
@@ -70,162 +69,151 @@ func advance_statuses(enemies: Array[Node]) -> void:
 		enemy.update_status_marks()
 
 
-func advance(delta: float, origin: Vector3, enemies: Array[Node], fire_level: int, frost_level: int,
-		needle_level: int) -> void:
-	_cooldown = maxf(0.0, _cooldown - delta)
-	_frost_cooldown = maxf(0.0, _frost_cooldown - delta)
-	_needle_cooldown = maxf(0.0, _needle_cooldown - delta)
-	if auto_cast and fire_level > 0 and _cooldown <= 0.000001:
-		if _launch_aimed(FIRE_BOLT, FIRE_DEFINITION, origin, enemies, fire_level):
-			_cooldown = FIRE_DEFINITION.cooldown_seconds
-	if auto_cast and needle_level > 0 and _needle_cooldown <= 0.000001:
-		if _launch_aimed(FROST_NEEDLE, NEEDLE_DEFINITION, origin, enemies, needle_level):
-			_needle_cooldown = NEEDLE_DEFINITION.cooldown_seconds
-
-	for bolt: Projectile in bolts.get_children():
-		if bolt.is_queued_for_deletion():
-			continue
-		for body in bolt.advance(delta, _query):
-			var enemy := body as Chaser
-			if enemy == null or enemy.health == 0:
-				continue
-			if bolt.element == StraightDef.Element.FIRE:
-				_resolve_fire_hit(enemy, bolt.damage, enemies)
-			elif bolt.element == StraightDef.Element.FROST:
-				_resolve_frost_hit(enemy, bolt.damage)
-	if auto_cast and frost_level > 0 and _frost_cooldown <= 0.000001:
-		_cast_frost(origin, enemies, frost_level)
+func advance(delta: float, origin: Vector3, enemies: Array[Node]) -> void:
+	_feedback_clock += delta
+	while not feedback_events.is_empty() and _feedback_clock >= float(feedback_events[0][8]):
+		feedback_events.pop_front()
+	elemental.advance(delta, origin, enemies, auto_cast, _query)
 
 
-func _cast_frost(origin: Vector3, enemies: Array[Node], level: int) -> void:
-	var radius: float = FROST_DEFINITION.radius_by_level[level - 1]
-	var did_cast := false
-	for enemy: Chaser in enemies:
-		var offset := enemy.position - origin
-		if enemy.health == 0 or Vector2(offset.x, offset.z).length_squared() > radius * radius:
-			continue
-		_resolve_frost_hit(enemy, FROST_DEFINITION.damage)
-		did_cast = true
-	if did_cast:
-		_frost_cooldown = FROST_DEFINITION.cooldown_by_level[level - 1]
-		_show_ring(_frost_ring, origin, radius * 0.8, radius, 0.36)
-
-
-func _resolve_hit(enemy: Chaser, damage: int) -> void:
+func _resolve_hit(enemy: Chaser, damage: int, show_number: bool = false, critical: bool = false) -> void:
+	var effective := roundi(damage * (1.0 + enemy.status.vulnerable_bonus)) if enemy.status.vulnerable_ticks > 0 else damage
+	if show_number:
+		_show_text(str(effective), enemy.position, Color("#ffd86a") if critical else Color.WHITE, 35 if critical else 27)
 	if enemy.apply_hit(damage):
-		_show_ring(_death_ring, enemy.position, 1.0, 2.8, 0.25)
+		_draw_ring(enemy.position, 0.4, Color("#ffb264"), 0.25)
 		enemy_died.emit(enemy.entity_id, enemy.position)
 
 
-func _resolve_fire_hit(enemy: Chaser, damage: int, enemies: Array[Node]) -> void:
-	if enemy.health == 0:
-		return
-	var reacts := not _burst_targets.has(enemy.entity_id) and enemy.status.consume_chill()
-	_resolve_hit(enemy, damage)
-	if reacts:
-		_burst_targets[enemy.entity_id] = true
-		_steam_burst(enemy.position, enemies)
-	if enemy.health > 0:
-		enemy.status.ignite(_ticks(FIRE_DEFINITION.burn_seconds),
-			_ticks(FIRE_DEFINITION.burn_interval_seconds), FIRE_DEFINITION.burn_damage)
-		enemy.update_status_marks()
+func _launch_bolt(origin: Vector3, direction: Vector3) -> void:
+	var fire := Config.spell(Config.FIRE)
+	elemental.spawn_bolt(fire, {}, float(fire.baseDamage), origin + LAUNCH_HEIGHT, direction, false)
 
 
-func _resolve_frost_hit(enemy: Chaser, damage: int) -> void:
-	_resolve_hit(enemy, damage)
-	if enemy.health > 0:
-		enemy.status.chill(_ticks(FROST_DEFINITION.chill_seconds), FROST_DEFINITION.chilled_speed_factor)
-		enemy.update_status_marks()
+func launch_hostile_bolt(origin: Vector3, direction: Vector3, speed: float, damage: int, source: StringName) -> void:
+	var bolt := HOSTILE_BOLT.instantiate() as Projectile
+	bolt.launch(origin + LAUNCH_HEIGHT, direction, HOSTILE_DEFINITION, 1)
+	bolt.set_hostile_stats(speed, damage, source)
+	hostile_bolts.add_child(bolt)
 
 
-func _steam_burst(point: Vector3, enemies: Array[Node]) -> void:
-	steam_burst_count += 1
-	steam_burst_triggered.emit()
-	var effect := STEAM_BURST.instantiate() as Node3D
-	effect.position = point
-	effect.scale = Vector3.ONE * STEAM_RADIUS * 0.65
-	_effects.add_child(effect)
-	var tween := effect.create_tween().set_parallel()
-	tween.tween_property(effect, "scale", Vector3.ONE * STEAM_RADIUS, 0.32)
-	for vapor: MeshInstance3D in effect.get_children():
-		tween.tween_property(vapor, "transparency", 1.0, 0.60)
-		if vapor.name != &"Wave":
-			tween.tween_property(vapor, "position:y", vapor.position.y + 0.64, 0.60)
-	tween.chain().tween_callback(effect.queue_free)
-
-	for enemy: Chaser in enemies:
-		var offset := enemy.position - point
-		if enemy.health > 0 and Vector2(offset.x, offset.z).length_squared() <= STEAM_RADIUS * STEAM_RADIUS:
-			_resolve_hit(enemy, STEAM_DAMAGE)
-
-
-func _ticks(seconds: float) -> int:
-	return ceili(seconds * Engine.physics_ticks_per_second)
-
-
-func _nearest_target(origin: Vector3, enemies: Array[Node], reach: float) -> Chaser:
-	var closest: Chaser
-	var distance_squared := reach * reach
-	for enemy: Chaser in enemies:
-		if enemy.health == 0:
-			continue
-		var offset := enemy.position - origin
-		var candidate_distance := Vector2(offset.x, offset.z).length_squared()
-		if candidate_distance > distance_squared:
-			continue
-		if closest == null or candidate_distance < distance_squared or enemy.entity_id < closest.entity_id:
-			closest = enemy
-			distance_squared = candidate_distance
-	return closest
-
-
-func _launch_bolt(origin: Vector3, direction: Vector3, level: int = 1) -> void:
-	_spawn_projectile(FIRE_BOLT, FIRE_DEFINITION, bolts, origin, direction, level)
-
-
-func _launch_aimed(scene: PackedScene, definition: StraightDef, origin: Vector3,
-		enemies: Array[Node], level: int) -> bool:
-	var target := _nearest_target(origin, enemies, definition.range_units)
-	if target == null:
-		return false
-	var direction := target.position - origin
-	direction.y = 0.0
-	if direction.is_zero_approx():
-		direction = Vector3.FORWARD
-	_spawn_projectile(scene, definition, bolts, origin, direction.normalized(), level)
-	return true
-
-
-func launch_hostile_bolt(origin: Vector3, direction: Vector3) -> void:
-	_spawn_projectile(HOSTILE_BOLT, HOSTILE_DEFINITION, hostile_bolts, origin, direction, 1)
-
-
-func advance_hostile(delta: float) -> Dictionary[Node3D, int]:
-	var damage: Dictionary[Node3D, int] = {}
+func advance_hostile(delta: float) -> Dictionary[Node3D, Projectile]:
+	var hits: Dictionary[Node3D, Projectile] = {}
 	for bolt: Projectile in hostile_bolts.get_children():
 		if bolt.is_queued_for_deletion():
 			continue
 		for body in bolt.advance(delta, _hostile_query):
-			if body is CharacterBody3D and not damage.has(body):
-				damage[body] = bolt.damage
-	return damage
+			if body is CharacterBody3D and not hits.has(body):
+				hits[body] = bolt
+	return hits
 
 
-func _spawn_projectile(scene: PackedScene, definition: StraightDef, container: Node3D,
-		origin: Vector3, direction: Vector3, level: int) -> void:
-	var bolt := scene.instantiate() as Projectile
-	bolt.launch(origin + LAUNCH_HEIGHT, direction, definition, level)
-	container.add_child(bolt)
+func record_reaction(id: StringName, title: String, point: Vector3, radius: float, duration: float) -> void:
+	if id == &"react_steam":
+		steam_burst_count += 1
+	reaction_count += 1
+	var color: Color = REACTION_COLORS[id]
+	_show_text(title, point, color, 43)
+	show_combat_ring(point, radius, color, duration, title)
+	shake_requested.emit()
+	reaction_triggered.emit(id)
 
 
-func _show_ring(mesh: TorusMesh, point: Vector3, start: float, finish: float, seconds: float) -> void:
+func show_combat_ring(point: Vector3, radius: float, color: Color,
+		duration: float = 0.28, title: String = "", kind: StringName = &"ring") -> Array:
+	_draw_ring(point, radius, color, duration)
+	return _record_feedback(kind, point, Vector3.ZERO, radius, color, duration, title)
+
+
+func show_lightning(from: Vector3, to: Vector3, color: Color) -> void:
+	_draw_lightning(from, to, color, 0.24)
+	_record_feedback(&"beam", from, to, 0.0, color, 0.24, "")
+
+
+func replay_feedback(event: Array) -> void:
+	if event[1] == &"beam":
+		_draw_lightning(event[2], event[3], event[5], event[6])
+	else:
+		_draw_ring(event[2], event[4], event[5], event[6])
+		if not String(event[7]).is_empty():
+			_show_text(event[7], event[2], event[5], 43)
+			shake_requested.emit()
+
+
+func _record_feedback(kind: StringName, from: Vector3, to: Vector3, radius: float,
+		color: Color, duration: float, title: String) -> Array:
+	_feedback_id += 1
+	var event := [_feedback_id, kind, from, to, radius, color, duration, title, _feedback_clock + 0.28]
+	feedback_events.append(event)
+	if feedback_events.size() > FEEDBACK_LIMIT:
+		feedback_events.pop_front()
+	return event
+
+
+func _draw_ring(point: Vector3, radius: float, color: Color, duration: float) -> Node3D:
+	if DisplayServer.get_name() == "headless" or _effects.get_child_count() >= FEEDBACK_LIMIT:
+		return null
+	if not _ring_meshes.has(color):
+		var mesh := TorusMesh.new()
+		mesh.inner_radius = 0.965
+		mesh.outer_radius = 1.0
+		mesh.rings = 36
+		mesh.ring_segments = 6
+		mesh.material = _glow_material(color)
+		_ring_meshes[color] = mesh
 	var ring := MeshInstance3D.new()
-	ring.mesh = mesh
-	ring.position = point + Vector3.UP * 0.035
-	ring.scale = Vector3.ONE * start
+	ring.mesh = _ring_meshes[color]
+	ring.position = Vector3(point.x, 0.05, point.z)
+	ring.scale = Vector3(radius * 0.6, 1.0, radius * 0.6)
 	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_effects.add_child(ring)
 	var tween := ring.create_tween().set_parallel()
-	tween.tween_property(ring, "scale", Vector3.ONE * finish, seconds)
-	tween.tween_property(ring, "transparency", 1.0, seconds)
+	tween.tween_property(ring, "scale", Vector3(radius, 1.0, radius), duration)
+	tween.tween_property(ring, "transparency", 1.0, duration)
 	tween.chain().tween_callback(ring.queue_free)
+	return ring
+
+
+func _draw_lightning(from: Vector3, to: Vector3, color: Color, duration: float) -> Node3D:
+	if DisplayServer.get_name() == "headless" or _effects.get_child_count() >= FEEDBACK_LIMIT:
+		return null
+	var horizontal := Vector3(to.x - from.x, 0.0, to.z - from.z)
+	var mesh := BoxMesh.new()
+	mesh.size = Vector3(0.052, 0.043, maxf(0.16, horizontal.length()))
+	mesh.material = _glow_material(color)
+	var beam := MeshInstance3D.new()
+	beam.mesh = mesh
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	beam.position = (from + to) * 0.5
+	beam.position.y = 0.25
+	beam.rotation.y = atan2(horizontal.x, horizontal.z)
+	_effects.add_child(beam)
+	var tween := beam.create_tween()
+	tween.tween_property(beam, "transparency", 1.0, duration)
+	tween.tween_callback(beam.queue_free)
+	return beam
+
+
+func _show_text(value: String, point: Vector3, color: Color, size: int) -> void:
+	if DisplayServer.get_name() == "headless" or _effects.get_child_count() >= FEEDBACK_LIMIT:
+		return
+	var label := Label3D.new()
+	label.position = point + Vector3.UP * 0.56
+	label.text = value
+	label.modulate = color
+	label.font_size = size
+	label.outline_size = 6
+	label.pixel_size = 0.004
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_effects.add_child(label)
+	var tween := label.create_tween().set_parallel()
+	tween.tween_property(label, "position:y", label.position.y + 0.62, 0.55)
+	tween.tween_property(label, "modulate:a", 0.0, 0.55)
+	tween.chain().tween_callback(label.queue_free)
+
+
+func _glow_material(color: Color) -> StandardMaterial3D:
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.albedo_color = color
+	return material

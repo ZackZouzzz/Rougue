@@ -1,13 +1,12 @@
 extends "res://tests/m2_1_smoke.gd"
-## Run with Godot --headless --fixed-fps 60 --script res://tests/m2_2_smoke.gd.
 
 const Progression = preload("res://game/progression/run_progression.gd")
+const BattleConfig = preload("res://game/content/combat_config.gd")
 
 
 func _verify() -> void:
 	node_added.connect(_set_test_seed)
-	var scene_path: String = ProjectSettings.get_setting("application/run/main_scene")
-	if not _check(change_scene_to_file(scene_path) == OK, "Load main scene"):
+	if not _check(change_scene_to_file("res://game/app/app.tscn") == OK, "Load main scene"):
 		quit(1)
 		return
 	await scene_changed
@@ -17,10 +16,8 @@ func _verify() -> void:
 	var director := run.get_node(^"Enemies") as SpawnDirector
 	director.enabled = false
 	run.combat.auto_cast = false
-
 	await _verify_drafts(run, director)
-	await _verify_fire(run, director)
-	await _verify_frost(run, director)
+	_verify_rarity_and_exhaustion()
 	print("M2.2 smoke finished with %d failure(s)." % _failures)
 	quit(1 if _failures else 0)
 
@@ -35,7 +32,7 @@ func _verify_drafts(run: Run, director: SpawnDirector) -> void:
 	await _wait_ticks(4)
 	await process_frame
 	var tick_at_offer := run.elapsed_ticks
-	for index in range(5):
+	for index in 6:
 		for extra_spawn_draw in range(index + 1):
 			director._rng.randf()
 		replay.open_next_offer()
@@ -43,66 +40,48 @@ func _verify_drafts(run: Run, director: SpawnDirector) -> void:
 		_check(paused and progress.offer_id == index + 1 and offered == replay.offer_options
 			and offered.size() == 3 and _unique(offered),
 			"Offer %d has three distinct cards and replays despite extra spawn RNG draws" % (index + 1))
-		var spell: StringName = offered[0]
-		_check(spell in Progression.AVAILABLE_SPELLS and progress.spell_level(spell) < 3,
-			"Offer %d guarantees a legal spell card" % (index + 1))
-		var unoffered := Progression.GENERIC_OPTIONS.filter(func(id: StringName) -> bool:
-			return id not in offered)
-		_check(not run.choose_upgrade(progress.offer_id, unoffered[0]),
-			"Offer %d rejects a valid upgrade absent from the current offer" % (index + 1))
-		replay.accept_choice(replay.offer_id, spell)
+		_check(offered.all(func(id: StringName) -> bool:
+			var row := BattleConfig.upgrade(id)
+			return not row.is_empty() and int(progress.upgrade_stacks.get(id, 0)) < int(row.maxStacks)),
+			"Offer %d includes only eligible configured cards" % (index + 1))
+		_check(not run.choose_upgrade(progress.offer_id, Progression.VITALITY),
+			"A known but unoffered upgrade is rejected")
+		replay.accept_choice(replay.offer_id, offered[0])
 		_click_button(cards.get_node(^"Option1") as Button)
 		await process_frame
-		await process_frame
-
-	_check(progress.spell_level(Progression.FIRE) == 3 and progress.spell_level(Progression.FROST) == 3
-		and progress.offer_options.size() == 3 and _unique(progress.offer_options)
-		and progress.offer_options.all(func(id: StringName) -> bool: return id in Progression.GENERIC_OPTIONS),
-		"Two full, maxed spell slots still offer all three repeatable upgrades")
-	var retained_ticks := run.elapsed_ticks == tick_at_offer
-	_click_button(cards.get_node(^"Option1") as Button)
+		if index < 5:
+			await process_frame
+			_check(tick_at_offer == run.elapsed_ticks, "Pending choices keep battle time frozen")
 	await _wait_ticks(2)
-	_check(retained_ticks and not paused and progress.level == 7 and progress.experience == 1,
-		"Six sequential choices freeze combat until the final card and preserve one overflow XP")
+	_check(not paused and progress.level == 7 and progress.experience == 1
+		and progress.upgrade_stacks == replay.upgrade_stacks,
+		"Six sequential choices preserve overflow and reproduce the same build")
 	replay.free()
 
 
-func _verify_fire(run: Run, director: SpawnDirector) -> void:
-	var first := director.add_chaser(Vector3(1.0, 0.0, 0.0))
-	var second := director.add_chaser(Vector3(2.0, 0.0, 0.0))
-	var third := director.add_chaser(Vector3(3.0, 0.0, 0.0))
-	for target in [first, second, third]:
-		target.move_speed = 0.0
-	run.combat._launch_bolt(Vector3.ZERO, Vector3.RIGHT, 3)
-	await _wait_ticks(24)
-	_check(first.health == 5 and second.health == 5 and third.health == 20,
-		"Rank-three Fire Bolt deals 15 damage each to exactly two targets")
-	run.combat._launch_bolt(Vector3.ZERO, Vector3.RIGHT, 2)
-	await _wait_ticks(16)
-	_check(not is_instance_valid(first) and second.health == 5,
-		"Rank-two Fire Bolt deals lethal damage to the first target and stops")
-	second.queue_free()
-	third.queue_free()
-	await process_frame
-
-
-func _verify_frost(run: Run, director: SpawnDirector) -> void:
-	var inside := director.add_chaser(Vector3(0.75, 0.0, 0.0))
-	var expanded := director.add_chaser(Vector3(-1.09, 0.0, 0.0))
-	var outside := director.add_chaser(Vector3(0.0, 0.0, 1.26))
-	for target in [inside, expanded, outside]:
-		target.move_speed = 0.0
-	run.combat._cooldown = 20.0
-	run.combat.auto_cast = true
-	await physics_frame
-	await _wait_ticks(1)
-	_check(inside.health == 16 and expanded.health == 16 and outside.health == 20,
-		"Rank-three Frost Nova pulses and hits only within the expanded radius")
-	await _wait_ticks(143)
-	_check(inside.health == 16, "Frost cooldown prevents another pulse before 2.4 seconds")
-	await _wait_ticks(1)
-	_check(inside.health == 12 and expanded.health == 12 and outside.health == 20,
-		"Rank-three Frost Nova pulses again after 2.4 seconds")
+func _verify_rarity_and_exhaustion() -> void:
+	var counts := {"COMMON": 0, "RARE": 0, "EPIC": 0}
+	for seed_value in 1500:
+		var example := Progression.new()
+		example.set_run_seed(seed_value)
+		example.experience = 3
+		example.open_next_offer()
+		var rarity: String = BattleConfig.upgrade(example.offer_options[0]).rarity
+		counts[rarity] += 1
+		example.free()
+	for rarity: String in counts:
+		var actual := float(counts[rarity]) / 1500.0
+		var expected := float(BattleConfig.rarity_weights()[rarity]) / 100.0
+		_check(absf(actual - expected) < 0.045, "%s first-card frequency matches its configured weight" % rarity)
+	var capped := Progression.new()
+	for id in BattleConfig.upgrade_ids():
+		capped.upgrade_stacks[id] = int(BattleConfig.upgrade(id).maxStacks)
+	capped.experience = 3
+	capped.open_next_offer()
+	_check(capped.offer_options.size() == 3 and _unique(capped.offer_options)
+		and capped.offer_options.all(func(id: StringName) -> bool: return id in Progression.GENERIC_OPTIONS),
+		"An exhausted pool still offers three distinct fallback options")
+	capped.free()
 
 
 func _unique(options: Array[StringName]) -> bool:

@@ -50,22 +50,25 @@ func _verify_lamp(run: Run) -> void:
 		"Retrieve the lamp from across the arena")
 	await _hold_keys([KEY_SPACE], 1)
 	await _wait_ticks(8)
-	var chargers := 0
+	var has_wrong_guard := false
+	var guards := director.get_child_count()
+	var batch: Array = BattleConfig.difficulty(BattleConfig.NORMAL).chargingBatchSize
 	for guard: Node3D in director.get_children():
 		guard.contact_damage = 0
 		if guard is Charger:
-			chargers += 1
-	_check(objective.charging and objective.charged_ticks > 0 and director.get_child_count() == 6
-		and chargers == 2, "First charge summons two groups with pursuit and charging enemies")
+			guard._charge_damage = 0
+		has_wrong_guard = has_wrong_guard or guard.config_id not in [BattleConfig.CHASER, BattleConfig.CHARGER]
+	_check(objective.charging and objective.charged_ticks > 0 and guards >= batch[0] and guards <= batch[1]
+		and not has_wrong_guard, "The first charge draws the configured surge from the first beacon pool")
 
-	await _hold_keys([KEY_S], 75)
+	await _hold_keys([KEY_S], 105)
 	var saved_ticks := objective.charged_ticks
 	await _wait_ticks(25)
 	_check(not objective.charging and objective.charged_ticks == saved_ticks,
 		"Leaving the field retains accumulated charge")
-	await _hold_keys([KEY_W], 75)
+	await _hold_keys([KEY_W], 105)
 	_check(objective.charging and objective.charged_ticks > saved_ticks
-		and director.get_child_count() == 6, "Returning resumes charging without more guards")
+		and director.get_child_count() == guards, "Returning resumes charging without another opening surge")
 	await _hold_keys([KEY_SPACE], 1)
 	saved_ticks = objective.charged_ticks
 	await _wait_ticks(25)
@@ -73,7 +76,7 @@ func _verify_lamp(run: Run) -> void:
 	await _hold_keys([KEY_SPACE], 1)
 	await _wait_ticks(objective.required_ticks())
 	_check(paused and run.outcome == Run.Outcome.WON and objective.lit
-		and objective.charged_ticks == objective.required_ticks() and director.get_child_count() == 6
+		and objective.charged_ticks == objective.required_ticks() and director.get_child_count() == guards
 		and current_scene.get_node(TITLE).text == "灯台已点亮", "Charge completes once and wins the trial")
 	var ticks_at_win := run.elapsed_ticks
 	await _wait_ticks(15)
@@ -97,13 +100,13 @@ func _verify_charge(run: Run) -> void:
 	await _hold_keys([KEY_S], 32)
 	_check(enemy.position.is_equal_approx(start) and enemy.basis.z.is_equal_approx(heading),
 		"Moving sideways during the warning does not redirect the charge")
-	await _wait_ticks(50)
+	await _wait_ticks(62)
 	_check(enemy.phase == Charger.Phase.RECOVER and enemy.position.x > 0.5
 		and run.health.current_health == 100, "Sideways movement dodges a committed straight dash")
 	enemy.queue_free()
 	await process_frame
 	player.position = Vector3.ZERO
 	enemy = director._add_enemy(director.CHARGER_SCENE, Vector3(-2.5, 0.0, 0.0)) as Charger
-	await _wait_ticks(87)
-	_check(enemy.phase == Charger.Phase.RECOVER and run.health.current_health == 80,
-		"Staying in the lane takes one 20-point hit followed by recovery")
+	await _wait_ticks(98)
+	_check(enemy.phase == Charger.Phase.RECOVER and run.health.current_health == 100 - _normal_damage(15),
+		"Staying in the lane takes one hit followed by recovery")

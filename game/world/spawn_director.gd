@@ -1,139 +1,264 @@
 extends Node3D
 
-signal hostile_shot_requested(origin: Vector3, direction: Vector3)
+signal hostile_shot_requested(origin: Vector3, direction: Vector3, speed: float, damage: int, source: StringName)
+signal area_attack_requested(attacker: Node3D, from: Vector3, to: Vector3, radius: float, damage: int, force: float)
+signal enemy_self_defeated(entity_id: int, point: Vector3)
+signal attack_feedback(point: Vector3, radius: float, tint: Color, title: String)
 
+const Config = preload("res://game/content/combat_config.gd")
 const Chaser = preload("res://game/world/chaser.gd")
 const Charger = preload("res://game/world/charger.gd")
-const RangedEnemy = preload("res://game/world/ranged_enemy.gd")
+const Shooter = preload("res://game/world/ranged_enemy.gd")
+const LampObjective = preload("res://game/world/lamp_objective.gd")
 const CHASER_SCENE: PackedScene = preload("res://game/world/chaser.tscn")
 const CHARGER_SCENE: PackedScene = preload("res://game/world/charger.tscn")
 const RANGED_SCENE: PackedScene = preload("res://game/world/ranged_enemy.tscn")
+const BOMBER_SCENE: PackedScene = preload("res://game/world/bomber.tscn")
+const ELITE_SCENE: PackedScene = preload("res://game/world/elite_brute.tscn")
 const BOSS_SCENE: PackedScene = preload("res://game/world/gatekeeper.tscn")
 const ARENA = preload("res://game/world/graybox_arena.gd")
-
-# Interval and enemy cap apply to the roaming wave. Station guards are added separately.
-const TRIAL_WAVES := [
-	{"starts_at": 0.0, "interval": 1.75, "cap": 8},
-	{"starts_at": 18.0, "interval": 1.25, "cap": 14},
-	{"starts_at": 40.0, "interval": 0.95, "cap": 22},
-]
-# Full-level weights are chaser, charger, and ranged enemy, in that order.
-const FULL_WAVES := [
-	{"starts_at": 0.0, "interval": 3.25, "cap": 8, "weights": Vector3i(100, 0, 0)},
-	{"starts_at": 120.0, "interval": 1.95, "cap": 14, "weights": Vector3i(70, 16, 14)},
-	{"starts_at": 360.0, "interval": 1.40, "cap": 20, "weights": Vector3i(52, 24, 24)},
-	{"starts_at": 600.0, "interval": 1.00, "cap": 27, "weights": Vector3i(40, 30, 30)},
-]
-const WALL_INSET := 0.42
+const SCENES := {
+	Config.CHASER: CHASER_SCENE, Config.CHARGER: CHARGER_SCENE, Config.SHOOTER: RANGED_SCENE,
+	Config.BOMBER: BOMBER_SCENE, Config.ELITE: ELITE_SCENE, Config.GATEKEEPER: BOSS_SCENE,
+}
+const WALL_INSET := 0.55
 const VIEW_CLEARANCE := 0.53
-const SPAWN_SPACING := 0.6
+const SPAWN_SPACING := 0.72
 const SPAWN_ATTEMPTS := 36
+const TRIAL_CAP := Config.DIFFICULTY_DEFAULTS["trialCap"]
+const FULL_CAP := Config.DIFFICULTY_DEFAULTS["fullCap"]
+const ATTACK_MULTIPLIERS := {
+	"enemyDamageMultiplier": ["contactDamage", "damage", "explosionDamage", "projectileDamage"],
+	"warningDurationMultiplier": ["telegraphDuration", "fuseDuration"],
+	"attackCooldownMultiplier": ["cooldown", "fireCooldown"],
+	"attackRangeMultiplier": ["width", "radius", "triggerRadius", "explosionRadius"],
+	"rangedPreferredRangeMultiplier": ["preferredRange"],
+	"chargeRangeMultiplier": ["triggerRange", "chargeDistance", "length"],
+	"chargeSpeedMultiplier": ["chargeSpeed"],
+	"projectileSpeedMultiplier": ["projectileSpeed"],
+	"bossNovaProjectileCountMultiplier": ["projectileCount"],
+	"bossNovaSummonCountMultiplier": ["summonCount"],
+}
+const WHOLE_ATTACK_VALUES := ["contactDamage", "damage", "explosionDamage", "projectileDamage", "projectileCount", "summonCount"]
 
 @export var enabled := true
 var full_level := false
 var party_size := 1
 var arena_half_size := ARENA.HALF_SIZE
+var lit_beacons := 0
+var camera: Camera3D
+var spawn_allowed: Callable
+var difficulty_id := Config.NORMAL
 
+var _settings: Dictionary
+var _enemy_rules: Dictionary[StringName, Dictionary] = {}
 var _rng := RandomNumberGenerator.new()
-var _elapsed := 0.0
-var _next_spawn := 0.45
-var _wave_index := 0
+var _actors: Dictionary[int, Chaser] = {}
 var _next_entity_id := 1
+var _spawn_left := 0.0
+var _charging_number := 0
+var _first_surges: Dictionary[int, bool] = {}
+
+
+func _ready() -> void:
+	configure_difficulty(difficulty_id)
+
+
+func configure_difficulty(id: StringName) -> void:
+	var normalized := Config.normalize_difficulty(id)
+	if not _settings.is_empty() and difficulty_id == normalized:
+		return
+	difficulty_id = normalized
+	_settings = Config.difficulty(difficulty_id)
+	_enemy_rules.clear()
+	_spawn_left = _interval(_charging_number)
 
 
 func set_run_seed(value: int) -> void:
 	_rng.seed = value
 
 
-func advance(delta: float, camera: Camera3D) -> void:
+func advance(delta: float, view: Camera3D, objective: LampObjective = null) -> void:
+	camera = view
+	var number := 0
+	var station_position := Vector3.ZERO
+	if objective != null:
+		lit_beacons = objective.lit_count
+		if objective.charging:
+			number = objective.stations.find(objective.station) + 1
+			station_position = objective.station.position
 	if not enabled:
 		return
+	if number != _charging_number:
+		_charging_number = number
+		_spawn_left = _interval(number)
+	_spawn_left -= delta
+	if _spawn_left <= 0.000001:
+		_spawn_left += _interval(number)
+		_spawn_batch(number, station_position)
 
-	_elapsed += delta
-	var waves := FULL_WAVES if full_level else TRIAL_WAVES
-	if _wave_index + 1 < waves.size() and _elapsed + 0.000001 >= waves[_wave_index + 1]["starts_at"]:
-		_wave_index += 1
-		if full_level:
-			_next_spawn = minf(_next_spawn, _elapsed + waves[_wave_index]["interval"])
-	if _elapsed < _next_spawn:
+
+func add_station_guards(point: Vector3, station_number: int) -> void:
+	if _first_surges.has(station_number):
 		return
-
-	var wave: Dictionary = waves[_wave_index]
-	_next_spawn += wave["interval"] / (1.0 + 0.22 * (party_size - 1))
-	if get_child_count() >= wave["cap"] + 3 * (party_size - 1):
-		return
-
-	var point := _find_spawn_position(camera)
-	if point.is_finite():
-		var enemy_scene := _pick_full_enemy(wave["weights"]) if full_level else CHASER_SCENE
-		_add_enemy(enemy_scene, point)
+	_first_surges[station_number] = true
+	_charging_number = station_number
+	_spawn_left = _interval(station_number)
+	_spawn_batch(station_number, point, station_number >= 2)
 
 
-func _pick_full_enemy(weights: Vector3i) -> PackedScene:
-	var roll := _rng.randi_range(1, weights.x + weights.y + weights.z)
-	if roll <= weights.x:
-		return CHASER_SCENE
-	if roll <= weights.x + weights.y:
-		return CHARGER_SCENE
-	return RANGED_SCENE
+func _interval(number: int) -> float:
+	var base := float(_settings.chargingInterval if number > 0 else _settings.roamingInterval)
+	return base * float(_settings.spawnIntervalMultiplier)
+
+
+func _spawn_batch(number: int, station_position: Vector3, guaranteed_elite: bool = false) -> void:
+	var batch: Array = _settings.chargingBatchSize if number > 0 else _settings.roamingBatchSize
+	var count := _rng.randi_range(int(batch[0]), int(batch[1]))
+	var cap := int(_settings.fullCap if full_level else _settings.trialCap)
+	cap += int(_settings.partyCapBonus) * (party_size - 1)
+	if guaranteed_elite and bool(_settings.guaranteedElite):
+		var elite_point := _find_spawn_position(station_position, false)
+		if not elite_point.is_finite():
+			elite_point = _edge_away_from(station_position)
+		add_enemy(Config.ELITE, elite_point)
+		count -= 1
+	var pool: Array = []
+	if number > 0:
+		pool = _settings.beaconPools[str(number)].duplicate()
+		pool.erase(String(Config.ELITE))
+	for index in mini(count, maxi(0, cap - get_child_count())):
+		var point := _find_spawn_position(station_position, false)
+		if not point.is_finite():
+			return
+		var id := Config.CHASER if _rng.randf() < float(_settings.roamingChaserShare) else Config.CHARGER
+		if number > 0:
+			id = StringName(pool[_rng.randi_range(0, pool.size() - 1)])
+		add_enemy(id, point)
 
 
 func add_chaser(point: Vector3) -> Chaser:
-	return _add_enemy(CHASER_SCENE, point)
-
-
-func add_station_guards(point: Vector3, activation_order: int) -> void:
-	for side: float in [-1.0, 1.0]:
-		if not full_level:
-			_add_enemy(CHARGER_SCENE, point + Vector3(side * 2.7, 0.0, side * 0.3))
-			add_chaser(point + Vector3(side * 3.0, 0.0, side * 1.1))
-			add_chaser(point + Vector3(side * 3.35, 0.0, side * -0.55))
-			continue
-		for offset: float in [-1.45, -0.65, 0.65, 1.45]:
-			add_chaser(point + Vector3(side * 3.15, 0.0, offset))
-		if activation_order >= 2:
-			_add_enemy(CHARGER_SCENE, point + Vector3(side * 2.7, 0.0, 0.0))
-		if activation_order >= 3:
-			_add_enemy(RANGED_SCENE, point + Vector3(side * 4.0, 0.0, side * 0.4))
+	return add_enemy(Config.CHASER, point)
 
 
 func add_boss(point: Vector3) -> Chaser:
-	var boss := _add_enemy(BOSS_SCENE, point)
-	boss.max_health = roundi(boss.max_health * (1.0 + 0.35 * (party_size - 1)))
-	boss.health = boss.max_health
-	return boss
+	return add_enemy(Config.GATEKEEPER, point)
+
+
+func enemy_at(id: int) -> Chaser:
+	return _actors.get(id)
 
 
 func _add_enemy(scene: PackedScene, point: Vector3) -> Chaser:
-	var enemy := scene.instantiate() as Chaser
-	enemy.position = point
-	enemy.entity_id = _next_entity_id
+	for id: StringName in SCENES:
+		if SCENES[id] == scene:
+			return add_enemy(id, point)
+	return null
+
+
+func add_enemy(config_id: StringName, point: Vector3) -> Chaser:
+	var scene: PackedScene = SCENES[config_id]
+	var creature := scene.instantiate() as Chaser
+	var instance_id := _next_entity_id
 	_next_entity_id += 1
-	if enemy is Charger:
-		enemy.arena_half_size = arena_half_size
-	if enemy is RangedEnemy:
-		enemy.shot_requested.connect(hostile_shot_requested.emit)
-	add_child(enemy)
-	return enemy
+	creature.position = point
+	creature.entity_id = instance_id
+	var rule := _enemy_rule(config_id)
+	var hp_scale := float(_settings.enemyHealthMultiplier) * (1.0 + float(_settings.hpScalingPerBeaconLit) * lit_beacons)
+	if config_id == Config.GATEKEEPER:
+		hp_scale = float(_settings.bossHealthMultiplier) * (1.0 + 0.35 * (party_size - 1))
+	creature.configure(config_id, rule, hp_scale)
+	if creature is Charger:
+		creature.arena_half_size = arena_half_size
+	_actors[instance_id] = creature
+	creature.tree_exiting.connect(func() -> void: _actors.erase(instance_id), CONNECT_ONE_SHOT)
+	creature.hostile_shot_requested.connect(hostile_shot_requested.emit)
+	creature.area_attack_requested.connect(area_attack_requested.emit)
+	creature.self_defeated.connect(enemy_self_defeated.emit)
+	creature.attack_feedback.connect(attack_feedback.emit)
+	creature.summons_requested.connect(_summon_at_edges)
+	add_child(creature)
+	return creature
 
 
-func _find_spawn_position(camera: Camera3D) -> Vector3:
+func _enemy_rule(id: StringName) -> Dictionary:
+	if _enemy_rules.has(id):
+		return _enemy_rules[id]
+	var base := Config.boss(id) if id == Config.GATEKEEPER else Config.enemy(id)
+	var rule := base.duplicate(true)
+	rule.moveSpeed *= float(_settings.enemyMoveSpeedMultiplier)
+	rule.xpValue = roundi(float(rule.get("xpValue", 1)) * float(_settings.enemyXpMultiplier))
+	var attack_settings := _settings.merged(_settings.bossAttackModifiers, true) if id == Config.GATEKEEPER else _settings
+	_scale_attack(rule, attack_settings)
+	if id == Config.SHOOTER and not rule.rangedConfig.has("telegraphDuration"):
+		rule.rangedConfig.telegraphDuration = Shooter.WINDUP
+	for key in ["chargeConfig", "rangedConfig", "explodeConfig"]:
+		if rule.has(key):
+			_scale_attack(rule[key], attack_settings)
+	for skill: Dictionary in rule.get("skills", []):
+		_scale_attack(skill, attack_settings)
+	_enemy_rules[id] = rule
+	return rule
+
+
+func _scale_attack(rule: Dictionary, settings: Dictionary) -> void:
+	for multiplier in ATTACK_MULTIPLIERS:
+		for key in ATTACK_MULTIPLIERS[multiplier]:
+			if rule.has(key):
+				var amount := float(rule[key]) * float(settings[multiplier])
+				rule[key] = roundi(amount) if key in WHOLE_ATTACK_VALUES else amount
+
+
+func _summon_at_edges(config_id: StringName, count: int) -> void:
+	for index in count:
+		var point := _find_spawn_position(Vector3.ZERO, true)
+		if not point.is_finite():
+			point = _edge_away_from(Vector3.ZERO)
+		add_enemy(config_id, point)
+
+
+func _find_spawn_position(origin: Vector3, edge_only: bool) -> Vector3:
 	var limit := arena_half_size - Vector2.ONE * WALL_INSET
-	var viewport_rect := camera.get_viewport().get_visible_rect()
-	var screen_padding := VIEW_CLEARANCE * viewport_rect.size.y / camera.size
-	var visible_area := viewport_rect.grow(screen_padding)
-	var enemies := get_children()
-	for attempt in range(SPAWN_ATTEMPTS):
-		var point := Vector3(_rng.randf_range(-limit.x, limit.x), 0.0,
-			_rng.randf_range(-limit.y, limit.y))
-		if visible_area.has_point(camera.unproject_position(to_global(point))):
+	var visible_area := Rect2()
+	if is_instance_valid(camera):
+		var viewport_rect := camera.get_viewport().get_visible_rect()
+		var padding := VIEW_CLEARANCE * viewport_rect.size.y / camera.size
+		visible_area = viewport_rect.grow(padding)
+	var actors := get_children()
+	var best := Vector3.INF
+	var distance := INF
+	for attempt in SPAWN_ATTEMPTS:
+		var point := Vector3(_rng.randf_range(-limit.x, limit.x), 0.0, _rng.randf_range(-limit.y, limit.y))
+		if edge_only:
+			point = _edge_away_from(origin)
+		if spawn_allowed.is_valid() and not spawn_allowed.call(point):
 			continue
-
+		if is_instance_valid(camera) and visible_area.has_point(camera.unproject_position(to_global(point))):
+			continue
 		var clear := true
-		for enemy: Node3D in enemies:
-			if enemy.position.distance_squared_to(point) < SPAWN_SPACING * SPAWN_SPACING:
+		for actor: Node3D in actors:
+			if actor.position.distance_squared_to(point) < SPAWN_SPACING * SPAWN_SPACING:
 				clear = false
 				break
-		if clear:
+		if not clear:
+			continue
+		if origin == Vector3.ZERO:
 			return point
-	return Vector3.INF
+		var gap := point.distance_squared_to(origin)
+		if gap < distance:
+			best = point
+			distance = gap
+	return best
+
+
+func _edge_away_from(origin: Vector3) -> Vector3:
+	var limit := arena_half_size - Vector2.ONE * WALL_INSET
+	var side := _rng.randi_range(0, 3)
+	var x_sign := -1.0 if origin.x > 0.0 or side == 0 else 1.0
+	var z_sign := -1.0 if origin.z > 0.0 or side == 2 else 1.0
+	if side < 2:
+		return Vector3(x_sign * limit.x, 0.0, _rng.randf_range(-limit.y, limit.y))
+	var point := Vector3(_rng.randf_range(-limit.x, limit.x), 0.0, z_sign * limit.y)
+	if spawn_allowed.is_valid() and not spawn_allowed.call(point):
+		point.x = x_sign * limit.x
+	return point

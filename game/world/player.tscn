@@ -1,4 +1,4 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://game/world/player.gd" id="1_player"]
 
@@ -22,6 +22,17 @@ shader = SubResource("Shader_contact")
 [sub_resource type="PlaneMesh" id="PlaneMesh_contact"]
 material = SubResource("ShaderMaterial_contact")
 size = Vector2(0.58, 0.48)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_boost"]
+shading_mode = 0
+albedo_color = Color(0.46, 0.93, 1, 1)
+
+[sub_resource type="TorusMesh" id="TorusMesh_boost"]
+material = SubResource("StandardMaterial3D_boost")
+inner_radius = 0.235
+outer_radius = 0.27
+rings = 24
+ring_segments = 5
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cloak"]
 albedo_color = Color(0.16, 0.53, 0.48, 1)
@@ -103,6 +114,7 @@ size = Vector3(0.066, 0.06, 0.115)
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
+collision_mask = 9
 motion_mode = 1
 script = ExtResource("1_player")
 
@@ -114,6 +126,12 @@ shape = SubResource("CapsuleShape3D_player")
 position = Vector3(0.015, 0.022, 0.01)
 cast_shadow = 0
 mesh = SubResource("PlaneMesh_contact")
+
+[node name="BoostGlow" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0.055, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_boost")
 
 [node name="Mage" type="Node3D" parent="."]
 

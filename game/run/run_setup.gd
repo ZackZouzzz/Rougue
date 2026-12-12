@@ -1,0 +1,45 @@
+extends RefCounted
+
+const Heroes = preload("res://game/content/hero_catalog.gd")
+const Config = preload("res://game/content/combat_config.gd")
+const WASTELAND := &"wasteland"
+const FERRY := &"ferry"
+const TRIAL := &"wasteland_trial"
+const PRACTICE := &"beacon_practice"
+const HOST_ID := 1
+const LEVEL_NAMES := {WASTELAND: "荒原灯站", FERRY: "断桥渡口", TRIAL: "三分钟试玩", PRACTICE: "末段充能练习"}
+
+var level_id: StringName
+var seed: int
+var difficulty_id: StringName
+var selections: Dictionary[int, Dictionary] = {}
+var is_rechallenge := false
+
+
+func _init(level: StringName = TRIAL, run_seed: int = -1, players: Dictionary = {},
+		difficulty: StringName = Config.NORMAL) -> void:
+	level_id = level
+	seed = run_seed
+	difficulty_id = Config.NORMAL if level == PRACTICE else Config.normalize_difficulty(difficulty)
+	var peer_ids := players.keys()
+	peer_ids.sort()
+	for id in peer_ids:
+		var pick: Dictionary = players[id]
+		selections[int(id)] = (player_pick(Heroes.LAMPLIGHTER, &"") if difficulty_id == Config.EASY
+			else player_pick(StringName(pick.hero_id), StringName(pick.secondary_spell)))
+	if not selections.has(HOST_ID):
+		selections[HOST_ID] = player_pick(Heroes.LAMPLIGHTER, &"")
+
+
+func selection_for(peer_id: int) -> Dictionary:
+	return selections.get(peer_id, selections[HOST_ID])
+
+
+static func player_pick(hero_id: StringName, secondary_spell: StringName) -> Dictionary:
+	var hero := hero_id if Heroes.DEFINITIONS.has(hero_id) else Heroes.LAMPLIGHTER
+	var secondary := secondary_spell if Heroes.allows_secondary(hero, secondary_spell, true) else &""
+	return {"hero_id": hero, "secondary_spell": secondary}
+
+
+static func practice_pick() -> Dictionary:
+	return player_pick(Heroes.LAMPLIGHTER, Config.ICE)

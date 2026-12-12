@@ -37,8 +37,9 @@ func _verify_pickup(run: Run, director: SpawnDirector) -> void:
 	var progress := run.progression
 	var chaser := director.add_chaser(Vector3(1.0, 0.0, 0.0))
 	chaser.move_speed = 0.0
-	run.combat._launch_bolt(Vector3.ZERO, Vector3.RIGHT)
-	run.combat._launch_bolt(Vector3.ZERO, Vector3.RIGHT)
+	var bolt_damage := float(run.combat.Config.spell(run.combat.Config.FIRE).baseDamage)
+	for index in ceili(chaser.max_health / bolt_damage):
+		run.combat._launch_bolt(Vector3.ZERO, Vector3.RIGHT)
 	await _wait_ticks(10)
 	_check(run.defeated_count == 1 and progress.get_child_count() == 1 and progress.experience == 0,
 		"Projectile kill drops one crystal at range and grants no XP remotely")

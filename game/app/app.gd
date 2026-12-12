@@ -2,23 +2,40 @@ extends Node
 
 const RUN_SCENE: PackedScene = preload("res://game/run/run.tscn")
 const FULL_RUN_SCENE: PackedScene = preload("res://game/run/full_run.tscn")
+const FERRY_RUN_SCENE: PackedScene = preload("res://game/run/ferry_run.tscn")
+const RunSetup = preload("res://game/run/run_setup.gd")
+const LEVEL_SCENES := {
+	RunSetup.WASTELAND: FULL_RUN_SCENE,
+	RunSetup.FERRY: FERRY_RUN_SCENE,
+}
 const Run = preload("res://game/run/run.gd")
 const Progression = preload("res://game/progression/run_progression.gd")
-const FIRE_DEFINITION = preload("res://game/content/fire_bolt.tres")
-const FROST_DEFINITION = preload("res://game/content/frost_nova.tres")
-const NEEDLE_DEFINITION = preload("res://game/content/frost_needle.tres")
+const Config = preload("res://game/content/combat_config.gd")
+const Heroes = preload("res://game/content/hero_catalog.gd")
+const RARITY_LABELS := {"COMMON": "普通", "RARE": "稀有", "EPIC": "史诗"}
+const DIFFICULTY_HINTS := {
+	Config.EASY: "小火球自动攻击，怪物更少、移动更慢",
+	Config.NORMAL: "适合熟悉移动和阵灯后挑战",
+	Config.HARD: "怪物更密集，生命值和攻击力更高",
+	Config.NIGHTMARE: "更快、更密集的怪群，适合熟练玩家",
+}
 const TouchControls = preload("res://game/app/touch_controls.gd")
 const PlayerProfile = preload("res://game/progression/player_profile.gd")
 const LanSession = preload("res://game/app/lan_session.gd")
+const LoadoutPicker = preload("res://game/app/loadout_picker.gd")
+const PlaytestLog = preload("res://game/run/playtest_log.gd")
 
-enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING }
+enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP }
 
 @onready var run_container: Node3D = $RunContainer
 @onready var main_menu: Control = $UI/MainMenu
 @onready var start_button: Button = $UI/MainMenu/Center/Actions/Start
 @onready var practice_button: Button = $UI/MainMenu/Center/Actions/Practice
 @onready var full_button: Button = $UI/MainMenu/Center/Actions/FullLevel
-@onready var starting_spell_menu: OptionButton = $UI/MainMenu/Center/Actions/StartingSpell
+@onready var ferry_button: Button = $UI/MainMenu/Center/Actions/Ferry
+@onready var difficulty_menu: OptionButton = $UI/MainMenu/Center/Actions/Difficulty
+@onready var easy_gear: Label = $UI/MainMenu/Center/Actions/EasyGear
+@onready var menu_loadout: LoadoutPicker = $UI/MainMenu/Center/Actions/Loadout
 @onready var run_hud: Control = $UI/RunHUD
 @onready var return_button: Button = $UI/RunHUD/Margin/Row/ReturnToMenu
 @onready var health_bar: ProgressBar = $UI/RunHUD/Margin/Row/Health/Bar
@@ -29,6 +46,11 @@ enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING }
 @onready var overlay: Control = $UI/RunOverlay
 @onready var overlay_title: Label = $UI/RunOverlay/Center/Panel/Actions/Title
 @onready var overlay_summary: Label = $UI/RunOverlay/Center/Panel/Actions/Summary
+@onready var retry_details: Label = $UI/RunOverlay/Center/Panel/Actions/RetryDetails
+@onready var retry_loadout: LoadoutPicker = $UI/RunOverlay/Center/Panel/Actions/RetryLoadout
+@onready var confirm_retry_button: Button = $UI/RunOverlay/Center/Panel/Actions/ConfirmRetry
+@onready var cancel_retry_button: Button = $UI/RunOverlay/Center/Panel/Actions/CancelRetry
+@onready var retry_button: Button = $UI/RunOverlay/Center/Panel/Actions/Retry
 @onready var resume_button: Button = $UI/RunOverlay/Center/Panel/Actions/Resume
 @onready var restart_button: Button = $UI/RunOverlay/Center/Panel/Actions/Restart
 @onready var overlay_return: Button = $UI/RunOverlay/Center/Panel/Actions/ReturnToMenu
@@ -41,6 +63,7 @@ enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING }
 @onready var objective_bar: ProgressBar = $UI/RunHUD/Objective/Charge
 @onready var objective_hint: Label = $UI/RunHUD/Objective/Hint
 @onready var station_report: Label = $UI/RunHUD/Objective/Stations
+@onready var ability_hint: Label = $UI/RunHUD/Objective/Ability
 @onready var boss_hud: Control = $UI/RunHUD/Boss
 @onready var boss_label: Label = $UI/RunHUD/Boss/Status
 @onready var boss_bar: ProgressBar = $UI/RunHUD/Boss/Bar
@@ -54,24 +77,34 @@ enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING }
 var active_run: Run
 var _view := View.MENU
 var _shown_offer := 0
+var _result_title := ""
 var _use_touch := OS.has_feature("android")
 var profile_path := PlayerProfile.DEFAULT_PATH
 var _profile: PlayerProfile
+var _retry_waiting := false
+var _playtest_saved := false
+var _easy_start_position: Vector3
+var _easy_has_moved := false
 var lan: LanSession
 
 
 func _ready() -> void:
 	_profile = PlayerProfile.new(profile_path)
-	starting_spell_menu.add_item("初始法术 · 火矢", 0)
-	starting_spell_menu.add_item("初始法术 · 寒环", 1)
-	starting_spell_menu.visible = _profile.frost_unlocked
-	start_button.pressed.connect(_start_run)
-	practice_button.pressed.connect(_start_run.bind(true))
-	full_button.pressed.connect(_start_run.bind(false, true))
+	configure_difficulty_menu(difficulty_menu)
+	menu_loadout.show_choices(_profile, _profile.selected_hero, _profile.secondary_spell)
+	_update_menu_difficulty()
+	menu_loadout.selection_changed.connect(_save_loadout)
+	start_button.pressed.connect(_start_local.bind(RunSetup.TRIAL))
+	practice_button.pressed.connect(_start_local.bind(RunSetup.PRACTICE))
+	full_button.pressed.connect(_start_local.bind(RunSetup.WASTELAND))
+	ferry_button.pressed.connect(_start_local.bind(RunSetup.FERRY))
 	return_button.pressed.connect(_return_to_menu)
 	pause_button.pressed.connect(_set_view.bind(View.PAUSED))
 	resume_button.pressed.connect(_resume)
 	restart_button.pressed.connect(_restart_run)
+	retry_button.pressed.connect(_open_retry)
+	confirm_retry_button.pressed.connect(_confirm_retry)
+	cancel_retry_button.pressed.connect(_cancel_retry)
 	overlay_return.pressed.connect(_return_to_menu)
 	touch_controls.movement_changed.connect(_set_touch_movement)
 	touch_controls.lamp_pressed.connect(_toggle_lamp)
@@ -92,6 +125,52 @@ func _ready() -> void:
 	add_child(lan)
 
 
+func _save_loadout(pick: Dictionary) -> void:
+	_profile.select_loadout(pick.hero_id, pick.secondary_spell)
+
+
+func configure_difficulty_menu(menu: OptionButton) -> void:
+	for id: StringName in Config.DIFFICULTY_NAMES:
+		menu.add_item("难度 · %s" % Config.DIFFICULTY_NAMES[id])
+		var index := menu.item_count - 1
+		menu.set_item_metadata(index, id)
+		menu.set_item_tooltip(index, DIFFICULTY_HINTS[id])
+	sync_difficulty_menu(menu)
+	menu.item_selected.connect(func(index: int) -> void:
+		select_difficulty(menu.get_item_metadata(index))
+		sync_difficulty_menu(menu))
+
+
+func sync_difficulty_menu(menu: OptionButton) -> void:
+	for index in menu.item_count:
+		if menu.get_item_metadata(index) == selected_difficulty():
+			menu.select(index)
+			menu.tooltip_text = menu.get_item_tooltip(index)
+			return
+
+
+func select_difficulty(id: StringName) -> void:
+	_profile.select_difficulty(id)
+	_update_menu_difficulty()
+
+
+func selected_difficulty() -> StringName:
+	return _profile.selected_difficulty
+
+
+func _update_menu_difficulty() -> void:
+	sync_difficulty_menu(difficulty_menu)
+	var easy := selected_difficulty() == Config.EASY
+	menu_loadout.visible = not easy
+	easy_gear.visible = easy
+
+
+func selected_player() -> Dictionary:
+	var pick := menu_loadout.selection()
+	_save_loadout(pick)
+	return pick
+
+
 func _process(_delta: float) -> void:
 	if active_run != null and run_hud.visible:
 		_update_objective()
@@ -100,6 +179,11 @@ func _process(_delta: float) -> void:
 		var bolts := active_run.combat.bolts.get_child_count() + active_run.combat.hostile_bolts.get_child_count()
 		debug_info.text = "种子 %d  ·  存活敌人 %d  ·  战斗实体 %d" % [
 			active_run.run_seed, enemies, 1 + enemies + bolts]
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and active_run != null:
+		_save_playtest()
 
 
 func _input(event: InputEvent) -> void:
@@ -111,7 +195,10 @@ func _input(event: InputEvent) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if active_run == null:
 		return
-	if not lan.guest and event.is_action_pressed(&"pause") and _view in [View.PLAYING, View.PAUSED, View.UPGRADING]:
+	if _view == View.RETRY_SETUP and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_cancel_retry()
+	elif not lan.guest and event.is_action_pressed(&"pause") and _view in [View.PLAYING, View.PAUSED, View.UPGRADING]:
 		get_viewport().set_input_as_handled()
 		if _view == View.PAUSED:
 			_resume()
@@ -138,27 +225,31 @@ func _toggle_lamp() -> void:
 			active_run.request_lamp_toggle()
 
 
-func _start_run(practice: bool = false, full_level: bool = false, restart_spell: StringName = &"") -> void:
+func _start_local(level_id: StringName) -> void:
+	var difficulty := selected_difficulty()
+	var picks := {}
+	if level_id != RunSetup.PRACTICE and difficulty != Config.EASY:
+		picks[RunSetup.HOST_ID] = selected_player()
+	_start_run(RunSetup.new(level_id, -1, picks, difficulty))
+
+
+func _start_run(setup: RunSetup) -> void:
 	if active_run != null:
 		return
 
-	var scene := FULL_RUN_SCENE if full_level else RUN_SCENE
+	var scene: PackedScene = LEVEL_SCENES.get(setup.level_id, RUN_SCENE)
 	active_run = scene.instantiate() as Run
-	active_run.practice = practice
+	active_run.setup = setup
 	if lan.in_match:
-		active_run.run_seed = lan.seed_value
+		active_run.local_peer_id = multiplayer.get_unique_id()
 		active_run.is_replica = lan.guest
-		if lan.hosting:
-			active_run.peer_ids = multiplayer.get_peers()
-			active_run.peer_ids.append(1)
-	if restart_spell != &"":
-		active_run.starting_spell = restart_spell
-	elif not practice and _profile.frost_unlocked and starting_spell_menu.get_selected_id() == 1:
-		active_run.starting_spell = Progression.FROST
+		active_run.is_hosted = lan.hosting
 	run_container.add_child(active_run)
+	_easy_start_position = active_run._player.position
+	_easy_has_moved = false
 	active_run.health.health_changed.connect(_update_health_display)
-	active_run.combat.enemy_died.connect(_on_enemy_died)
-	active_run.combat.steam_burst_triggered.connect(_update_spells)
+	active_run.enemy_defeated.connect(_on_enemy_died)
+	active_run.combat.reaction_triggered.connect(func(_id: StringName) -> void: _update_spells())
 	active_run.finished.connect(_on_finished)
 	active_run.progression.experience_changed.connect(_update_experience)
 	active_run.upgrade_offered.connect(_show_upgrade)
@@ -180,7 +271,7 @@ func _resume() -> void:
 func _show_upgrade() -> void:
 	var progress := active_run.progression
 	_shown_offer = progress.offer_id
-	upgrade_title.text = "升至 %d 级" % (progress.level + 1)
+	upgrade_title.text = ("遗物升级 · %d 级" if progress.free_offer else "升至 %d 级") % (progress.level + 1)
 	for index in upgrade_cards.size():
 		upgrade_cards[index].text = _describe_upgrade(progress.offer_options[index])
 		upgrade_cards[index].show()
@@ -214,35 +305,15 @@ func _choose_upgrade(index: int) -> void:
 
 
 func _describe_upgrade(option: StringName) -> String:
-	var progress := active_run.progression
+	var rule := Config.upgrade(option)
+	if not rule.is_empty():
+		var stacks := int(active_run.progression.upgrade_stacks.get(option, 0))
+		var description: String = rule.description
+		if description.length() > 24:
+			description = description.substr(0, 24) + "\n" + description.substr(24)
+		return "%s · %s  %d/%d\n%s" % [RARITY_LABELS[rule.rarity], rule.name,
+			stacks + 1, int(rule.maxStacks), description]
 	match option:
-		Progression.FIRE:
-			var level := progress.spell_level(option)
-			var fire := FIRE_DEFINITION
-			if level == 0:
-				return "习得火矢\n远程燃烧，伤害 %d" % fire.damage_by_level[0]
-			if fire.damage_by_level[level] != fire.damage_by_level[level - 1]:
-				return "火矢 %d 级\n伤害 %d → %d" % [
-					level + 1, fire.damage_by_level[level - 1], fire.damage_by_level[level]]
-			return "火矢 %d 级\n额外穿透 %d 个敌人" % [level + 1, fire.pierce_by_level[level]]
-		Progression.FROST:
-			var level := progress.spell_level(option)
-			var frost := FROST_DEFINITION
-			if level == 0:
-				return "习得寒环\n半径 %.2f，范围伤害 %d" % [frost.radius_by_level[0], frost.damage]
-			if frost.radius_by_level[level] != frost.radius_by_level[level - 1]:
-				return "寒环 %d 级\n半径 %.2f → %.2f" % [
-					level + 1, frost.radius_by_level[level - 1], frost.radius_by_level[level]]
-			return "寒环 %d 级\n冷却 %.1f → %.1f 秒" % [
-				level + 1, frost.cooldown_by_level[level - 1], frost.cooldown_by_level[level]]
-		Progression.NEEDLE:
-			var level := progress.spell_level(option)
-			if level == 0:
-				return "习得霜针\n远程冰缓，伤害 %d" % NEEDLE_DEFINITION.damage_by_level[0]
-			if level == 1:
-				return "霜针 2 级\n伤害 %d → %d" % [
-					NEEDLE_DEFINITION.damage_by_level[0], NEEDLE_DEFINITION.damage_by_level[1]]
-			return "霜针 3 级\n额外穿透 %d 个敌人" % NEEDLE_DEFINITION.pierce_by_level[2]
 		Progression.VITALITY:
 			return "活力\n最大生命 +10，回复 10"
 		Progression.HASTE:
@@ -266,29 +337,77 @@ func _return_to_menu() -> void:
 
 
 func _restart_run() -> void:
+	var setup := active_run.setup
 	if lan.hosting and lan.in_match:
-		lan.start_match(active_run.full_level)
+		lan.start_match(setup.level_id)
 		return
-	var practice := active_run.practice
-	var full_level := active_run.full_level
-	var starting_spell := active_run.starting_spell
 	_unload_run()
-	_start_run(practice, full_level, starting_spell)
+	_start_run(RunSetup.new(setup.level_id, -1, setup.selections, setup.difficulty_id))
+
+
+func _open_retry() -> void:
+	if _view != View.RESULTS or active_run.practice:
+		return
+	if active_run.setup.difficulty_id != Config.EASY:
+		var pick := active_run.setup.selection_for(active_run.local_peer_id)
+		retry_loadout.show_choices(_profile, pick.hero_id, pick.secondary_spell)
+	_retry_waiting = false
+	_set_view(View.RETRY_SETUP)
+
+
+func _cancel_retry() -> void:
+	if _view == View.RETRY_SETUP and not _retry_waiting:
+		_set_view(View.RESULTS)
+
+
+func _confirm_retry() -> void:
+	if _view != View.RETRY_SETUP or _retry_waiting:
+		return
+	var difficulty := active_run.setup.difficulty_id
+	var pick := active_run.setup.selection_for(active_run.local_peer_id)
+	if difficulty != Config.EASY:
+		pick = retry_loadout.selection()
+		_save_loadout(pick)
+		menu_loadout.show_choices(_profile, pick.hero_id, pick.secondary_spell)
+	if lan.in_match:
+		_retry_waiting = true
+		_set_view(View.RETRY_SETUP)
+		lan.confirm_rechallenge(pick)
+		return
+	var setup := RunSetup.new(active_run.setup.level_id, active_run.run_seed, {RunSetup.HOST_ID: pick}, difficulty)
+	setup.is_rechallenge = true
+	_unload_run()
+	_start_run(setup)
 
 
 func _unload_run() -> void:
 	if active_run == null:
 		return
+	_save_playtest()
 	touch_controls.clear_touches()
 	run_container.remove_child(active_run)
 	active_run.queue_free()
 	active_run = null
 	_shown_offer = 0
+	_retry_waiting = false
+	_playtest_saved = false
+
+
+func _save_playtest() -> void:
+	if _playtest_saved or active_run.is_replica:
+		return
+	if active_run.elapsed_ticks == 0 and active_run.outcome == Run.Outcome.ACTIVE:
+		return
+	_playtest_saved = PlaytestLog.write(active_run, profile_path)
+	if not _playtest_saved:
+		push_warning("Could not save the local playtest record.")
 
 
 func _set_view(view: View) -> void:
 	_view = view
-	var show_overlay := view in [View.PAUSED, View.RESULTS]
+	var editing_retry := view == View.RETRY_SETUP
+	var easy := active_run != null and active_run.setup.difficulty_id == Config.EASY
+	var show_overlay := view in [View.PAUSED, View.RESULTS, View.RETRY_SETUP]
 	get_tree().paused = show_overlay or view == View.UPGRADING
 	main_menu.visible = view == View.MENU
 	run_hud.visible = view != View.MENU
@@ -299,8 +418,29 @@ func _set_view(view: View) -> void:
 	overlay.visible = show_overlay
 	upgrade_overlay.visible = view == View.UPGRADING
 	resume_button.visible = view == View.PAUSED and not guest
-	restart_button.visible = not guest
+	restart_button.visible = not guest and view in [View.PAUSED, View.RESULTS]
+	restart_button.text = "重新开始 · 新种子" if view == View.RESULTS and not active_run.practice else "重新开始"
 	overlay_summary.visible = view == View.RESULTS
+	retry_button.visible = view == View.RESULTS and not active_run.practice
+	retry_details.visible = retry_button.visible or editing_retry
+	retry_loadout.visible = editing_retry and not easy
+	retry_loadout.set_editable(not _retry_waiting)
+	confirm_retry_button.visible = editing_retry
+	confirm_retry_button.disabled = _retry_waiting
+	confirm_retry_button.text = "开始再挑战"
+	if _retry_waiting:
+		confirm_retry_button.text = "已确认 · 等待队友"
+	elif editing_retry and lan.in_match:
+		confirm_retry_button.text = "确认再挑战" if easy else "确认装备"
+	cancel_retry_button.visible = editing_retry and not _retry_waiting
+	overlay_return.visible = not editing_retry or _retry_waiting
+	overlay_return.text = "退出房间" if lan != null and lan.in_match else "返回菜单"
+	if retry_details.visible:
+		var level_name: String = RunSetup.LEVEL_NAMES[active_run.setup.level_id]
+		var difficulty_name: String = Config.DIFFICULTY_NAMES[active_run.setup.difficulty_id]
+		retry_details.text = "%s  ·  %s  ·  种子 %d" % [level_name, difficulty_name, active_run.run_seed]
+		if editing_retry and easy:
+			retry_details.text += "\n守灯人 · 小火球"
 	match view:
 		View.MENU:
 			start_button.grab_focus()
@@ -311,37 +451,59 @@ func _set_view(view: View) -> void:
 			else:
 				resume_button.grab_focus()
 		View.RESULTS:
-			if guest:
-				overlay_return.grab_focus()
-			else:
+			overlay_title.text = _result_title
+			if retry_button.visible:
+				retry_button.grab_focus()
+			elif restart_button.visible:
 				restart_button.grab_focus()
+			else:
+				overlay_return.grab_focus()
+		View.RETRY_SETUP:
+			overlay_title.text = "同种子再挑战"
+			if _retry_waiting:
+				overlay_return.grab_focus()
+			elif easy:
+				confirm_retry_button.grab_focus()
+			else:
+				retry_loadout.hero_menu.grab_focus()
 
 
 func _on_finished(result: Run.Outcome) -> void:
+	_save_playtest()
 	var seconds := floori(float(active_run.elapsed_ticks) / Engine.physics_ticks_per_second)
 	var elapsed := _format_time(seconds)
 	match result:
 		Run.Outcome.WON:
-			overlay_title.text = "守门兽已击败" if active_run.full_level else "灯台已点亮"
+			_result_title = "守门兽已击败" if active_run.full_level else "灯台已点亮"
 			overlay_summary.text = "胜利  %s\n击败  %d" % [elapsed, active_run.defeated_count]
 		Run.Outcome.TIMED_OUT:
-			overlay_title.text = "时间耗尽"
+			_result_title = "时间耗尽"
 			var reason := "守门兽尚未击败" if active_run.boss_spawned else "灯台尚未全部点亮"
+			if active_run.ferry != null and not active_run.boss_spawned:
+				reason = "渡口末台尚未点亮"
 			overlay_summary.text = "%s\n击败  %d" % [reason, active_run.defeated_count]
 		Run.Outcome.DEFEATED:
-			overlay_title.text = "战败"
+			_result_title = "战败"
 			overlay_summary.text = "生存  %s\n击败  %d" % [elapsed, active_run.defeated_count]
 	if active_run.full_level:
-		overlay_summary.text += "\n点亮灯台  %d / %d\n%s\n蒸汽爆发  %d" % [
-			active_run.objective.lit_count, active_run.objective.stations.size(),
-			_spell_summary(), active_run.combat.steam_burst_count]
+		if active_run.ferry != null:
+			overlay_summary.text += "\n断桥渡口 · %s" % _ferry_route_status()
+		else:
+			overlay_summary.text += "\n点亮灯台  %d / %d" % [
+				active_run.objective.lit_count, active_run.objective.stations.size()]
+		overlay_summary.text += "\n%s\n元素反应  %d" % [_spell_summary(), active_run.combat.reaction_count]
 		if result == Run.Outcome.DEFEATED:
-			var sources := {&"chaser": "追逐怪", &"charger": "冲锋怪", &"gatekeeper": "守门兽",
-				&"ranged_projectile": "投射怪弹体"}
+			var sources := {&"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
+				&"ranged_projectile": "暗影射手弹体", &"bomber": "自爆灯蛾", &"elite": "精英·暗影重甲"}
 			overlay_summary.text += "\n致命伤害  %s" % sources.get(active_run.defeat_source, "怪物攻击")
-	if not active_run.practice and active_run.objective.lit_count > 0 and _profile.unlock_frost():
-		starting_spell_menu.show()
-		overlay_summary.text += "\n已解锁初始法术 · 寒环"
+	var frost_unlocked := not active_run.practice and active_run.objective.lit_count > 0 and _profile.unlock_frost()
+	var hero_unlocked := result == Run.Outcome.WON and active_run.full_level and _profile.unlock_hero(Heroes.THUNDERCALLER)
+	if frost_unlocked:
+		overlay_summary.text += "\n已解锁副法术 · 霜针"
+	if hero_unlocked:
+		overlay_summary.text += "\n已解锁英雄 · 引雷师"
+	if frost_unlocked or hero_unlocked:
+		menu_loadout.show_choices(_profile, _profile.selected_hero, _profile.secondary_spell)
 	_set_view(View.RESULTS)
 
 
@@ -351,7 +513,10 @@ func _update_objective() -> void:
 	var percent := floori(100.0 * objective.charged_ticks / required)
 	var time_left := _format_time(active_run.remaining_seconds())
 	station_report.visible = active_run.full_level
-	if active_run.full_level:
+	if active_run.ferry != null:
+		objective_label.text = "断桥渡口   ·   %s" % time_left
+		station_report.text = _ferry_route_status()
+	elif active_run.full_level:
 		objective_label.text = "灯台 %d / %d   ·   %s" % [objective.lit_count, objective.stations.size(), time_left]
 		var parts := PackedStringArray()
 		for index in objective.stations.size():
@@ -367,17 +532,34 @@ func _update_objective() -> void:
 	var boss := active_run.boss
 	boss_hud.visible = is_instance_valid(boss) and boss.health > 0
 	if boss_hud.visible:
-		boss_label.text = "守门兽  %d / %d" % [boss.health, boss.max_health]
+		var boss_name := "守门兽 · 狂暴" if bool(boss.get("enraged")) else "守门兽"
+		boss_label.text = "%s  %d / %d" % [boss_name, boss.health, boss.max_health]
 		boss_bar.max_value = boss.max_health
 		boss_bar.value = boss.health
-	if objective.lit:
+	if active_run.ferry != null and active_run.boss_spawned:
+		objective_hint.text = "击败守门兽"
+	elif objective.lit:
 		objective_hint.text = "击败守门兽" if boss_hud.visible else "灯台全部点亮"
 	elif objective.carrying and lan.in_match and _teammate_carries_lamp():
 		objective_hint.text = "队友持灯 · 一起前往灯台"
+	elif objective.station.locked and (objective.near_station or objective.aligned):
+		objective_hint.text = "末台锁定 · 先点亮任一支线灯"
+	elif active_run.ferry != null and objective.carrying and not objective.near_station:
+		if active_run.ferry.bridge_open or active_run.ferry.tower_cleared:
+			var lane := "吊桥" if active_run.ferry.bridge_open else "浅滩"
+			objective_hint.text = ("前往渡口末台 · 空格放灯" if active_run._player.position.x > active_run.ferry.RIVER_HALF_WIDTH
+				else "沿%s过河 · 点亮渡口末台" % lane)
+		else:
+			objective_hint.text = "桥头灯放下吊桥 · 塔下灯撤掉河滩射手"
+	elif active_run.ferry != null and objective.carrying:
+		objective_hint.text = "空格 放灯 · %s" % objective.station.display_name
 	elif objective.carrying:
 		_update_station_hint(objective.station, objective.near_station)
 	elif objective.charging:
-		objective_hint.text = "留在金圈内充能 · 空格收灯"
+		if active_run.ferry != null:
+			objective_hint.text = "%s %d%% · 空格收灯" % [objective.station.display_name, percent]
+		else:
+			objective_hint.text = "留在金圈内充能 · 空格收灯"
 	elif objective.aligned and objective.station.lit:
 		objective_hint.text = "此灯台已点亮 · 空格收灯"
 	elif objective.aligned:
@@ -387,6 +569,62 @@ func _update_objective() -> void:
 	if _use_touch:
 		objective_hint.text = objective_hint.text.replace("空格", "点灯键")
 		touch_controls.set_carrying(objective.carrying)
+	_update_ability_hint(required)
+
+
+func _ferry_route_status() -> String:
+	var ferry := active_run.ferry
+	var bridge := "吊桥已放下" if ferry.bridge_open else "吊桥收起"
+	var tower := "塔楼已撤防" if ferry.tower_cleared else "塔楼火线"
+	return "%s · %s" % [bridge, tower]
+
+
+func _update_ability_hint(required: int) -> void:
+	ability_hint.visible = not active_run.practice
+	if not ability_hint.visible:
+		return
+	if active_run.setup.difficulty_id == Config.EASY:
+		_update_easy_hint(required)
+		return
+	var actor := active_run._player
+	var tick := active_run.elapsed_ticks
+	if actor.hero_id == Heroes.LAMPLIGHTER:
+		ability_hint.text = "阵灯推波 · 在圈内等充能过半" if active_run.objective.charged_ticks * 2 < required else "阵灯推波 · 本台已过半"
+	elif actor.hero_id == Heroes.THUNDERCALLER:
+		ability_hint.text = ("灯芯中继 · 放灯后可用" if active_run.objective.carrying
+			else "灯芯中继 · 闪电链断开时借灯续接")
+	elif tick < actor.boost_until_tick:
+		ability_hint.text = "跨圈加速 · 生效中"
+	elif tick < actor.boost_ready_tick:
+		var seconds := ceili(float(actor.boost_ready_tick - tick) / Engine.physics_ticks_per_second)
+		ability_hint.text = "跨圈加速 · %d 秒后就绪" % seconds
+	else:
+		ability_hint.text = "跨圈加速 · 放下阵灯后穿越金圈"
+
+
+func _update_easy_hint(required: int) -> void:
+	var objective := active_run.objective
+	_easy_has_moved = _easy_has_moved or active_run._player.position.distance_squared_to(_easy_start_position) >= 1.0
+	if active_run.boss_spawned:
+		ability_hint.text = "绕着守门兽移动 · 红线出现时向两侧躲开"
+	elif objective.lit:
+		ability_hint.visible = false
+	elif objective.charging:
+		ability_hint.text = ("在金圈内绕开守卫" if objective.charged_ticks * 2 >= required
+			else "可以在金圈内绕行充能")
+	elif objective.aligned and not objective.station.lit:
+		ability_hint.text = "离开金圈会保留充能进度"
+	elif objective.carrying and objective.near_station and not objective.station.locked:
+		ability_hint.text = "放灯后留在金圈内充能"
+	elif not _easy_has_moved or active_run.elapsed_ticks < 3 * Engine.physics_ticks_per_second:
+		var movement := "左侧摇杆移动" if _use_touch else "WASD 移动"
+		ability_hint.text = "%s · 小火球自动攻击附近敌人" % movement
+	elif active_run.defeated_count == 0:
+		ability_hint.text = "绕圈移动 · 与怪物保持距离"
+	elif active_run.progression.level == 1:
+		ability_hint.text = "靠近绿色经验晶体即可拾取"
+	else:
+		ability_hint.text = "绕开怪群 · 接近灯台再放灯"
 
 
 func _teammate_carries_lamp() -> bool:
@@ -440,16 +678,16 @@ func _update_experience() -> void:
 
 func _update_spells() -> void:
 	spells_label.text = _spell_summary()
-	if active_run.combat.steam_burst_count > 0:
-		spells_label.text += "   蒸汽 %d" % active_run.combat.steam_burst_count
+	if active_run.combat.reaction_count > 0:
+		spells_label.text += "   反应 %d" % active_run.combat.reaction_count
 
 
 func _spell_summary() -> String:
+	if active_run.setup.difficulty_id == Config.EASY:
+		return "守灯人  ·  小火球"
 	var progress := active_run.progression
 	var equipped := PackedStringArray()
-	var titles := {Progression.FIRE: "火矢", Progression.FROST: "寒环", Progression.NEEDLE: "霜针"}
-	for spell: StringName in titles:
-		var level := progress.spell_level(spell)
-		if level > 0:
-			equipped.append("%s %d 级" % [titles[spell], level])
-	return "   ".join(equipped)
+	for spell in progress.equipped_spells():
+		equipped.append(Config.spell(spell).name)
+	var hero_name: String = Heroes.definition(active_run._player.hero_id).name
+	return hero_name + "  ·  " + " + ".join(equipped)

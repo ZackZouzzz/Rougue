@@ -25,7 +25,7 @@ func register_drop(node: Node) -> void:
 		_cells[key] = []
 	_cells[key].append(drop)
 
-	if DisplayServer.get_name() == "headless":
+	if drop.relic or DisplayServer.get_name() == "headless":
 		return
 	var gem := drop.get_node(^"Gem") as MeshInstance3D
 	gem.hide()

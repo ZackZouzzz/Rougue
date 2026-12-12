@@ -1,7 +1,8 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://game/app/app.gd" id="1_app"]
 [ext_resource type="Script" path="res://game/app/touch_controls.gd" id="2_touch"]
+[ext_resource type="PackedScene" path="res://game/app/loadout_picker.tscn" id="3_loadout"]
 
 [sub_resource type="Gradient" id="Gradient_menu"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -169,43 +170,60 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Actions" type="VBoxContainer" parent="UI/MainMenu/Center"]
-custom_minimum_size = Vector2(240, 0)
+custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
-theme_override_constants/separation = 28
+theme_override_constants/separation = 7
 
 [node name="Title" type="Label" parent="UI/MainMenu/Center/Actions"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.993, 0.907, 0.719, 1)
-theme_override_font_sizes/font_size = 54
+theme_override_font_sizes/font_size = 42
 text = "守灯人"
 horizontal_alignment = 1
 
+[node name="Difficulty" type="OptionButton" parent="UI/MainMenu/Center/Actions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+alignment = 1
+
+[node name="EasyGear" type="Label" parent="UI/MainMenu/Center/Actions"]
+layout_mode = 2
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 16
+text = "守灯人 · 小火球\n初次游玩可从三分钟试玩开始"
+
+[node name="Loadout" parent="UI/MainMenu/Center/Actions" instance=ExtResource("3_loadout")]
+layout_mode = 2
+theme_override_constants/separation = 6
+
 [node name="Start" type="Button" parent="UI/MainMenu/Center/Actions"]
-custom_minimum_size = Vector2(0, 54)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
 text = "三分钟试玩"
 
 [node name="FullLevel" type="Button" parent="UI/MainMenu/Center/Actions"]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 21
-text = "完整关卡"
+text = "荒原灯站"
+
+[node name="Ferry" type="Button" parent="UI/MainMenu/Center/Actions"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 21
+text = "断桥渡口"
 
 [node name="Practice" type="Button" parent="UI/MainMenu/Center/Actions"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 mouse_default_cursor_shape = 2
+tooltip_text = "固定普通难度 · 火矢与霜针"
 text = "末段充能练习"
-
-[node name="StartingSpell" type="OptionButton" parent="UI/MainMenu/Center/Actions"]
-visible = false
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-alignment = 1
 
 [node name="RunHUD" type="Control" parent="UI"]
 visible = false
@@ -328,6 +346,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
 
+[node name="Ability" type="Label" parent="UI/RunHUD/Objective"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.66, 0.91, 0.97, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+
 [node name="Boss" type="VBoxContainer" parent="UI/RunHUD"]
 visible = false
 anchor_left = 0.5
@@ -438,6 +463,36 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.875, 0.87, 1)
 theme_override_constants/line_spacing = 5
 horizontal_alignment = 1
+
+[node name="RetryDetails" type="Label" parent="UI/RunOverlay/Center/Panel/Actions"]
+visible = false
+layout_mode = 2
+horizontal_alignment = 1
+
+[node name="RetryLoadout" parent="UI/RunOverlay/Center/Panel/Actions" instance=ExtResource("3_loadout")]
+visible = false
+layout_mode = 2
+
+[node name="ConfirmRetry" type="Button" parent="UI/RunOverlay/Center/Panel/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "开始再挑战"
+
+[node name="CancelRetry" type="Button" parent="UI/RunOverlay/Center/Panel/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "返回结算"
+
+[node name="Retry" type="Button" parent="UI/RunOverlay/Center/Panel/Actions"]
+visible = false
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+mouse_default_cursor_shape = 2
+text = "同种子再挑战"
 
 [node name="Resume" type="Button" parent="UI/RunOverlay/Center/Panel/Actions"]
 custom_minimum_size = Vector2(0, 44)

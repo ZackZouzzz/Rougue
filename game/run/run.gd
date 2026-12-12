@@ -4,6 +4,8 @@ enum Outcome { ACTIVE, WON, DEFEATED, TIMED_OUT }
 
 signal finished(result: Outcome)
 signal upgrade_offered
+signal enemy_defeated(entity_id: int, ground_position: Vector3)
+signal lantern_pulse(event: Array)
 
 const GrayboxArena = preload("res://game/world/graybox_arena.gd")
 const PlayerBody = preload("res://game/world/player.gd")
@@ -14,6 +16,10 @@ const SpellCombat = preload("res://game/combat/spell_combat.gd")
 const Progression = preload("res://game/progression/run_progression.gd")
 const LampObjective = preload("res://game/world/lamp_objective.gd")
 const RunParty = preload("res://game/run/run_party.gd")
+const RunSetup = preload("res://game/run/run_setup.gd")
+const Heroes = preload("res://game/content/hero_catalog.gd")
+const Config = preload("res://game/content/combat_config.gd")
+const FerryArena = preload("res://game/world/ferry_arena.gd")
 
 const CAMERA_DISTANCE := 10.0
 const EDGE_MARGIN := 0.6
@@ -21,7 +27,7 @@ const PRACTICE_SEED := 3202
 
 @export var run_seed: int = -1
 @export var time_limit_seconds: int = 0
-@export var full_level := false
+@export var level_id := RunSetup.TRIAL
 
 @onready var _arena: GrayboxArena = $Arena
 @onready var _player: PlayerBody = $Player
@@ -37,8 +43,16 @@ var defeated_count := 0
 var outcome := Outcome.ACTIVE
 var defeat_source: StringName = &""
 var practice := false
-var starting_spell := Progression.FIRE
-var peer_ids := PackedInt32Array()
+var simple_mode: bool:
+	get:
+		return setup.difficulty_id == Config.EASY
+var full_level: bool:
+	get:
+		return level_id in [RunSetup.WASTELAND, RunSetup.FERRY]
+var ferry: FerryArena
+var setup: RunSetup
+var local_peer_id := RunSetup.HOST_ID
+var is_hosted := false
 var is_replica := false
 var party: RunParty
 var replica_lamp_carrier := RunParty.HOST_ID
@@ -48,31 +62,61 @@ var boss_spawned := false
 var _boss_id := 0
 var _boss_defeated := false
 var _lamp_toggle_requested := false
+var _shake_left := 0.0
 
 
 func _ready() -> void:
+	if setup == null:
+		setup = RunSetup.new(level_id)
+	practice = setup.level_id == RunSetup.PRACTICE
+	if practice:
+		setup.selections = {RunSetup.HOST_ID: RunSetup.practice_pick()}
+		setup.difficulty_id = Config.NORMAL
+	if setup.seed >= 0:
+		run_seed = setup.seed
+	var pick := setup.selection_for(local_peer_id)
+	_player.set_hero(pick.hero_id)
 	_director.arena_half_size = _arena.half_size
 	_director.full_level = full_level
+	_director.camera = _camera
+	_director.configure_difficulty(setup.difficulty_id)
+	progression.simple_mode = simple_mode
+	combat.simple_mode = simple_mode
 	progression.set_arena_bounds(_arena.half_size)
-	progression.include_frost_needle = full_level
-	progression.set_starting_spell(starting_spell)
+	progression.set_starting_spell(Heroes.definition(pick.hero_id).primary_spell)
+	progression.add_starting_spell(pick.secondary_spell)
 	if practice:
 		run_seed = PRACTICE_SEED
-		progression.add_starting_spell(Progression.FROST)
 		_player.position = objective.station.position
 		objective.charged_ticks = maxi(0, objective.required_ticks() - 2 * Engine.physics_ticks_per_second)
-		_director.add_chaser(objective.station.position + Vector3(0.0, 0.0, 1.22))
+		var practice_enemy := _director.add_chaser(objective.station.position + Vector3(0.0, 0.0, 1.22))
+		practice_enemy.max_health = 75
+		practice_enemy.health = practice_enemy.max_health
 	elif run_seed < 0:
 		run_seed = randi()
+	setup.seed = run_seed
 	_director.set_run_seed(run_seed)
 	progression.set_run_seed(run_seed)
+	combat.configure(objective, progression, run_seed, _player.hero_id)
 	combat.enemy_died.connect(_record_enemy_death)
+	combat.shake_requested.connect(_shake)
 	_director.hostile_shot_requested.connect(combat.launch_hostile_bolt)
+	_director.area_attack_requested.connect(_on_area_attack)
+	_director.enemy_self_defeated.connect(_record_enemy_death)
+	_director.attack_feedback.connect(_on_attack_feedback)
 	objective.guards_requested.connect(_director.add_station_guards)
+	objective.halfway_reached.connect(_on_halfway_reached)
+	objective.recalled.connect(_on_lamp_recalled)
+	ferry = _arena as FerryArena
+	if ferry != null:
+		ferry.bind_objective(objective)
+		_director.spawn_allowed = ferry.spawn_allowed
+		if not is_replica:
+			ferry.populate(_director)
 	objective.advance(_player.position, false)
-	if not peer_ids.is_empty():
+	if is_hosted:
 		party = RunParty.new()
-		party.configure(self, peer_ids)
+		party.configure(self, PackedInt32Array(setup.selections.keys()))
 	if is_replica:
 		set_physics_process(false)
 	_update_camera()
@@ -86,39 +130,59 @@ func _physics_process(delta: float) -> void:
 	health.advance_tick()
 	var direction := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if health.current_health > 0:
-		_player.apply_movement((direction + touch_movement).limit_length())
+		_player.apply_movement(direction + touch_movement, objective, elapsed_ticks, delta)
 	if party != null:
-		party.move_remote(elapsed_ticks)
+		party.move_remote(elapsed_ticks, delta)
 	_update_camera()
+	var previous_lit_count := objective.lit_count
 	if party == null:
+		objective.set_radius_bonus(float(progression.modifiers.get("lanternRadiusBonus", 0.0)))
 		objective.advance(_player.position, _lamp_toggle_requested)
 	else:
 		party.advance_lamp(_lamp_toggle_requested)
 	_lamp_toggle_requested = false
-	if full_level and objective.lit and not boss_spawned:
+	if objective.lit_count > previous_lit_count:
+		_shake()
+	if full_level and not boss_spawned and (ferry.terminal_lit() if ferry != null else objective.lit):
 		boss_spawned = true
 		_director.enabled = false
-		boss = _director.add_boss(objective.station.position.move_toward(Vector3.ZERO, 4.7))
+		var spawn := objective.station.position.move_toward(Vector3.ZERO, 4.7)
+		if ferry != null:
+			spawn = objective.stations[FerryArena.TERMINAL].position + Vector3.RIGHT * 2.35
+		boss = _director.add_boss(spawn)
 		_boss_id = boss.entity_id
-	_director.advance(delta, _camera)
+	if ferry != null and not boss_spawned:
+		var living: Array[Vector3] = []
+		if party != null:
+			living = party.living_positions()
+		elif health.current_health > 0:
+			living.append(_player.position)
+		ferry.advance_encounter(living, _director)
+	_director.advance(delta, _camera, objective)
 	var enemies := _director.get_children()
 	combat.advance_statuses(enemies)
+	var lantern_target := Vector3.INF if objective.carrying else objective.lamp.position
 	var touching: Dictionary[Chaser, PlayerBody] = {}
 	for enemy: Chaser in enemies:
-		if enemy.health == 0:
+		enemy.advance_hazard(delta)
+		if enemy.health == 0 or enemy.is_queued_for_deletion():
 			continue
 		var target := _player if party == null else party.nearest_living(enemy.position)
-		if target != null and enemy.chase(target.position, delta):
-			touching[enemy] = target
+		if enemy.advance_control(delta) and target != null:
+			var destination := enemy.target_point(target.position, lantern_target)
+			if ferry != null:
+				enemy.navigation_waypoint = ferry.waypoint(enemy.position, destination)
+			if enemy.chase(destination, delta):
+				touching[enemy] = target
 	if party != null:
 		combat.auto_cast = health.current_health > 0
 		party.advance_spells(delta, enemies)
-	combat.advance(delta, _player.position, enemies,
-		progression.spell_level(Progression.FIRE), progression.spell_level(Progression.FROST),
-		progression.spell_level(Progression.NEEDLE))
+	combat.advance(delta, _player.position, enemies)
+	_advance_shake(delta)
 	var hostile_hits := combat.advance_hostile(delta)
 	for target in hostile_hits:
-		_damage_actor(target, hostile_hits[target], &"ranged_projectile")
+		var bolt := hostile_hits[target]
+		_damage_actor(target, bolt.damage, bolt.damage_source)
 	for enemy in touching:
 		if enemy.health > 0:
 			_damage_actor(touching[enemy], enemy.contact_damage, enemy.damage_source)
@@ -145,6 +209,45 @@ func request_lamp_toggle() -> void:
 	_lamp_toggle_requested = true
 
 
+func _on_lamp_recalled(point: Vector3) -> void:
+	var caster := combat if party == null else party.members[party.carrier].combat
+	caster.elemental.recall(point, _director.get_children())
+
+
+func _on_halfway_reached(point: Vector3) -> void:
+	if practice or simple_mode:
+		return
+	var living: Array[PlayerBody] = []
+	if party != null:
+		living = party.living_players()
+	elif health.current_health > 0:
+		living.append(_player)
+	for actor in living:
+		if actor.hero_id != Heroes.LAMPLIGHTER or not objective.contains(actor.position):
+			continue
+		var force := maxf(0.0, float(Config.hero_ability(Heroes.LAMPLIGHTER).get("pushForce", 8.5)))
+		for enemy: Chaser in _director.get_children():
+			if enemy.health > 0 and not enemy.is_queued_for_deletion() and objective.contains(enemy.position):
+				enemy.push_away_from(point, force)
+		var event := combat.show_combat_ring(point, objective.field_radius, Color("#fff3b6"), 0.45,
+			"阵灯推波", SpellCombat.LANTERN_WAVE)
+		_shake()
+		lantern_pulse.emit(event)
+		return
+
+
+func _shake() -> void:
+	_shake_left = 0.1
+
+
+func _advance_shake(delta: float) -> void:
+	if _shake_left <= 0.0:
+		return
+	_shake_left = maxf(0.0, _shake_left - delta)
+	_camera.h_offset = sin(_shake_left * 185.0) * _shake_left * 0.46
+	_camera.v_offset = cos(_shake_left * 170.0) * _shake_left * 0.26
+
+
 func remaining_seconds() -> int:
 	return maxi(0, time_limit_seconds - floori(float(elapsed_ticks) / Engine.physics_ticks_per_second))
 
@@ -164,6 +267,30 @@ func _damage_actor(actor: Node3D, amount: int, source: StringName) -> void:
 	health.take_damage(amount)
 	if health.current_health == 0:
 		defeat_source = source
+
+
+func _on_area_attack(attacker: Chaser, from: Vector3, to: Vector3, radius: float, damage: int, force: float) -> void:
+	var targets: Array[PlayerBody] = [_player]
+	if party != null:
+		targets = party.living_players()
+	var start := Vector2(from.x, from.z)
+	var end := Vector2(to.x, to.z)
+	for actor in targets:
+		var point := Vector2(actor.position.x, actor.position.z)
+		var nearest := start if start.is_equal_approx(end) else Geometry2D.get_closest_point_to_segment(point, start, end)
+		if point.distance_squared_to(nearest) > radius * radius or not attacker.claim_area_victim(actor):
+			continue
+		if damage > 0:
+			_damage_actor(actor, damage, attacker.damage_source)
+		if force > 0.0:
+			var offset := (point - nearest).normalized()
+			actor.impulse += (Vector3(offset.x, 0.0, offset.y) if not offset.is_zero_approx() else attacker.basis.z) * force
+
+
+func _on_attack_feedback(point: Vector3, radius: float, tint: Color, title: String) -> void:
+	combat.show_combat_ring(point, radius, tint, 0.4, title)
+	if not title.is_empty():
+		_shake()
 
 
 func next_upgrade_round() -> bool:
@@ -198,7 +325,12 @@ func _record_enemy_death(entity_id: int, ground_position: Vector3) -> void:
 	if boss_spawned and entity_id == _boss_id:
 		_boss_defeated = true
 	defeated_count += 1
-	progression.drop_experience(ground_position, 1)
+	var enemy := _director.enemy_at(entity_id)
+	progression.drop_experience(ground_position, enemy.xp_value if is_instance_valid(enemy) else 1)
+	if is_instance_valid(enemy) and enemy.drops_relic:
+		var side := -1.0 if ground_position.x > 0.0 else 1.0
+		progression.drop_experience(ground_position + Vector3(0.28 * side, 0.0, 0.0), 0, true)
+	enemy_defeated.emit(entity_id, ground_position)
 
 
 func _update_camera() -> void:

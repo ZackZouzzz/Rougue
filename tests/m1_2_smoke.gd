@@ -15,6 +15,7 @@ func _verify() -> void:
 	var start_button := current_scene.get_node(START_BUTTON) as Button
 	var return_button := current_scene.get_node(RETURN_BUTTON) as Button
 	var defeated_label := current_scene.get_node(^"UI/RunHUD/Margin/Row/Defeated") as Label
+	current_scene.menu_loadout.secondary_spell_menu.select(0)
 	_click_button(start_button)
 	var run := current_scene.get_node(^"RunContainer/Run") as Run
 	var director := run.get_node(^"Enemies") as SpawnDirector
@@ -32,28 +33,30 @@ func _verify() -> void:
 
 	var first := director.add_chaser(Vector3(2.0, 0.0, 0.0))
 	var other := director.add_chaser(Vector3(-2.0, 0.0, 0.0))
+	var damage := int(combat.Config.spell(combat.Config.FIRE).baseDamage)
+	first.health = damage * 2
 	first.move_speed = 0.0
 	other.move_speed = 0.0
 	var nearest_id := first.entity_id
 	var other_id := other.entity_id
 	director.move_child(other, 0)
 	await _wait_ticks(24)
-	_check(first.health == 10 and other.health == 20,
+	_check(first.health == damage and other.health == other.max_health,
 		"One projectile hits the nearest enemy, with lower ID winning an equal-distance tie")
 	await _wait_ticks(35)
-	_check(first.health == 10 and deaths.is_empty(), "No second shot during the 1-second cooldown")
-	await _wait_ticks(30)
+	_check(first.health == damage and deaths.is_empty(), "No second shot during the 1.2-second cooldown")
+	await _wait_ticks(38)
 	_check(not is_instance_valid(first) and deaths == [nearest_id] and defeated_label.text == "击败  1",
 		"Second hit removes the enemy and updates the kill count once")
 
 	combat.auto_cast = false
-	other.apply_hit(10)
+	other.health = damage * 2
 	combat._launch_bolt(Vector3(-1.85, 0.0, 0.0), Vector3.LEFT)
 	combat._launch_bolt(Vector3(-1.85, 0.0, 0.0), Vector3.LEFT)
 	await _wait_ticks(40)
 	_check(not is_instance_valid(other) and deaths == [nearest_id, other_id]
 		and defeated_label.text == "击败  2", "Two same-tick bolts emit one death for their target")
-	_check(distant.health == 20 and combat.bolts.get_child_count() == 0,
+	_check(distant.health == distant.max_health and combat.bolts.get_child_count() == 0,
 		"A missed bolt expires at maximum travel distance")
 
 	combat._launch_bolt(Vector3.ZERO, Vector3.FORWARD)

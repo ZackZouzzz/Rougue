@@ -8,7 +8,12 @@ const Chaser = preload("res://game/world/chaser.gd")
 const Charger = preload("res://game/world/charger.gd")
 const Gatekeeper = preload("res://game/world/gatekeeper.gd")
 const Ranged = preload("res://game/world/ranged_enemy.gd")
+const Bomber = preload("res://game/world/bomber.gd")
+const Drop = preload("res://game/progression/experience_drop.gd")
 const Projectile = preload("res://game/combat/straight_projectile.gd")
+const Bolt = preload("res://game/combat/configured_bolt.gd")
+const Config = preload("res://game/content/combat_config.gd")
+const Combat = preload("res://game/combat/spell_combat.gd")
 const PLAYER_SCENE = preload("res://game/world/player.tscn")
 const DROP_SCENE = preload("res://game/progression/experience_drop.tscn")
 
@@ -17,58 +22,68 @@ var _enemies: Dictionary[int, Chaser] = {}
 var _bolts: Dictionary[int, Node3D] = {}
 var _drops: Dictionary[int, Node3D] = {}
 var _destinations: Dictionary[Node3D, Vector3] = {}
+var _seen_feedback: Dictionary[int, int] = {}
 
 
 static func capture(run: Run, id: int) -> Dictionary:
 	var station_data: Array = []
 	for station in run.objective.stations:
-		station_data.append(station.charged_ticks)
+		station_data.append([station.charged_ticks, station.lit])
 	var player_data: Array = []
 	var bolt_data: Array = []
+	var feedback: Array = []
 	var member := run.party.members[id]
 	for peer: int in run.party.members:
 		var other := run.party.members[peer]
 		player_data.append([peer, other.actor.position, other.actor.get_node("Mage").rotation.y,
-			other.health.current_health, other.revive_ticks])
+			other.health.current_health, other.revive_ticks, other.actor.boost_until_tick, other.actor.boost_ready_tick])
 		_collect_bolts(bolt_data, other.combat.bolts, false)
+		for event in other.combat.feedback_events:
+			if event[1] != Combat.LANTERN_WAVE:
+				feedback.append(event)
 	_collect_bolts(bolt_data, run.combat.hostile_bolts, true)
 	var enemy_data: Array = []
 	for enemy: Chaser in run.get_node("Enemies").get_children():
-		var kind := 0
 		var warning := 0.0
 		var circle := Vector3.INF
 		if enemy is Charger:
-			kind = 3 if enemy is Gatekeeper else 1
 			if enemy._warning.visible:
 				warning = enemy._distance_left
 			if enemy is Gatekeeper and enemy._circle.visible:
 				circle = enemy._circle.global_position
 		elif enemy is Ranged:
-			kind = 2
 			warning = 1.0 if enemy._aim_mark.visible else 0.0
-		enemy_data.append([enemy.entity_id, kind, enemy.position, enemy.rotation.y, enemy.health,
-			enemy.status.chill_ticks, enemy.status.burn_ticks, warning, circle, enemy.max_health])
+		elif enemy is Bomber and enemy._circle.visible:
+			circle = enemy._circle.global_position
+		enemy_data.append([enemy.entity_id, enemy.config_id, enemy.position, enemy.rotation.y, enemy.health,
+			enemy.status.chill_ticks, enemy.status.burn_ticks, warning, circle, enemy.max_health,
+			enemy is Gatekeeper and enemy.enraged])
 	var drops: Array = []
-	for drop: Node3D in run.progression.get_children():
-		drops.append([drop.get_instance_id(), drop.position])
+	for drop: Drop in run.progression.get_children():
+		drops.append([drop.get_instance_id(), drop.position, drop.value, drop.relic])
 	var objective := run.objective
 	var progress := member.progress
 	return {
 		"tick": run.elapsed_ticks, "outcome": run.outcome, "kills": run.defeated_count,
-		"cause": run.defeat_source, "steam": run.combat.steam_burst_count,
+		"cause": run.defeat_source, "steam": run.combat.steam_burst_count, "reactions": run.combat.reaction_count,
 		"stations": station_data, "lit": objective.lit_count, "station": objective.stations.find(objective.station),
+		"charge_required": objective.required_ticks(),
 		"lamp": objective.lamp.position, "carrying": objective.carrying, "charging": objective.charging,
-		"aligned": objective.aligned, "carrier": run.party.carrier,
+		"aligned": objective.aligned, "carrier": run.party.carrier, "field_radius": objective.field_radius,
 		"health": [member.health.current_health, member.health.max_health],
-		"build": [progress.level, progress.experience, progress.offer_id, progress.offer_options, progress._spell_levels],
+		"build": [progress.level, progress.experience, progress.offer_id, progress.offer_options,
+			progress._spell_levels, progress.upgrade_stacks, progress.free_offer],
 		"waiting": run.party.waiting_for_choices(), "paused": run.get_tree().paused,
 		"players": player_data, "enemies": enemy_data, "bolts": bolt_data, "drops": drops,
+		"feedback": feedback,
 	}
 
 
 static func _collect_bolts(rows: Array, root: Node3D, hostile: bool) -> void:
 	for bolt: Projectile in root.get_children():
-		rows.append([bolt.get_instance_id(), bolt.position, bolt.rotation.y, bolt.element, hostile])
+		var element := StringName(bolt.rule.element) if bolt is Bolt else (&"ICE" if bolt.element == 2 else &"FIRE")
+		var boosted: bool = bolt is Bolt and bolt.empowered
+		rows.append([bolt.get_instance_id(), bolt.position, bolt.rotation.y, element, hostile, boosted])
 
 
 func apply(run: Run, id: int, state: Dictionary) -> void:
@@ -77,6 +92,7 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	run.defeated_count = state.kills
 	run.defeat_source = state.cause
 	run.combat.steam_burst_count = state.steam
+	run.combat.reaction_count = state.reactions
 	run.health.current_health = state.health[0]
 	run.health.max_health = state.health[1]
 	var build: Array = state.build
@@ -87,7 +103,10 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	var spells: Dictionary[StringName, int] = {}
 	spells.assign(build[4])
 	run.progression._spell_levels = spells
+	run.progression.upgrade_stacks.assign(build[5])
+	run.progression.free_offer = build[6]
 	var objective := run.objective
+	objective.replica_charge_ticks = state.charge_required
 	run.replica_lamp_carrier = state.carrier
 	objective.lit_count = state.lit
 	objective.station = objective.stations[state.station]
@@ -95,16 +114,27 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	objective.charging = state.charging
 	objective.aligned = state.aligned
 	objective.lamp.position = state.lamp
-	objective.field.visible = not objective.carrying and not objective.lit
+	objective.field_radius = state.field_radius
+	objective.update_field_display()
 	for index in objective.stations.size():
 		var station := objective.stations[index]
-		station.charged_ticks = state.stations[index]
-		station.lit = station.charged_ticks >= objective.required_ticks()
+		station.charged_ticks = state.stations[index][0]
+		station.lit = state.stations[index][1]
 		station.update_display(objective.required_ticks())
+	if run.ferry != null:
+		run.ferry.sync_objective()
 	_apply_players(run, id, state.players)
 	_apply_enemies(run, state.enemies)
 	_apply_bolts(run, state.bolts)
 	_apply_drops(run, state.drops)
+	for event: Array in state.feedback:
+		var uid: int = event[0]
+		if not _seen_feedback.has(uid):
+			_seen_feedback[uid] = run.elapsed_ticks
+			run.combat.replay_feedback(event)
+	for uid in _seen_feedback.keys():
+		if run.elapsed_ticks - _seen_feedback[uid] > 120:
+			_seen_feedback.erase(uid)
 	var local := run.get_node("Player") as Player
 	objective.near_station = local.position.distance_squared_to(objective.station.position) <= objective.PLACE_RADIUS * objective.PLACE_RADIUS
 
@@ -114,6 +144,7 @@ func interpolate(run: Run, delta: float) -> void:
 		if is_instance_valid(actor):
 			actor.position = actor.position.lerp(_destinations[actor], minf(1.0, delta * 20.0))
 	run._update_camera()
+	run._advance_shake(delta)
 
 
 func _apply_players(run: Run, id: int, rows: Array) -> void:
@@ -126,11 +157,15 @@ func _apply_players(run: Run, id: int, rows: Array) -> void:
 			actor = run.get_node("Player") as Player if peer == id else PLAYER_SCENE.instantiate() as Player
 			if peer != id:
 				run.add_child(actor)
+				actor.set_hero(run.setup.selection_for(peer).hero_id)
 			_players[peer] = actor
 			actor.position = row[1]
 		_destinations[actor] = row[1]
 		actor.get_node("Mage").rotation.y = row[2]
 		actor.set_downed(row[3] == 0)
+		actor.boost_until_tick = row[5]
+		actor.boost_ready_tick = row[6]
+		actor.update_boost_glow(run.elapsed_ticks)
 	_remove_absent(_players, alive)
 
 
@@ -139,14 +174,13 @@ func _apply_enemies(run: Run, rows: Array) -> void:
 	var alive := {}
 	for row: Array in rows:
 		var id: int = row[0]
-		var kind: int = row[1]
+		var kind := StringName(row[1])
 		alive[id] = true
 		var enemy := _enemies.get(id) as Chaser
 		if enemy == null:
-			var scenes := [director.CHASER_SCENE, director.CHARGER_SCENE, director.RANGED_SCENE, director.BOSS_SCENE]
-			enemy = director._add_enemy(scenes[kind], row[2])
+			enemy = director.add_enemy(kind, row[2])
 			_enemies[id] = enemy
-			if kind == 3:
+			if kind == Config.GATEKEEPER:
 				run.boss = enemy
 				run.boss_spawned = true
 		_destinations[enemy] = row[2]
@@ -157,15 +191,16 @@ func _apply_enemies(run: Run, rows: Array) -> void:
 		enemy.status.burn_ticks = row[6]
 		enemy.update_status_marks()
 		if enemy is Charger:
-			enemy._warning.visible = row[7] > 0.0
-			if enemy._warning.visible:
-				enemy._warning_mesh.size = Vector2(enemy.hit_radius * 2.0, row[7])
-				enemy._warning.position.z = row[7] * 0.5
+			enemy.display_charge_warning(row[7])
 		if enemy is Gatekeeper:
+			enemy.set_enraged(row[10])
 			var center: Vector3 = row[8]
 			enemy._circle.visible = center.is_finite()
 			if enemy._circle.visible:
 				enemy._circle.global_position = center
+		elif enemy is Bomber:
+			var center: Vector3 = row[8]
+			enemy._circle.visible = center.is_finite()
 		if enemy is Ranged:
 			enemy._aim_mark.visible = row[7] > 0.0
 	_remove_absent(_enemies, alive)
@@ -178,17 +213,21 @@ func _apply_bolts(run: Run, rows: Array) -> void:
 		active[id] = true
 		var bolt := _bolts.get(id) as Node3D
 		if bolt == null:
-			var scene := run.combat.FIRE_BOLT
+			var scene := run.combat.projectile_scene(row[3])
 			if row[4]:
 				scene = run.combat.HOSTILE_BOLT
-			elif row[3] == 2:
-				scene = run.combat.FROST_NEEDLE
 			bolt = scene.instantiate() as Node3D
 			run.combat.bolts.add_child(bolt)
 			bolt.position = row[1]
 			_bolts[id] = bolt
 		_destinations[bolt] = row[1]
 		bolt.rotation.y = row[2]
+		if row[5] and not bolt.has_meta(&"empowered"):
+			bolt.set_meta(&"empowered", true)
+			var size := float(Config.spell(Config.WIND).lanternBuff.sizeMultiplier) if row[3] == &"WIND" else 1.0
+			for mesh: MeshInstance3D in bolt.get_children():
+				mesh.material_override = Bolt.LAMP_GOLD
+				mesh.scale *= size
 	_remove_absent(_bolts, active)
 
 
@@ -198,7 +237,8 @@ func _apply_drops(run: Run, rows: Array) -> void:
 		var id: int = row[0]
 		active[id] = true
 		if not _drops.has(id):
-			var drop := DROP_SCENE.instantiate() as Node3D
+			var drop := DROP_SCENE.instantiate() as Drop
+			drop.configure(row[2], row[3])
 			drop.position = row[1]
 			run.progression.add_child(drop)
 			_drops[id] = drop

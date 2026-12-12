@@ -1,0 +1,484 @@
+{
+  "version": "1.2.0",
+  "lantern": {
+    "baseRadius": 3.0,
+    "insideCastSpeedBonus": 0.0,
+    "refractCooldown": 0.2
+  },
+  "heroAbilities": {
+    "lamplighter": {
+      "pushForce": 8.5
+    },
+    "nightwatch": {
+      "moveSpeedMultiplier": 1.45,
+      "durationSeconds": 2.0,
+      "cooldownSeconds": 5.0
+    }
+  },
+  "rarityWeights": {
+    "COMMON": 60,
+    "RARE": 30,
+    "EPIC": 10
+  },
+  "spells": [
+    {
+      "id": "spell_fire",
+      "name": "火矢",
+      "element": "FIRE",
+      "attackType": "PROJECTILE_AOE",
+      "baseDamage": 24,
+      "cooldown": 1.2,
+      "projectileCount": 1,
+      "speed": 14.0,
+      "pierce": 0,
+      "aoeRadius": 1.5,
+      "statusDuration": 4.0,
+      "lanternBuff": {
+        "aoeRadiusMultiplier": 1.5,
+        "applyBurn": true,
+        "burnDamagePerSec": 6,
+        "burnDuration": 2.0
+      }
+    },
+    {
+      "id": "spell_ice",
+      "name": "霜针",
+      "element": "ICE",
+      "attackType": "PROJECTILE_PIERCE",
+      "baseDamage": 16,
+      "cooldown": 0.9,
+      "projectileCount": 2,
+      "speed": 20.0,
+      "pierce": 2,
+      "slowPercent": 0.2,
+      "slowDuration": 2.5,
+      "statusDuration": 4.5,
+      "lanternBuff": {
+        "bonusPierce": 2,
+        "slowPercentOverride": 0.4
+      }
+    },
+    {
+      "id": "spell_volt",
+      "name": "闪电链",
+      "element": "VOLT",
+      "attackType": "CHAIN_LIGHTNING",
+      "baseDamage": 20,
+      "cooldown": 1.5,
+      "projectileCount": 1,
+      "searchRadius": 7.0,
+      "chainCount": 3,
+      "chainRadius": 4.0,
+      "statusDuration": 3.5,
+      "lanternBuff": {
+        "bonusChainCount": 2,
+        "bonusCritChance": 0.2,
+        "critMultiplier": 1.5
+      }
+    },
+    {
+      "id": "spell_wind",
+      "name": "旋风刃",
+      "element": "WIND",
+      "attackType": "SPIRAL_PROJECTILE",
+      "baseDamage": 14,
+      "cooldown": 1.1,
+      "projectileCount": 1,
+      "speed": 10.0,
+      "duration": 2.5,
+      "knockbackForce": 3.0,
+      "statusDuration": 3.0,
+      "lanternBuff": {
+        "sizeMultiplier": 1.4,
+        "lingerDuration": 1.0
+      }
+    }
+  ],
+  "reactions": [
+    {
+      "id": "react_steam",
+      "name": "蒸汽爆发",
+      "elements": ["FIRE", "ICE"],
+      "damageMultiplier": 2.2,
+      "radius": 3.5,
+      "icdSeconds": 0.8,
+      "effects": {
+        "knockbackForce": 6.0,
+        "blindDuration": 1.5
+      }
+    },
+    {
+      "id": "react_overload",
+      "name": "过载爆破",
+      "elements": ["FIRE", "VOLT"],
+      "damageMultiplier": 2.5,
+      "radius": 3.0,
+      "icdSeconds": 1.0,
+      "effects": {
+        "interruptCharge": true,
+        "stunDuration": 0.6
+      }
+    },
+    {
+      "id": "react_tornado",
+      "name": "烈焰龙卷",
+      "elements": ["FIRE", "WIND"],
+      "damageMultiplier": 0.6,
+      "tickInterval": 0.5,
+      "duration": 3.0,
+      "radius": 3.2,
+      "icdSeconds": 2.5,
+      "effects": {
+        "pullForce": 4.5
+      }
+    },
+    {
+      "id": "react_supercond",
+      "name": "超导",
+      "elements": ["ICE", "VOLT"],
+      "damageMultiplier": 1.4,
+      "radius": 4.0,
+      "icdSeconds": 1.0,
+      "effects": {
+        "vulnerableBonus": 0.35,
+        "vulnerableDuration": 5.0
+      }
+    },
+    {
+      "id": "react_blizzard",
+      "name": "寒霜扩散",
+      "elements": ["ICE", "WIND"],
+      "damageMultiplier": 1.2,
+      "radius": 4.5,
+      "icdSeconds": 1.5,
+      "effects": {
+        "slowPercent": 0.5,
+        "slowDuration": 3.0
+      }
+    },
+    {
+      "id": "react_storm",
+      "name": "雷暴扩散",
+      "elements": ["VOLT", "WIND"],
+      "damageMultiplier": 1.5,
+      "radius": 4.0,
+      "icdSeconds": 1.2,
+      "effects": {
+        "lightningStrikes": 3,
+        "prioritizeHighestHp": true
+      }
+    }
+  ],
+  "upgrades": [
+    {
+      "id": "upg_multicast",
+      "name": "多重施法",
+      "rarity": "RARE",
+      "category": "SPELL_MOD",
+      "maxStacks": 3,
+      "description": "所有法术投射物/弹射数量 +1，单发伤害 -10%",
+      "effects": {
+        "bonusProjectileCount": 1,
+        "damageMultiplierDelta": -0.1
+      }
+    },
+    {
+      "id": "upg_split",
+      "name": "分裂弹头",
+      "rarity": "EPIC",
+      "category": "SPELL_MOD",
+      "maxStacks": 1,
+      "description": "投射物命中首个敌人后，向后方扇形分裂出 2 枚 50% 伤害的小弹体",
+      "effects": {
+        "splitCount": 2,
+        "splitDamageRatio": 0.5,
+        "splitAngleDeg": 30
+      }
+    },
+    {
+      "id": "upg_boomerang",
+      "name": "回旋弹道",
+      "rarity": "RARE",
+      "category": "SPELL_MOD",
+      "maxStacks": 1,
+      "description": "火矢、霜针、旋风刃飞到最远距离后会折返回玩家位置，造成二次伤害",
+      "effects": {
+        "enableBoomerang": true,
+        "returnDamageRatio": 0.8
+      }
+    },
+    {
+      "id": "upg_resonance",
+      "name": "元素共鸣",
+      "rarity": "COMMON",
+      "category": "GLOBAL_MOD",
+      "maxStacks": 4,
+      "description": "所有元素反应的伤害倍率 +25%，作用半径 +15%",
+      "effects": {
+        "reactionDamageBonus": 0.25,
+        "reactionRadiusBonus": 0.15
+      }
+    },
+    {
+      "id": "upg_chain_react",
+      "name": "连锁反应",
+      "rarity": "EPIC",
+      "category": "GLOBAL_MOD",
+      "maxStacks": 2,
+      "description": "触发任意元素反应时，所有法术当前冷却时间减少 0.3 秒",
+      "effects": {
+        "cooldownReduceOnReaction": 0.3
+      }
+    },
+    {
+      "id": "upg_bright_lantern",
+      "name": "灯火通明",
+      "rarity": "COMMON",
+      "category": "LANTERN_MOD",
+      "maxStacks": 3,
+      "description": "放下灯后，灯圈半径 +25%，玩家在圈内施法速度 +20%",
+      "effects": {
+        "lanternRadiusBonus": 0.25,
+        "insideCastSpeedBonus": 0.2
+      }
+    },
+    {
+      "id": "upg_refract",
+      "name": "圣光折射",
+      "rarity": "EPIC",
+      "category": "LANTERN_MOD",
+      "maxStacks": 1,
+      "description": "站在灯圈外向灯射击时，法术打中灯后会向周围 4 个方向复制折射",
+      "effects": {
+        "enableLanternRefract": true,
+        "refractDirections": 4,
+        "refractDamageRatio": 0.75
+      }
+    },
+    {
+      "id": "upg_recall_nova",
+      "name": "紧急撤离",
+      "rarity": "RARE",
+      "category": "LANTERN_MOD",
+      "maxStacks": 1,
+      "description": "按空格收灯瞬间，在原灯位引爆一次光波，击退周围敌人并附带 1.5 秒减速",
+      "effects": {
+        "enableRecallNova": true,
+        "novaRadius": 4.0,
+        "novaKnockback": 7.0,
+        "novaSlowDuration": 1.5
+      }
+    }
+  ],
+  "enemies": [
+    {
+      "id": "enemy_chaser",
+      "name": "噬暗魔",
+      "behavior": "MELEE_CHASE",
+      "maxHp": 72,
+      "moveSpeed": 3.2,
+      "contactDamage": 10,
+      "xpValue": 1,
+      "knockbackResist": 0.0
+    },
+    {
+      "id": "enemy_charger",
+      "name": "影袭者",
+      "behavior": "LINEAR_CHARGE",
+      "maxHp": 104,
+      "moveSpeed": 2.6,
+      "contactDamage": 15,
+      "xpValue": 2,
+      "knockbackResist": 0.1,
+      "chargeConfig": {
+        "triggerRange": 7.0,
+        "telegraphDuration": 0.8,
+        "chargeSpeed": 12.0,
+        "chargeDistance": 8.0,
+        "cooldown": 3.5
+      }
+    },
+    {
+      "id": "enemy_shooter",
+      "name": "暗影射手",
+      "behavior": "RANGED_KITE",
+      "maxHp": 72,
+      "moveSpeed": 2.4,
+      "contactDamage": 8,
+      "xpValue": 2,
+      "knockbackResist": 0.0,
+      "rangedConfig": {
+        "preferredRange": 6.5,
+        "projectileSpeed": 7.5,
+        "projectileDamage": 12,
+        "telegraphDuration": 0.52,
+        "fireCooldown": 2.5
+      }
+    },
+    {
+      "id": "enemy_bomber",
+      "name": "自爆灯蛾",
+      "behavior": "SUICIDE_LANTERN_HUNTER",
+      "maxHp": 60,
+      "moveSpeed": 4.2,
+      "contactDamage": 0,
+      "xpValue": 2,
+      "knockbackResist": 0.0,
+      "explodeConfig": {
+        "prioritizePlacedLantern": true,
+        "triggerRadius": 1.4,
+        "fuseDuration": 0.5,
+        "explosionRadius": 2.5,
+        "explosionDamage": 20
+      }
+    },
+    {
+      "id": "enemy_elite_brute",
+      "name": "精英·暗影重甲",
+      "behavior": "ELITE_MELEE",
+      "isElite": true,
+      "maxHp": 280,
+      "moveSpeed": 2.0,
+      "contactDamage": 20,
+      "xpValue": 10,
+      "knockbackResist": 0.5,
+      "dropRelicChest": true
+    }
+  ],
+  "bosses": [
+    {
+      "id": "boss_gatekeeper",
+      "name": "守门兽",
+      "maxHp": 850,
+      "moveSpeed": 2.8,
+      "contactDamage": 20,
+      "knockbackResist": 0.85,
+      "phase2HpThreshold": 0.5,
+      "phase2CooldownMultiplier": 0.8,
+      "skills": [
+        {
+          "id": "skill_slam",
+          "type": "CIRCLE_AOE",
+          "telegraphDuration": 1.0,
+          "radius": 3.8,
+          "damage": 25,
+          "cooldown": 4.5,
+          "minPhase": 1
+        },
+        {
+          "id": "skill_charge",
+          "type": "LINEAR_CHARGE",
+          "telegraphDuration": 0.8,
+          "width": 2.2,
+          "length": 10.0,
+          "chargeSpeed": 14.0,
+          "damage": 25,
+          "cooldown": 5.5,
+          "minPhase": 1
+        },
+        {
+          "id": "skill_nova",
+          "type": "RADIAL_PROJECTILE_AND_SUMMON",
+          "projectileCount": 8,
+          "projectileSpeed": 6.5,
+          "projectileDamage": 15,
+          "summonEnemyId": "enemy_chaser",
+          "summonCount": 4,
+          "cooldown": 8.0,
+          "minPhase": 2
+        }
+      ]
+    }
+  ],
+  "spawning": {
+    "hpScalingPerBeaconLit": 0.2,
+    "roamingInterval": 2.2,
+    "roamingBatchSize": [2, 3],
+    "chargingInterval": 1.2,
+    "chargingBatchSize": [4, 6],
+    "beaconPools": {
+      "1": ["enemy_chaser", "enemy_charger"],
+      "2": ["enemy_chaser", "enemy_charger", "enemy_shooter", "enemy_bomber"],
+      "3": ["enemy_chaser", "enemy_charger", "enemy_shooter", "enemy_bomber", "enemy_elite_brute"]
+    }
+  },
+  "difficulties": {
+    "easy": {
+      "enemyMoveSpeedMultiplier": 0.45,
+      "enemyHealthMultiplier": 0.9,
+      "bossHealthMultiplier": 0.48,
+      "enemyDamageMultiplier": 0.65,
+      "warningDurationMultiplier": 1.6,
+      "attackCooldownMultiplier": 1.25,
+      "attackRangeMultiplier": 0.7,
+      "rangedPreferredRangeMultiplier": 0.6,
+      "chargeRangeMultiplier": 0.7,
+      "chargeSpeedMultiplier": 0.65,
+      "projectileSpeedMultiplier": 0.7,
+      "bossNovaProjectileCountMultiplier": 0.5,
+      "bossNovaSummonCountMultiplier": 0.0,
+      "bossAttackModifiers": {
+        "enemyDamageMultiplier": 0.32,
+        "chargeRangeMultiplier": 0.55,
+        "chargeSpeedMultiplier": 0.45
+      },
+      "spawnIntervalMultiplier": 1.75,
+      "roamingBatchSize": [1, 1],
+      "chargingBatchSize": [1, 2],
+      "hpScalingPerBeaconLit": 0.05,
+      "roamingChaserShare": 1.0,
+      "trialCap": 10,
+      "fullCap": 12,
+      "partyCapBonus": 2,
+      "guaranteedElite": false,
+      "enemyXpMultiplier": 2.0,
+      "ferryTowerSentries": 1,
+      "ferryPatrolCount": 1,
+      "beaconPools": {
+        "1": ["enemy_chaser"],
+        "2": ["enemy_chaser", "enemy_chaser", "enemy_charger"],
+        "3": ["enemy_chaser", "enemy_chaser", "enemy_charger", "enemy_shooter"]
+      }
+    },
+    "normal": {
+      "enemyMoveSpeedMultiplier": 0.9,
+      "enemyDamageMultiplier": 0.88,
+      "spawnIntervalMultiplier": 1.16,
+      "chargingBatchSize": [3, 4]
+    },
+    "hard": {
+      "enemyMoveSpeedMultiplier": 1.08,
+      "enemyHealthMultiplier": 1.12,
+      "bossHealthMultiplier": 1.1,
+      "enemyDamageMultiplier": 1.15,
+      "warningDurationMultiplier": 0.9,
+      "attackCooldownMultiplier": 0.9,
+      "chargeSpeedMultiplier": 1.05,
+      "projectileSpeedMultiplier": 1.05,
+      "spawnIntervalMultiplier": 0.87,
+      "roamingBatchSize": [3, 4],
+      "chargingBatchSize": [5, 7],
+      "trialCap": 25,
+      "fullCap": 31
+    },
+    "nightmare": {
+      "enemyMoveSpeedMultiplier": 1.16,
+      "enemyHealthMultiplier": 1.25,
+      "bossHealthMultiplier": 1.25,
+      "enemyDamageMultiplier": 1.3,
+      "warningDurationMultiplier": 0.8,
+      "attackCooldownMultiplier": 0.82,
+      "attackRangeMultiplier": 1.08,
+      "chargeRangeMultiplier": 1.08,
+      "chargeSpeedMultiplier": 1.1,
+      "projectileSpeedMultiplier": 1.12,
+      "bossNovaProjectileCountMultiplier": 1.25,
+      "bossNovaSummonCountMultiplier": 1.25,
+      "spawnIntervalMultiplier": 0.72,
+      "roamingBatchSize": [3, 5],
+      "chargingBatchSize": [6, 9],
+      "trialCap": 29,
+      "fullCap": 37
+    }
+  }
+}

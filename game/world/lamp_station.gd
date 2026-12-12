@@ -2,16 +2,24 @@ extends Node3D
 
 @onready var _crystal: MeshInstance3D = $Crystal
 @onready var _crown: MeshInstance3D = $Crown
+@onready var _rim: MeshInstance3D = $Rim
 @onready var _label: Label3D = $Name
+@onready var _ready_color := _label.modulate
 
 var display_name := "灯台"
 var charged_ticks := 0
 var guards_summoned := false
+var halfway_reached := false
+var locked := false
 var lit := false
 
 
 func update_display(required: int) -> void:
-	if lit:
+	_rim.visible = not locked
+	_label.modulate = Color("#b8c8ce") if locked else _ready_color
+	if locked:
+		_label.text = "%s · 未解锁" % display_name
+	elif lit:
 		_crystal.material_override = _crown.material_override
 		_label.text = "%s · 已点亮" % display_name
 	elif charged_ticks > 0:

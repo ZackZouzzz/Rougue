@@ -36,78 +36,58 @@ func _verify() -> void:
 
 
 func _verify_ranged(run: Run, director: SpawnDirector) -> void:
-	var caster := director._add_enemy(director.RANGED_SCENE, Vector3(-3.25, 0.0, 0.0)) as RangedEnemy
+	var caster := director._add_enemy(director.RANGED_SCENE, Vector3(-6.5, 0.0, 0.0)) as RangedEnemy
 	await _wait_ticks(74)
 	_check(run.combat.hostile_bolts.get_child_count() == 1 and run.health.current_health == 100,
 		"Ranged enemy fires an in-flight projectile from a distance")
 	await _wait_ticks(51)
-	_check(run.health.current_health == 88, "Enemy projectile damages the player on contact")
+	_check(run.health.current_health == 100 - _normal_damage(12), "Enemy projectile damages the player on contact")
 	caster.queue_free()
 	await process_frame
 
 
 func _verify_needle(run: Run, director: SpawnDirector) -> void:
-	var seed_with_needle := -1
-	for seed_value in range(32):
-		var candidate := Progression.new()
-		candidate.include_frost_needle = true
-		candidate.set_run_seed(seed_value)
-		candidate.experience = 3
-		candidate.open_next_offer()
-		var has_needle := Progression.NEEDLE in candidate.offer_options
-		candidate.free()
-		if has_needle:
-			seed_with_needle = seed_value
-			break
-
-	run.progression.set_run_seed(seed_with_needle)
-	run.progression.drop_experience(Vector3.ZERO, 3)
-	await _wait_ticks(2)
-	await process_frame
-	var slot := run.progression.offer_options.find(Progression.NEEDLE)
-	if not _check(seed_with_needle >= 0 and slot >= 0 and paused, "Full-mode card pool offers Frost Needle"):
-		return
-	var card := current_scene.get_node(CARDS).get_node("Option%d" % (slot + 1)) as Button
-	_check(card.text.contains("习得霜针"), "Frost Needle has a labeled learn card")
-	_click_button(card)
-	_check(run.progression.spell_level(Progression.NEEDLE) == 1 and not paused,
-		"Choosing Frost Needle equips it in the second slot")
+	run.progression.set_starting_spell(Progression.FROST)
 	var victim := director.add_chaser(Vector3(2.0, 0.0, 0.0))
 	victim.move_speed = 0.0
-	run.combat._cooldown = 20.0
+	victim.health = 64
 	run.combat.auto_cast = true
-	await _wait_ticks(30)
-	_check(victim.health == 15 and victim.status.chill_ticks > 0 and victim.status.burn_ticks == 0,
+	await _wait_ticks(15)
+	_check(victim.health < 64 and victim.status.chill_ticks > 0 and victim.status.burn_ticks == 0,
 		"Frost Needle automatically flies to a ranged target and chills it")
 	run.combat.auto_cast = false
+	run.progression.set_starting_spell(Progression.FIRE)
 	victim.queue_free()
 	await process_frame
 
-
 func _verify_boss(run: Run, player: Node3D, director: SpawnDirector) -> void:
 	var order := [2, 0, 1]
+	var batch: Array = BattleConfig.difficulty(BattleConfig.NORMAL).chargingBatchSize
 	var survivor: Node3D
 	for step in order.size():
 		var altar := run.objective.stations[order[step]]
 		player.position = altar.position
 		await _hold_keys([KEY_SPACE], 1)
 		await _wait_ticks(4)
-		var chargers := 0
-		var ranged := 0
+		var roster := BattleConfig.spawning().beaconPools[str(order[step] + 1)] as Array
+		var elites := 0
+		var correct_roster := true
 		for enemy in director.get_children():
-			chargers += int(enemy is Charger)
-			ranged += int(enemy is RangedEnemy)
-		_check(chargers == (0 if step == 0 else 2) and ranged == (0 if step < 2 else 2)
-			and director.get_child_count() == [8, 10, 12][step],
-			"Guard composition follows activation order at station %d" % (order[step] + 1))
+			if enemy.config_id == BattleConfig.ELITE:
+				elites += 1
+			else:
+				correct_roster = correct_roster and String(enemy.config_id) in roster
+		var count := director.get_child_count()
+		_check(correct_roster and elites == int(order[step] > 0) and count >= batch[0] and count <= batch[1],
+			"Opening charge uses the physical beacon's roster and guaranteed elite %d" % (order[step] + 1))
 		for enemy in director.get_children():
 			enemy.queue_free()
 		if step == 2:
 			await process_frame
 			survivor = director.add_chaser(Vector3(10.0, 0.0, 5.0))
 			survivor.move_speed = 0.0
+			altar.charged_ticks = run.objective.required_ticks() - 2
 			director.enabled = true
-			director._next_spawn = INF
 		await _wait_ticks(run.objective.required_ticks())
 		_check(altar.lit and run.objective.lit_count == step + 1 and run.outcome == Run.Outcome.ACTIVE
 			and run.boss_spawned == (step == 2), "Completing altar %d continues the full run" % (step + 1))
@@ -120,30 +100,66 @@ func _verify_boss(run: Run, player: Node3D, director: SpawnDirector) -> void:
 			"Third altar summons one Gatekeeper, preserves existing enemies and disables normal waves"):
 		return
 	var boss_id := boss.entity_id
+	_check(boss.max_health == 850, "Solo Gatekeeper starts with 850 HP")
+	boss.interrupt_attack()
+	boss.phase = Charger.Phase.PURSUE
+	boss._ready_in.clear()
+	boss._skill_index = 0
+	run.health.current_health = 100
+	run.health.protection_ticks = 0
 	player.position = Vector3.ZERO
 	boss.position = Vector3(-2.5, 0.0, 0.0)
 	await _wait_ticks(3)
-	_check(boss.phase == Charger.Phase.WARNING and current_scene.get_node(^"UI/RunHUD/Boss").visible,
-		"Gatekeeper uses the lane warning and shows its health bar")
-	await _hold_keys([KEY_S], 36)
-	for tick in range(140):
-		if boss._circle.visible:
-			break
-		await physics_frame
 	var circle := boss._circle
 	var marked := circle.global_position
-	_check(circle.visible, "Gatekeeper alternates to a delayed ground circle")
-	var health_before := run.health.current_health
-	await _hold_keys([KEY_S], 40)
-	_check(circle.visible and circle.global_position.is_equal_approx(marked),
-		"Moving after the circle appears leaves its target fixed")
-	await _wait_ticks(25)
-	_check(not circle.visible and run.health.current_health == health_before,
-		"Leaving the circle before impact dodges the attack")
-	await _hold_keys([KEY_SPACE], 1)
-	await _hold_keys([KEY_SPACE], 1)
-	_check(run.boss.entity_id == boss_id and director.get_child_count() == 2,
-		"Continued ticks and lamp interaction do not spawn another boss")
+	_check(circle.visible and is_equal_approx(circle.global_position.x, boss.position.x)
+		and is_equal_approx(boss.slam_radius, 3.8), "Slam telegraphs a radius-3.8 circle centered on the boss")
+	await _hold_keys([KEY_D], 52)
+	_check(circle.visible and circle.global_position.is_equal_approx(marked), "Slam retains its original marked position")
+	await _wait_ticks(12)
+	_check(not circle.visible and run.health.current_health == 100, "Leaving the slam circle before impact avoids damage")
+	player.position = Vector3.ZERO
+	boss._cast(boss._slam, player.position)
+	await _wait_ticks(64)
+	_check(run.health.current_health == 100 - _normal_damage(25), "Staying inside the slam deals the configured damage")
+
+	run.health.current_health = 100
+	run.health.protection_ticks = 0
+	player.position = Vector3.ZERO
+	boss.position = Vector3(-5.0, 0.0, 0.0)
+	boss._cast(boss._charge_skill, player.position)
+	var warning_size := boss._warning_mesh.size
+	_check(boss._warning.visible and is_equal_approx(warning_size.x, 2.2) and is_equal_approx(warning_size.y, 10.0)
+		and is_equal_approx(boss._phase_left, 0.8), "Boss charge warns with a 10-by-2.2 lane for 0.8 seconds")
+	await _wait_ticks(75)
+	_check(run.health.current_health == 100 - _normal_damage(25), "Boss charge hits a player in its lane once")
+
+	player.position = boss.position + Vector3(0, 0, 1.0)
+	boss.health = 425
+	await _wait_ticks(2)
+	_check(not boss.enraged, "Exactly half HP is still phase one")
+	boss.health = 424
+	var hp_before := run.health.current_health
+	var bolts: Array[Vector2] = []
+	director.hostile_shot_requested.connect(func(_origin: Vector3, _direction: Vector3, speed: float,
+			damage: int, source: StringName) -> void:
+		if source == &"gatekeeper":
+			bolts.append(Vector2(speed, damage)))
+	await _wait_ticks(3)
+	_check(boss.enraged and run.health.current_health == hp_before and player.impulse.length() > 0.0,
+		"Crossing below half HP changes phase and repels the player without damage")
+	await _wait_ticks(55)
+	var nova_bolt := Vector2(6.5, _normal_damage(15))
+	_check(bolts.size() == 8 and bolts.all(func(data: Vector2) -> bool: return data == nova_bolt)
+		and absf(float(boss._ready_in[&"skill_nova"]) - 6.4) < 0.3,
+		"Phase two fires eight bolts and applies the 20-percent cooldown reduction")
+	var summons := 0
+	var expected_hp := roundi(float(BattleConfig.enemy(BattleConfig.CHASER).maxHp) * 1.6)
+	for enemy in director.get_children():
+		if enemy != survivor and enemy.config_id == BattleConfig.CHASER and enemy.max_health == expected_hp:
+			summons += 1
+	_check(summons == 4 and run.boss.entity_id == boss_id and not director.enabled,
+		"Nova summons four HP-scaled chasers with ambient waves still disabled")
 	boss.health = 10
 	run.combat._launch_bolt(boss.position, Vector3.RIGHT)
 	await _wait_ticks(5)

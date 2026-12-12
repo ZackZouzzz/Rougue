@@ -7,7 +7,22 @@ func _verify() -> void:
 	await process_frame
 	var app := current_scene
 	app._use_touch = true
-	_click_button(app.get_node(FULL_BUTTON) as Button)
+	if not await _choose_option(app.difficulty_menu, 0):
+		quit(1)
+		return
+	_tap_control(app.start_button)
+	await process_frame
+	await process_frame
+	var easy := app.active_run as Run
+	_check(easy.setup.difficulty_id == BattleConfig.EASY and app.touch_controls.visible
+		and easy.progression.equipped_spells() == [BattleConfig.FIRE] and app.ability_hint.text.contains("摇杆"),
+		"The difficulty dropdown and beginner trial both work with touch")
+	_tap_control(app.return_button)
+	await process_frame
+	if not await _choose_option(app.difficulty_menu, 1):
+		quit(1)
+		return
+	_tap_control(app.get_node(FULL_BUTTON) as Button)
 	await process_frame
 	var run := app.active_run as Run
 	var controls: Control = app.touch_controls
@@ -49,6 +64,46 @@ func _verify() -> void:
 	app._resume()
 	_check(run.touch_movement.is_zero_approx(), "Manual pause clears the touch")
 
+	_click_button(app.return_button)
+	await process_frame
+	_check(root.get_visible_rect().encloses(app.ferry_button.get_global_rect()), "Ferry selection fits the touch viewport")
+	if not await _choose_option(app.menu_loadout.hero_menu, 1):
+		quit(1)
+		return
+	_tap_control(app.ferry_button)
+	await process_frame
+	run = app.active_run
+	_check(run.ferry != null and controls.visible and run.progression.spell_level(BattleConfig.ICE) == 1,
+		"Touch selects Nightwatch and loads Ferry with touch controls")
+	run._player.position = run.objective.stations[0].position
+	await _wait_ticks(2)
+	_touch(0, controls._lamp_center(), true)
+	_touch(0, controls._lamp_center(), false)
+	await _wait_ticks(3)
+	_check(run.objective.charging and app.objective_hint.text.contains("桥头灯")
+		and app.objective_hint.text.contains("点灯键"), "Touch begins charging the branch and the HUD shows the touch control")
+	_touch(0, controls._lamp_center(), true)
+	_touch(0, controls._lamp_center(), false)
+	await _wait_ticks(3)
+	_check(run.objective.carrying and not run.objective.charging, "Touch recalls the placed branch lamp")
+	var seed_value := run.run_seed
+	run._finish(Run.Outcome.DEFEATED)
+	await process_frame
+	_tap_control(app.retry_button)
+	await process_frame
+	_check(app.retry_loadout.visible and root.get_visible_rect().encloses(app.confirm_retry_button.get_global_rect()),
+		"The retry equipment screen opens within the touch viewport")
+	var picker = app.retry_loadout
+	if not await _choose_option(picker.hero_menu, 0) or not await _choose_option(picker.secondary_spell_menu, 0):
+		quit(1)
+		return
+	_tap_control(app.confirm_retry_button)
+	await process_frame
+	var retry := app.active_run as Run
+	_check(retry != run and retry.run_seed == seed_value and retry.setup.is_rechallenge
+		and retry.progression.equipped_spells() == [BattleConfig.FIRE] and controls.visible,
+		"Touch starts the same seed with the chosen hero and empty secondary")
+
 	print("Android touch smoke finished with %d failure(s)." % _failures)
 	quit(1 if _failures else 0)
 
@@ -57,6 +112,32 @@ func _choose_card_with_touch(app: Node) -> void:
 	var position: Vector2 = app.upgrade_cards[0].get_global_rect().get_center()
 	_touch(1, position, true)
 	_touch(1, position, false)
+
+
+func _tap_control(control: Control) -> void:
+	var point := control.get_global_rect().get_center()
+	_touch(1, point, true)
+	_touch(1, point, false)
+
+
+func _choose_option(button: OptionButton, index: int) -> bool:
+	_tap_control(button)
+	await process_frame
+	var popup := button.get_popup()
+	if not _check(popup.visible, "Touch opens the %s dropdown" % button.name):
+		return false
+	var row_height := float(popup.size.y) / popup.item_count
+	var local_point := Vector2(popup.position) + Vector2(popup.size.x * 0.5, row_height * (index + 0.5))
+	var point := root.get_final_transform() * local_point
+	for pressed in [true, false]:
+		var event := InputEventScreenTouch.new()
+		event.position = point
+		event.pressed = pressed
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		await process_frame
+	return _check(button.selected == index and not popup.visible,
+		"Touch selects %s row %d (selected %d)" % [button.name, index + 1, button.selected + 1])
 
 
 func _touch(index: int, point: Vector2, down: bool) -> void:

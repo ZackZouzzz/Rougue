@@ -17,6 +17,7 @@ func _verify() -> void:
 		return
 	await scene_changed
 	await process_frame
+	current_scene.menu_loadout.secondary_spell_menu.select(0)
 	_click_button(current_scene.get_node(START_BUTTON) as Button)
 	var run := current_scene.get_node(RUN_PATH) as Run
 	await process_frame
@@ -79,14 +80,18 @@ func _verify_defeat(run: Run) -> void:
 	var director := run.get_node(^"Enemies") as SpawnDirector
 	director.enabled = false
 	run.combat.auto_cast = false
+	var damage := _normal_damage(int(DifficultyConfig.enemy(DifficultyConfig.CHASER).contactDamage))
+	var ticks_between_hits := ceili(run.health.protection_seconds * Engine.physics_ticks_per_second)
+	var lethal_ticks := (ceili(100.0 / damage) - 1) * ticks_between_hits + 1
+	var seconds := floori((run.elapsed_ticks + lethal_ticks) / float(Engine.physics_ticks_per_second))
 	director.add_chaser(Vector3(0.3, 0.0, 0.0)).move_speed = 0.0
-	await _wait_ticks(355)
+	await _wait_ticks(lethal_ticks + 5)
 	var title := current_scene.get_node(TITLE) as Label
 	var summary := current_scene.get_node(SUMMARY) as Label
 	var resume_button := current_scene.get_node(RESUME) as Button
 	var restart_button := current_scene.get_node(RESTART) as Button
 	_check(paused and title.text == "战败" and summary.is_visible_in_tree()
-		and summary.text == "生存  00:05\n击败  0"
+		and summary.text == "生存  00:%02d\n击败  0" % seconds
 		and not resume_button.is_visible_in_tree() and run.health.current_health == 0,
 		"Lethal contact opens a frozen defeat summary with survival time and kills")
 	var old_run: WeakRef = weakref(run)
@@ -96,7 +101,8 @@ func _verify_defeat(run: Run) -> void:
 
 func _snapshot(run: Run, player: Node3D, enemy: Node3D, bolt: Node3D) -> Array:
 	return [player.position, enemy.position, bolt.position, run.elapsed_ticks,
-		run.combat._cooldown, run.health.protection_ticks, run.health.current_health]
+		run.combat.elemental.cooldowns.get(run.combat.Config.FIRE, 0.0),
+		run.health.protection_ticks, run.health.current_health]
 
 
 func _verify_restarted(old_run: WeakRef, label: String) -> void:

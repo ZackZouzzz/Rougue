@@ -8,6 +8,7 @@ const RUN_CONTAINER := ^"RunContainer"
 const START_BUTTON := ^"UI/MainMenu/Center/Actions/Start"
 const RETURN_BUTTON := ^"UI/RunHUD/Margin/Row/ReturnToMenu"
 const OVERLAY_RETURN := ^"UI/RunOverlay/Center/Panel/Actions/ReturnToMenu"
+const DifficultyConfig = preload("res://game/content/combat_config.gd")
 
 var _failures := 0
 
@@ -20,6 +21,12 @@ func _initialize() -> void:
 func _isolate_profile(node: Node) -> void:
 	if node.name == &"App" and "profile_path" in node:
 		node.profile_path = "user://smoke-profile-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+		_use_normal_difficulty(node)
+
+
+func _use_normal_difficulty(app: Node) -> void:
+	# The milestone suites exercise the full combat and loadout rules.
+	app.ready.connect(app.select_difficulty.bind(DifficultyConfig.NORMAL), CONNECT_ONE_SHOT)
 
 
 func _verify() -> void:

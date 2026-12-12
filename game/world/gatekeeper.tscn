@@ -22,7 +22,7 @@ size = Vector2(2.2, 2.2)
 
 [node name="Gatekeeper" instance=ExtResource("1")]
 script = ExtResource("2")
-collision_mask = 1
+collision_mask = 9
 move_speed = 1.08
 contact_damage = 24
 damage_source = &"gatekeeper"

@@ -1,0 +1,331 @@
+extends RefCounted
+
+const Config = preload("res://game/content/combat_config.gd")
+const Bolt = preload("res://game/combat/configured_bolt.gd")
+const Chaser = preload("res://game/world/chaser.gd")
+const Lamp = preload("res://game/world/lamp_objective.gd")
+const Progress = preload("res://game/progression/run_progression.gd")
+const Heroes = preload("res://game/content/hero_catalog.gd")
+const SHOT_HEIGHT := Vector3(0.0, 0.21, 0.0)
+const MULTICAST_SPREAD := 8.0
+const WIND_AIM_RANGE := 6.0
+const RECALL_SLOW := 0.5
+const RELAY_COLOR := Color("#79eee8")
+
+var cooldowns: Dictionary[StringName, float] = {}
+var _owner: Node3D
+var _objective: Lamp
+var _progress: Progress
+var _enemies: Array[Node] = []
+var _zones: Array[Dictionary] = []
+var _origin := Vector3.ZERO
+var _rng := RandomNumberGenerator.new()
+var _hero_id := Heroes.LAMPLIGHTER
+var _simple_mode := false
+
+
+func configure(owner: Node3D, objective: Lamp, progress: Progress, seed_value: int,
+		hero_id: StringName, simple_mode: bool = false) -> void:
+	_owner = owner
+	_objective = objective
+	_progress = progress
+	_hero_id = hero_id
+	_simple_mode = simple_mode
+	_rng.seed = hash([seed_value, &"combat"])
+
+
+func advance(delta: float, origin: Vector3, enemies: Array[Node], auto_cast: bool,
+		query: PhysicsRayQueryParameters3D) -> void:
+	_enemies = enemies
+	_origin = origin
+	_advance_zones(delta)
+	var rate := 1.0
+	if not _simple_mode and _objective.contains(origin):
+		rate += float(Config.lantern().insideCastSpeedBonus) + float(_progress.modifiers.get("insideCastSpeedBonus", 0.0))
+	for id in _progress.equipped_spells():
+		cooldowns[id] = maxf(0.0, cooldowns.get(id, 0.0) - delta * rate)
+		if auto_cast and cooldowns[id] <= 0.000001:
+			var rule := Config.spell(id)
+			cooldowns[id] = float(rule.cooldown)
+			if not cast(rule):
+				cooldowns[id] = 0.0
+	for bolt: Node3D in _owner.bolts.get_children():
+		if bolt is Bolt and not bolt.is_queued_for_deletion():
+			bolt.step(delta, origin, _objective, enemies, query, _on_bolt_hit, _refract, not _simple_mode)
+
+
+func cast(rule: Dictionary) -> bool:
+	var kind: String = rule.attackType
+	var reach := float(rule.get("searchRadius", rule.get("range", Bolt.DEFAULT_REACH)))
+	if kind == "SPIRAL_PROJECTILE":
+		reach = WIND_AIM_RANGE
+	var target := _nearest(_origin, reach, {})
+	if target == null:
+		return false
+	if _simple_mode:
+		var direction := _ground_direction(_origin, target.position)
+		if direction.is_zero_approx():
+			direction = Vector3.FORWARD
+		spawn_bolt(rule, {}, float(rule.baseDamage), _origin + SHOT_HEIGHT, direction, false, false)
+		return true
+	var mods := _progress.modifiers.duplicate()
+	var damage := float(rule.baseDamage) * (1.0 + float(mods.get("damageMultiplierDelta", 0.0)))
+	var count := int(rule.projectileCount) + int(mods.get("bonusProjectileCount", 0))
+	if kind == "CHAIN_LIGHTNING":
+		_chain(rule, damage, target, int(rule.chainCount) + count - 1)
+		return true
+
+	var outside := not _objective.carrying and not _objective.contains(_origin)
+	var aim := target.position
+	var may_refract := outside and bool(mods.get("enableLanternRefract", false))
+	var lamp_in_range := _ground_distance(_origin, _objective.lamp.position) <= reach * reach
+	if may_refract and lamp_in_range and _objective.contains(target.position):
+		aim = _objective.lamp.position
+	var heading := _ground_direction(_origin, aim)
+	if heading.is_zero_approx():
+		heading = Vector3.FORWARD
+	for index in count:
+		var spread := (index - (count - 1) * 0.5) * deg_to_rad(MULTICAST_SPREAD)
+		if may_refract and index == count / 2:
+			spread = 0.0
+		spawn_bolt(rule, mods, damage, _origin + SHOT_HEIGHT, heading.rotated(Vector3.UP, spread), may_refract)
+	return true
+
+
+func spawn_bolt(rule: Dictionary, mods: Dictionary, amount: float, origin: Vector3, heading: Vector3,
+		may_refract: bool, may_split: bool = true) -> Bolt:
+	var scene: PackedScene = _owner.projectile_scene(StringName(rule.element))
+	var node := scene.instantiate() as Node3D
+	if not node is Bolt:
+		node.set_script(Bolt)
+	var bolt := node as Bolt
+	bolt.configure(rule, mods, amount, origin, heading, may_refract, may_split)
+	_owner.bolts.add_child(bolt)
+	return bolt
+
+
+func _on_bolt_hit(bolt: Bolt, target: Chaser, point: Vector3) -> void:
+	if _simple_mode:
+		_owner._resolve_hit(target, maxi(1, roundi(bolt.hit_damage)), true)
+		return
+	var rule := bolt.rule
+	var mods := bolt.modifiers
+	var amount := bolt.hit_damage
+	var empowered := bolt.empowered
+	if rule.attackType == "PROJECTILE_AOE":
+		var radius := float(rule.aoeRadius)
+		if empowered:
+			radius *= float(rule.lanternBuff.aoeRadiusMultiplier)
+		_owner.show_combat_ring(point, radius, Color("#ff8542"))
+		for enemy: Chaser in _nearby(point, radius):
+			_apply_spell(rule, enemy, amount, empowered, false, mods, point)
+	else:
+		_apply_spell(rule, target, amount, empowered, false, mods, bolt.global_position - bolt._direction)
+	if bolt.may_split:
+		bolt.may_split = false
+		var count := int(mods.get("splitCount", 0))
+		if count > 0:
+			_split(bolt, target, point, count)
+
+
+func _split(bolt: Bolt, target: Chaser, point: Vector3, count: int) -> void:
+	var radius := deg_to_rad(float(bolt.modifiers.splitAngleDeg))
+	var damage := bolt.hit_damage * float(bolt.modifiers.splitDamageRatio)
+	for index in count:
+		var angle := lerpf(-radius * 0.5, radius * 0.5, float(index) / maxf(1.0, count - 1))
+		var heading := bolt._direction.rotated(Vector3.UP, angle)
+		var shard := spawn_bolt(bolt.rule, bolt.modifiers, damage, point + heading * 0.05, heading, false, false)
+		shard.exclude_enemy(target)
+		if bolt.empowered:
+			shard.empower()
+
+
+func _refract(bolt: Bolt) -> void:
+	var count := int(bolt.modifiers.refractDirections)
+	var damage := bolt.hit_damage * float(bolt.modifiers.refractDamageRatio)
+	var center := _objective.lamp.position
+	_owner.show_combat_ring(center, 0.8, Color("#ffd166"))
+	for index in count:
+		var direction := bolt._direction.rotated(Vector3.UP, TAU * index / count)
+		var fragment := spawn_bolt(bolt.rule, bolt.modifiers, damage, center + SHOT_HEIGHT, direction, false, false)
+		fragment.empower()
+
+
+func _chain(rule: Dictionary, damage: float, target: Chaser, extra_jumps: int) -> void:
+	var used: Dictionary[int, bool] = {}
+	var point := _origin
+	var empowered := false
+	var remaining := extra_jumps + 1
+	var radius := float(rule.chainRadius)
+	var relay_available := (_hero_id == Heroes.THUNDERCALLER
+		and StringName(rule.id) == Config.VOLT and not _objective.carrying)
+	while target != null and remaining > 0:
+		var next_point := target.position
+		if not empowered and _objective.intersects(point, next_point, _objective.field_radius):
+			empowered = true
+			remaining += int(rule.lanternBuff.bonusChainCount)
+		var critical := empowered and _rng.randf() < float(rule.lanternBuff.bonusCritChance)
+		var amount := damage * float(rule.lanternBuff.critMultiplier) if critical else damage
+		_owner.show_lightning(point, next_point, Color("#ffd166") if empowered else Color("#8ac7fc"))
+		_apply_spell(rule, target, amount, empowered, critical, _progress.modifiers, point)
+		used[target.entity_id] = true
+		point = next_point
+		remaining -= 1
+		if remaining == 0:
+			break
+		target = _nearest(point, radius, used)
+		if target == null and relay_available:
+			var lamp := _objective.lamp.position
+			var through_lamp := Vector2(lamp.x - point.x, lamp.z - point.z)
+			if through_lamp.length_squared() <= radius * radius:
+				target = _nearest(lamp, radius, used, through_lamp)
+				if target != null:
+					_owner.show_lightning(point, lamp, RELAY_COLOR)
+					_owner.show_combat_ring(lamp, 0.65, RELAY_COLOR, 0.32, "灯芯中继")
+					# The lamp changes the next segment's origin and doesn't count as a hit.
+					point = lamp
+					relay_available = false
+
+
+func _apply_spell(rule: Dictionary, enemy: Chaser, amount: float, empowered: bool, critical: bool,
+		mods: Dictionary, source: Vector3) -> void:
+	if enemy.health <= 0:
+		return
+	var reaction := enemy.status.apply_element(StringName(rule.element), _ticks(float(rule.statusDuration)))
+	_owner._resolve_hit(enemy, maxi(1, roundi(amount)), true, critical)
+	if enemy.health > 0:
+		match rule.element:
+			"FIRE":
+				if empowered:
+					enemy.status.ignite(_ticks(float(rule.lanternBuff.burnDuration)), _ticks(1.0),
+						roundi(float(rule.lanternBuff.burnDamagePerSec)))
+			"ICE":
+				var slow := float(rule.lanternBuff.slowPercentOverride) if empowered else float(rule.slowPercent)
+				enemy.status.chill(_ticks(float(rule.slowDuration)), 1.0 - slow)
+			"WIND":
+				enemy.push_away_from(source, float(rule.knockbackForce))
+		enemy.update_status_marks()
+	if not reaction.is_empty():
+		_trigger_reaction(reaction, enemy.position, amount, mods)
+
+
+func _trigger_reaction(rule: Dictionary, point: Vector3, triggering_damage: float, mods: Dictionary) -> void:
+	var amount := triggering_damage * float(rule.damageMultiplier) * (1.0 + float(mods.get("reactionDamageBonus", 0.0)))
+	var radius := float(rule.radius) * (1.0 + float(mods.get("reactionRadiusBonus", 0.0)))
+	var effects: Dictionary = rule.effects
+	var id := StringName(rule.id)
+	_owner.record_reaction(id, rule.name, point, radius, float(rule.get("duration", 0.8)))
+	var reduction := float(_progress.modifiers.get("cooldownReduceOnReaction", 0.0))
+	if reduction > 0.0:
+		for spell in cooldowns:
+			cooldowns[spell] = maxf(0.0, cooldowns[spell] - reduction)
+	match id:
+		&"react_tornado":
+			_zones.append({"point": point, "radius": radius, "damage": amount, "time": float(rule.duration),
+				"next": float(rule.tickInterval), "interval": float(rule.tickInterval), "pull": float(effects.pullForce)})
+		&"react_storm":
+			_strike_storm(point, radius, amount, int(effects.lightningStrikes), bool(effects.prioritizeHighestHp))
+		_:
+			for enemy: Chaser in _nearby(point, radius):
+				_owner._resolve_hit(enemy, maxi(1, roundi(amount)))
+				if enemy.health > 0:
+					_apply_reaction_control(enemy, point, effects)
+
+
+func _apply_reaction_control(enemy: Chaser, point: Vector3, effects: Dictionary) -> void:
+	enemy.push_away_from(point, float(effects.get("knockbackForce", 0.0)))
+	if effects.has("blindDuration"):
+		enemy.status.blind_ticks = maxi(enemy.status.blind_ticks, _ticks(float(effects.blindDuration)))
+	if effects.has("stunDuration"):
+		enemy.status.stun_ticks = maxi(enemy.status.stun_ticks, _ticks(float(effects.stunDuration)))
+	if effects.has("blindDuration") or effects.get("interruptCharge", false):
+		enemy.interrupt_attack()
+	if effects.has("vulnerableBonus"):
+		enemy.status.vulnerable_ticks = _ticks(float(effects.vulnerableDuration))
+		enemy.status.vulnerable_bonus = float(effects.vulnerableBonus)
+	if effects.has("slowPercent"):
+		enemy.status.chill(_ticks(float(effects.slowDuration)), 1.0 - float(effects.slowPercent))
+
+
+func _strike_storm(point: Vector3, radius: float, damage: float, count: int, highest_hp: bool) -> void:
+	var remaining := _nearby(point, radius)
+	for index in count:
+		if remaining.is_empty():
+			remaining = _nearby(point, radius)
+		if remaining.is_empty():
+			break
+		if highest_hp:
+			remaining.sort_custom(func(a: Chaser, b: Chaser) -> bool:
+				return a.entity_id < b.entity_id if a.health == b.health else a.health > b.health)
+		var selection := 0 if highest_hp else _rng.randi_range(0, remaining.size() - 1)
+		var target := remaining.pop_at(selection) as Chaser
+		_owner.show_lightning(point, target.position, Color("#b4d0ff"))
+		_owner._resolve_hit(target, maxi(1, roundi(damage)))
+
+
+func _advance_zones(delta: float) -> void:
+	for index in range(_zones.size() - 1, -1, -1):
+		var zone := _zones[index]
+		zone.time -= delta
+		zone.next -= delta
+		var nearby := _nearby(zone.point, zone.radius)
+		for enemy: Chaser in nearby:
+			if enemy.damage_source != &"gatekeeper":
+				enemy.status.pull_velocity += _ground_direction(enemy.position, zone.point) * float(zone.pull)
+		if zone.next <= 0.000001:
+			zone.next += zone.interval
+			for enemy: Chaser in nearby:
+				_owner._resolve_hit(enemy, maxi(1, roundi(float(zone.damage))))
+		if zone.time <= 0.000001:
+			_zones.remove_at(index)
+
+
+func recall(point: Vector3, enemies: Array[Node]) -> void:
+	var mods := _progress.modifiers
+	if not bool(mods.get("enableRecallNova", false)):
+		return
+	_enemies = enemies
+	var radius := float(mods.novaRadius)
+	_owner.show_combat_ring(point, radius, Color("#ffdf82"), 0.35, "紧急撤离")
+	_owner.shake_requested.emit()
+	for enemy: Chaser in _nearby(point, radius):
+		enemy.push_away_from(point, float(mods.novaKnockback))
+		enemy.status.chill(_ticks(float(mods.novaSlowDuration)), 1.0 - RECALL_SLOW)
+
+
+func _nearest(origin: Vector3, radius: float, used: Dictionary, forward: Vector2 = Vector2.ZERO) -> Chaser:
+	var best: Chaser
+	var nearest := radius * radius
+	var one_side := not forward.is_zero_approx()
+	for enemy: Chaser in _enemies:
+		if enemy.health <= 0 or used.has(enemy.entity_id):
+			continue
+		var offset := Vector2(enemy.position.x - origin.x, enemy.position.z - origin.z)
+		var distance := offset.length_squared()
+		if distance > nearest or (one_side and offset.dot(forward) <= 0.0):
+			continue
+		if best == null or distance < nearest or enemy.entity_id < best.entity_id:
+			best = enemy
+			nearest = distance
+	return best
+
+
+func _nearby(point: Vector3, radius: float) -> Array[Chaser]:
+	var result: Array[Chaser] = []
+	var radius_squared := radius * radius
+	for enemy: Chaser in _enemies:
+		if enemy.health > 0 and _ground_distance(point, enemy.position) <= radius_squared:
+			result.append(enemy)
+	return result
+
+
+func _ground_direction(from: Vector3, to: Vector3) -> Vector3:
+	return Vector3(to.x - from.x, 0.0, to.z - from.z).normalized()
+
+
+func _ground_distance(a: Vector3, b: Vector3) -> float:
+	return Vector2(a.x - b.x, a.z - b.z).length_squared()
+
+
+func _ticks(duration: float) -> int:
+	return ceili(duration * Engine.physics_ticks_per_second)

@@ -19,8 +19,10 @@ func _verify() -> void:
 	var run := current_scene.get_node(RUN_PATH) as Run
 	var player := run.get_node(^"Player") as Node3D
 	var director := run.get_node(^"Enemies") as SpawnDirector
+	var starting_spells := run.progression.equipped_spells()
 	var last_lit := 0
 	var altar_seconds: Array[float] = []
+	var beacons: Array[int] = []
 	var first_upgrade_ticks: Array[int] = []
 	run.upgrade_offered.connect(func() -> void:
 		if first_upgrade_ticks.is_empty():
@@ -52,12 +54,21 @@ func _verify() -> void:
 		if run.objective.lit_count > last_lit:
 			last_lit = run.objective.lit_count
 			altar_seconds.append(snappedf(run.elapsed_ticks / 60.0, 0.1))
+			for index in run.objective.stations.size():
+				if run.objective.stations[index].lit and index + 1 not in beacons:
+					beacons.append(index + 1)
 			print("Lit %d/3, HP %d, time %.1f, level %d" % [
 				last_lit, run.health.current_health, run.elapsed_ticks / 60.0, run.progression.level])
+	var config: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BattleConfig.PATH))
 	var report := {
+		"scene": run.scene_file_path,
+		"config_version": config.version,
+		"config_fingerprint": BattleConfig.fingerprint(),
 		"seed": run.run_seed,
+		"starting_spells": starting_spells,
 		"result": Run.Outcome.keys()[run.outcome],
 		"first_upgrade_s": -1.0 if first_upgrade_ticks.is_empty() else snappedf(first_upgrade_ticks[0] / 60.0, 0.1),
+		"beacons": beacons,
 		"altars_s": altar_seconds,
 		"elapsed_s": snappedf(run.elapsed_ticks / 60.0, 0.1),
 		"defeat_source": str(run.get("defeat_source")) if run.outcome == Run.Outcome.DEFEATED else "",
@@ -74,10 +85,6 @@ func _choose_card(run: Run) -> void:
 	var index := 0
 	if run.health.current_health < run.health.max_health - 9 and Progression.VITALITY in offer:
 		index = offer.find(Progression.VITALITY)
-	elif Progression.NEEDLE in offer:
-		index = offer.find(Progression.NEEDLE)
-	elif Progression.FIRE in offer:
-		index = offer.find(Progression.FIRE)
 	_click_button(current_scene.get_node(CARDS).get_node("Option%d" % (index + 1)) as Button)
 
 func _step(run: Run, origin: Vector3, goal: Vector3, holding: bool, enemies: Array[Node], speed: float) -> Array:

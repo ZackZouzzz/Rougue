@@ -4,7 +4,7 @@
 
 [node name="Run" instance=ExtResource("1")]
 time_limit_seconds = 720
-full_level = true
+level_id = &"wasteland"
 
 [node name="Arena" parent="." index="2"]
 half_size = Vector2(12.8, 7.8)

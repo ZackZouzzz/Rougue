@@ -2,9 +2,11 @@ extends Node3D
 
 const SpellDef = preload("res://game/content/straight_spell_def.gd")
 const Chaser = preload("res://game/world/chaser.gd")
+const HOSTILE_TRAVEL_SECONDS := 1.6
 
 var damage: int
 var element: SpellDef.Element
+var damage_source: StringName = &"ranged_projectile"
 var _speed: float
 var _pierce_left: int
 var _struck: Array[RID] = []
@@ -21,6 +23,13 @@ func launch(origin: Vector3, direction: Vector3, definition: SpellDef, level: in
 	_direction = direction
 	_distance_left = definition.range_units
 	rotation.y = atan2(direction.x, direction.z)
+
+
+func set_hostile_stats(speed: float, amount: int, source: StringName) -> void:
+	_speed = speed
+	_distance_left = speed * HOSTILE_TRAVEL_SECONDS
+	damage = amount
+	damage_source = source
 
 
 func advance(delta: float, query: PhysicsRayQueryParameters3D) -> Array[Node3D]:

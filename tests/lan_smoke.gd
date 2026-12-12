@@ -1,9 +1,17 @@
 extends "res://tests/m4_3_smoke.gd"
 
+const Heroes = preload("res://game/content/hero_catalog.gd")
+const RunSetup = preload("res://game/run/run_setup.gd")
+const Ferry = preload("res://game/world/ferry_arena.gd")
+
 var _lan_role := OS.get_environment("ROUGUE_LAN_ROLE")
 var _expected_peers := maxi(1, int(OS.get_environment("ROUGUE_LAN_PEERS")))
 var _full := OS.get_environment("ROUGUE_LAN_FULL") == "1"
 var _disconnect := OS.get_environment("ROUGUE_LAN_DROP") == "1"
+var _ferry := OS.get_environment("ROUGUE_LAN_FERRY") == "1"
+var _rechallenge := OS.get_environment("ROUGUE_LAN_RETRY") == "1"
+var _thunder := OS.get_environment("ROUGUE_LAN_THUNDER") == "1"
+var _difficulty_check := OS.get_environment("ROUGUE_LAN_DIFFICULTY") == "1"
 var _station_count := 1
 
 
@@ -14,22 +22,78 @@ func _verify() -> void:
 	var app := current_scene
 	app.lan._open()
 	var success := false
-	if _lan_role == "host":
-		success = await _host_session(app)
+	if _difficulty_check:
+		success = await _host_difficulty(app) if _lan_role == "host" else await _guest_difficulty(app)
+	elif _lan_role == "host":
+		success = await _host_ferry(app) if _ferry else await _host_session(app)
 	else:
-		success = await _guest_session(app)
+		success = await _guest_ferry(app) if _ferry else await _guest_session(app)
 	print("LAN %s finished with %d failure(s)." % [_lan_role, _failures])
 	app.lan.leave()
 	quit(0 if success and _failures == 0 else 1)
 
 
+func _host_difficulty(app: Node) -> bool:
+	app.lan._host("127.0.0.1")
+	if not await _until(func() -> bool: return app.lan.peer_selections.size() == _expected_peers):
+		return _check(false, "The difficulty test guests reached the lobby")
+	var picker: OptionButton = app.lan._difficulty_menu
+	_check(picker.visible and picker.get_selected_metadata() == BattleConfig.NORMAL
+		and picker.get_item_metadata(0) == BattleConfig.EASY, "The host uses its own lobby difficulty picker")
+	picker.select(0)
+	picker.item_selected.emit(0)
+	app.lan.start_match(RunSetup.TRIAL)
+	var run := app.active_run as Run
+	var seed_value := run.run_seed
+	_check(run.setup.difficulty_id == BattleConfig.EASY and run.party.members.size() == _expected_peers + 1
+		and run.party.members.values().all(func(member) -> bool:
+			return member.actor.hero_id == Heroes.LAMPLIGHTER and member.progress.equipped_spells() == [BattleConfig.FIRE]),
+		"The host's Easy setting applies to everyone, including guests who requested a different hero")
+	await create_timer(0.45).timeout
+	run._finish(Run.Outcome.DEFEATED)
+	app._open_retry()
+	app._confirm_retry()
+	if not await _until(func() -> bool: return app.active_run != null and app.active_run != run):
+		return _check(false, "The host starts an Easy retry after all peers confirm")
+	var retry := app.active_run as Run
+	_check(retry.setup.difficulty_id == BattleConfig.EASY and retry.setup.is_rechallenge
+		and retry.run_seed == seed_value, "The host's Easy retry preserves the seed and difficulty")
+	await create_timer(0.8).timeout
+	return true
+
+
+func _guest_difficulty(app: Node) -> bool:
+	app.select_difficulty(BattleConfig.NIGHTMARE)
+	_join_as_nightwatch(app)
+	if not await _until(func() -> bool: return app.active_run != null):
+		return _check(false, "The guest entered the host's Easy match")
+	var run := app.active_run as Run
+	var seed_value := run.run_seed
+	_check(run.setup.difficulty_id == BattleConfig.EASY and app.selected_difficulty() == BattleConfig.NIGHTMARE
+		and run._player.hero_id == Heroes.LAMPLIGHTER and run.progression.equipped_spells() == [BattleConfig.FIRE],
+		"The lobby uses the host's Easy rules and retains the guest's local preference")
+	if not await _until(func() -> bool: return run.outcome == Run.Outcome.DEFEATED):
+		return _check(false, "The guest got the result for the Easy round")
+	app._open_retry()
+	_check(not app.retry_loadout.visible, "The guest's Easy retry keeps Fire Bolt fixed")
+	app._confirm_retry()
+	if not await _until(func() -> bool: return app.active_run != null and app.active_run != run):
+		return _check(false, "The guest received the Easy retry")
+	var retry := app.active_run as Run
+	_check(retry.setup.difficulty_id == BattleConfig.EASY and retry.setup.is_rechallenge
+		and retry.run_seed == seed_value and retry.progression.equipped_spells() == [BattleConfig.FIRE],
+		"The guest sees the same seed, simple loadout and difficulty after retry")
+	return _check(await _until(func() -> bool: return app.active_run == null), "The host can close the Easy match")
+
+
 func _host_session(app: Node) -> bool:
 	app.lan._host("127.0.0.1")
-	if not await _until(func() -> bool: return app.multiplayer.get_peers().size() == _expected_peers):
+	if not await _until(func() -> bool: return app.lan.peer_selections.size() == _expected_peers):
 		return _check(false, "All guests connected")
 	seed(4204)
-	app.lan.start_match(_full)
+	app.lan.start_match(RunSetup.WASTELAND if _full else RunSetup.TRIAL)
 	var run := app.active_run as Run
+	run.request_lamp_toggle()
 	var transport: ENetConnection = app.lan._network.get_host()
 	transport.pop_statistic(ENetConnection.HOST_TOTAL_SENT_DATA)
 	var started := Time.get_ticks_usec()
@@ -43,10 +107,20 @@ func _host_session(app: Node) -> bool:
 	_check(run.party.members.size() == _expected_peers + 1, "Host has every player's authoritative actor")
 	var guest_ids := run.party.members.keys()
 	guest_ids.erase(1)
+	_check(guest_ids.all(func(id: int) -> bool:
+		var member := run.party.members[id]
+		return (member.actor.hero_id == Heroes.NIGHTWATCH
+			and member.progress.equipped_spells() == [BattleConfig.ICE, BattleConfig.VOLT])),
+		"Host spawns each guest as Nightwatch with Frost Needle and Chain Lightning")
 	if not await _until(func() -> bool:
-			return guest_ids.all(func(id: int) -> bool: return run.party.members[id].actor.position.x > 2.4)):
-		return _check(false, "Guests moved their actors using ENet")
-	_check(true, "Guests moved their actors using ENet")
+			return guest_ids.all(func(id: int) -> bool: return run.party.members[id].actor.position.x > 3.3)):
+		return _check(false, "Guests crossed the ring using ENet movement")
+	_check(run._player.boost_ready_tick == 0 and guest_ids.all(func(id: int) -> bool:
+		return run.party.members[id].actor.boost_ready_tick > 0),
+		"Only the guests who crossed get an authoritative speed boost")
+	run.request_lamp_toggle()
+	if not await _until(func() -> bool: return run.objective.carrying):
+		return _check(false, "Host retrieves the lamp after the crossing test")
 	await create_timer(0.32).timeout
 	var guest := run.party.members[guest_ids[0]]
 	run.health.current_health = 0
@@ -99,9 +173,18 @@ func _host_session(app: Node) -> bool:
 		run.request_lamp_toggle()
 		if not await _until(func() -> bool: return station.lit):
 			return _check(false, "Host lights the shared station")
+		_check(run.combat.feedback_events.filter(func(event: Array) -> bool: return event[7] == "阵灯推波").size() == 1,
+			"Host shows one Lamplighter wave for the station")
 	if _full:
 		_check(run.boss_spawned and is_instance_valid(run.boss), "Third station summons the shared boss")
-		await create_timer(0.25).timeout
+		var director := run.get_node(^"Enemies") as SpawnDirector
+		var moth := director.add_enemy(BattleConfig.BOMBER, Vector3(11.7, 0, 6.6))
+		moth._arm()
+		var elite := director.add_enemy(BattleConfig.ELITE, Vector3(-11.6, 0, 6.5))
+		run.combat._resolve_hit(elite, elite.health)
+		run.boss.health = 424
+		await create_timer(0.36).timeout
+		_check(run.boss.get("enraged"), "The host applies the boss phase transition")
 		run.combat._resolve_hit(run.boss, run.boss.health)
 	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):
 		return _check(false, "Host reached victory")
@@ -116,20 +199,35 @@ func _host_session(app: Node) -> bool:
 	return true
 
 
-func _guest_session(app: Node) -> bool:
+func _join_as_nightwatch(app: Node) -> void:
+	app.menu_loadout.hero_menu.select(app._profile.unlocked_heroes.find(Heroes.NIGHTWATCH))
+	app.menu_loadout.hero_menu.item_selected.emit(app.menu_loadout.hero_menu.selected)
+	app.menu_loadout.secondary_spell_menu.select(app.menu_loadout.secondary_ids.find(BattleConfig.VOLT))
 	var address := OS.get_environment("ROUGUE_LAN_ADDRESS")
 	app.lan._address.text = address if not address.is_empty() else "127.0.0.1"
 	app.lan._join()
+
+
+func _guest_session(app: Node) -> bool:
+	_join_as_nightwatch(app)
 	if not await _until(func() -> bool: return app.active_run != null):
 		return _check(false, "Guest entered host match")
 	var run := app.active_run as Run
+	if not await _until(func() -> bool: return app.lan._snapshot._players.has(RunSetup.HOST_ID)):
+		return _check(false, "Guest received the authoritative roster")
+	_check(run.setup.level_id == (RunSetup.WASTELAND if _full else RunSetup.TRIAL) and run.setup.seed == run.run_seed
+		and run._player.hero_id == Heroes.NIGHTWATCH
+		and run.progression.equipped_spells() == [BattleConfig.ICE, BattleConfig.VOLT]
+		and app.lan._snapshot._players[RunSetup.HOST_ID].hero_id == Heroes.LAMPLIGHTER,
+		"Guest sees the shared level, seed, hero roster and opening spells")
 	_send_key(KEY_D, true)
 	Input.flush_buffered_events()
-	if not await _until(func() -> bool: return run._player.position.x > 2.3):
-		return _check(false, "Guest sees authoritative movement")
+	if not await _until(func() -> bool: return run._player.position.x > 3.35):
+		return _check(false, "Guest sees authoritative movement through the lamp boundary")
 	_send_key(KEY_D, false)
 	Input.flush_buffered_events()
-	_check(true, "Guest sees authoritative movement")
+	_check(run._player.boost_until_tick > run.elapsed_ticks and run._player.get_node("BoostGlow").visible,
+		"Guest receives the active boost and its world feedback")
 	if not await _until(func() -> bool: return app._shown_offer > 0):
 		return _check(false, "Guest received its upgrade offer")
 	var first_offer: int = app._shown_offer
@@ -138,6 +236,8 @@ func _guest_session(app: Node) -> bool:
 		if not await _until(func() -> bool: return app._shown_offer > first_offer):
 			return _check(false, "Guest can leave during its second offer")
 		return true
+	if _full and not await _until(func() -> bool: return _ecology_synced(run)):
+		return _check(false, "Guest received the enraged boss, moth warning, and elite relic")
 	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):
 		return _check(false, "Guest received the final result")
 	_check(run.objective.lit_count == _station_count and run.progression.level == 2 and paused,
@@ -146,6 +246,149 @@ func _guest_session(app: Node) -> bool:
 		_check(run.boss_spawned, "Guest saw the shared boss enter the map")
 	return _check(await _until(func() -> bool: return app.active_run == null and app.main_menu.visible),
 		"Room closure returns guest to the main menu")
+
+
+func _host_ferry(app: Node) -> bool:
+	app.lan._host("127.0.0.1")
+	if not await _until(func() -> bool: return app.lan.peer_selections.size() == _expected_peers):
+		return _check(false, "All guests entered the Ferry lobby")
+	seed(4204)
+	app.lan.start_match(RunSetup.FERRY)
+	var run := app.active_run as Run
+	run._director.enabled = false
+	run.objective.guards_requested.disconnect(run._director.add_station_guards)
+	run.objective.charge_seconds = 0.4
+	await create_timer(0.55).timeout
+	for station in run.objective.stations:
+		run._player.position = station.position
+		run.request_lamp_toggle()
+		if not await _until(func() -> bool: return station.lit):
+			return _check(false, "Host lights " + station.display_name)
+		if station != run.objective.stations[Ferry.TERMINAL]:
+			await create_timer(0.25).timeout
+			run.request_lamp_toggle()
+			if not await _until(func() -> bool: return run.objective.carrying):
+				return _check(false, "Host retrieves lantern between branches")
+	_check(run.boss_spawned and run.ferry.bridge_open and run.ferry.tower_cleared,
+		"Ferry host opens both branches and summons the boss")
+	await create_timer(0.35).timeout
+	run.combat._resolve_hit(run.boss, run.boss.health)
+	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):
+		return _check(false, "Ferry host wins after the Gatekeeper dies")
+	if _rechallenge:
+		var seed_value := run.run_seed
+		_confirm_retry(app, Heroes.NIGHTWATCH, BattleConfig.FIRE)
+		await create_timer(0.25).timeout
+		_check(app.active_run == run and app._retry_waiting and paused,
+			"Host waits for the guest instead of immediately replacing the finished world")
+		if not await _until(func() -> bool: return app.active_run != null and app.active_run != run):
+			return _check(false, "Host opens a new round after everyone confirms")
+		var replay := app.active_run as Run
+		_check(replay.run_seed == seed_value and replay.setup.level_id == RunSetup.FERRY and replay.setup.is_rechallenge
+			and replay._player.hero_id == Heroes.NIGHTWATCH
+			and replay.progression.equipped_spells() == [BattleConfig.ICE, BattleConfig.FIRE]
+			and not replay.ferry.bridge_open and not replay.ferry.tower_cleared,
+			"Host reapplies the same scene and seed with its new loadout and fresh terrain")
+		if _disconnect:
+			_check(replay.party.members.size() == 1, "A guest leaving during readiness no longer blocks the host")
+		else:
+			var guest_hero := Heroes.THUNDERCALLER if _thunder else Heroes.LAMPLIGHTER
+			var guest_spell := BattleConfig.VOLT if _thunder else BattleConfig.FIRE
+			for id in replay.party.members:
+				if id != RunSetup.HOST_ID:
+					_check(replay.party.members[id].actor.hero_id == guest_hero
+						and replay.party.members[id].progress.equipped_spells() == [guest_spell, BattleConfig.WIND],
+						"Host applies the guest's independently changed opening equipment")
+			if _thunder and not await _host_relay_fixture(replay):
+				return false
+	await create_timer(0.5).timeout
+	return true
+
+
+func _guest_ferry(app: Node) -> bool:
+	_join_as_nightwatch(app)
+	if not await _until(func() -> bool: return app.active_run != null):
+		return _check(false, "Guest received the Ferry level")
+	var run := app.active_run as Run
+	_check(run.ferry != null and run.setup.level_id == RunSetup.FERRY and run._player.hero_id == Heroes.NIGHTWATCH
+		and run.objective.stations[Ferry.TERMINAL].locked, "Guest starts on Ferry with a locked terminal and its own hero")
+	if not await _until(func() -> bool: return run.ferry.bridge_open):
+		return _check(false, "Guest received bridge state")
+	_check(run.ferry._deck.visible and run.ferry._bridge_gate.collision_layer == 0 and not run.ferry.tower_cleared
+		and not run.objective.stations[Ferry.TERMINAL].locked, "Guest bridge mesh, collision and terminal unlock agree")
+	if not await _until(func() -> bool: return run.ferry.tower_cleared and run.boss_spawned):
+		return _check(false, "Guest received both branch states and the boss")
+	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):
+		return _check(false, "Guest received the Ferry victory screen")
+	if _rechallenge:
+		var seed_value := run.run_seed
+		await create_timer(0.8).timeout
+		if _disconnect:
+			return true
+		var next_hero := Heroes.THUNDERCALLER if _thunder else Heroes.LAMPLIGHTER
+		var next_spell := BattleConfig.VOLT if _thunder else BattleConfig.FIRE
+		if not _check(next_hero in app._profile.unlocked_heroes, "The guest can select its next hero after settlement"):
+			return false
+		_confirm_retry(app, next_hero, BattleConfig.WIND)
+		if not await _until(func() -> bool: return app.active_run != null and app.active_run != run):
+			return _check(false, "Guest received the same-seed next round")
+		var replay := app.active_run as Run
+		_check(replay.run_seed == seed_value and replay.setup.is_rechallenge and replay.setup.level_id == RunSetup.FERRY
+			and replay._player.hero_id == next_hero
+			and replay.progression.equipped_spells() == [next_spell, BattleConfig.WIND],
+			"Guest receives its new hero and spell while keeping the shared level and seed")
+		if _thunder and not await _until(func() -> bool:
+			return replay.get_node("Enemies").get_children().any(func(enemy: Chaser) -> bool:
+				return enemy.position.x > 2.95 and enemy.health < enemy.max_health and enemy.config_id == BattleConfig.CHASER)):
+			return _check(false, "The guest sees damage on the far side of the relay")
+	return _check(await _until(func() -> bool: return app.active_run == null), "Guest leaves after the Ferry host closes")
+
+
+func _host_relay_fixture(run: Run) -> bool:
+	var director := run.get_node("Enemies") as SpawnDirector
+	director.enabled = false
+	for enemy in director.get_children():
+		enemy.queue_free()
+	await process_frame
+	run._player.position = Vector3(-7.8, 0, -3.8)
+	run.objective.carrying = false
+	run.objective.lamp.position = Vector3(0, 0, Ferry.FORD_Z)
+	var remote_id := 0
+	for id in run.party.members:
+		if id != RunSetup.HOST_ID:
+			remote_id = id
+			break
+	var guest := run.party.members[remote_id]
+	guest.actor.position = Vector3(-6.2, 0, Ferry.FORD_Z)
+	for x in [-3.75, 3.2]:
+		var dummy := director.add_chaser(Vector3(x, 0, Ferry.FORD_Z))
+		dummy.move_speed = 0.0
+		dummy.max_health = 100
+		dummy.health = 100
+	return _check(await _until(func() -> bool:
+		return (guest.combat.feedback_events.any(func(event: Array) -> bool: return event[7] == "灯芯中继")
+			and run.combat.feedback_events.all(func(event: Array) -> bool: return event[7] != "灯芯中继"))),
+		"The remote Thundercaller auto-casts a relay through the shared lamp on the host")
+
+
+func _confirm_retry(app: Node, hero: StringName, secondary: StringName) -> void:
+	app._open_retry()
+	var picker = app.retry_loadout
+	var index: int = app._profile.unlocked_heroes.find(hero)
+	picker.hero_menu.select(index)
+	picker.hero_menu.item_selected.emit(index)
+	picker.secondary_spell_menu.select(picker.secondary_ids.find(secondary))
+	app._confirm_retry()
+
+
+func _ecology_synced(run: Run) -> bool:
+	if not is_instance_valid(run.boss) or not bool(run.boss.get("enraged")):
+		return false
+	var actors := run.get_node("Enemies").get_children()
+	var warning: bool = actors.any(func(actor: Chaser) -> bool:
+		return actor.config_id == BattleConfig.BOMBER and actor.get_node(^"ExplosionWarning").visible)
+	var relic := run.progression.get_children().any(func(drop: Node) -> bool: return drop.relic)
+	return warning and relic
 
 
 func _until(predicate: Callable, seconds: float = 9.0) -> bool:

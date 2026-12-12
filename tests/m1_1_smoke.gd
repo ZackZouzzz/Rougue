@@ -25,26 +25,38 @@ func _verify() -> void:
 		var director := run.get_node(^"Enemies")
 		var camera := run.get_node(^"Camera3D") as Camera3D
 		var positions: Array[Vector3] = []
-		director.child_entered_tree.connect(func(enemy: Node3D) -> void:
+		var on_spawn := func(enemy: Node3D) -> void:
+			enemy.contact_damage = 0
+			if "_charge_damage" in enemy:
+				enemy._charge_damage = 0
 			positions.append(enemy.position)
 			_check(not root.get_visible_rect().has_point(camera.unproject_position(enemy.global_position))
 				and absf(enemy.position.x) < ARENA_HALF_SIZE.x
 				and absf(enemy.position.z) < ARENA_HALF_SIZE.z,
 				"Enemy %d spawned off-screen and inside arena" % positions.size())
-		)
+		director.child_entered_tree.connect(on_spawn)
 		_check(run.health.current_health == 100 and health_bar.value == 100,
 			"Round %d starts with full health in state and HUD" % (round_index + 1))
 
-		await _wait_ticks(270)
-		if not _check(positions.size() >= 3, "First wave spawned at least three pursuers"):
+		var settings := DifficultyConfig.difficulty(DifficultyConfig.NORMAL)
+		var interval := float(settings.roamingInterval) * float(settings.spawnIntervalMultiplier)
+		await _wait_ticks(ceili(2.0 * interval * Engine.physics_ticks_per_second) + 2)
+		if not _check(positions.size() >= int(settings.roamingBatchSize[0]) * 2,
+				"Two roaming waves spawned the configured minimum of pursuers"):
 			quit(1)
 			return
+		director.child_entered_tree.disconnect(on_spawn)
 		if round_index == 0:
 			first_positions.assign(positions)
 			var first_enemy := director.get_child(0) as Node3D
 			_check(first_enemy.position.length() < positions[0].length() - 1.0
 				and is_zero_approx(first_enemy.position.y),
 				"First pursuer closes distance along the ground")
+			director.enabled = false
+			for enemy in director.get_children():
+				enemy.queue_free()
+			await process_frame
+			director.add_chaser(Vector3(0.3, 0, 0)).move_speed = 0.0
 			await _verify_contact_damage(run, health_bar)
 		else:
 			_check(positions == first_positions, "Same seed reproduces the first spawn positions")
@@ -62,21 +74,26 @@ func _verify() -> void:
 
 
 func _verify_contact_damage(run: Run, health_bar: ProgressBar) -> void:
+	var damage := _normal_damage(int(DifficultyConfig.enemy(DifficultyConfig.CHASER).contactDamage))
 	for tick in range(720):
 		if run.health.current_health < 100:
 			break
 		await physics_frame
-	if not _check(run.health.current_health == 90 and health_bar.value == 90,
-			"First contact deducts exactly 10 health and updates HUD"):
+	if not _check(run.health.current_health == 100 - damage and health_bar.value == 100 - damage,
+			"First contact deducts the configured health and updates HUD"):
 		return
 	await _wait_ticks(35)
-	_check(run.health.current_health == 90, "Repeated contact does no damage during protection")
+	_check(run.health.current_health == 100 - damage, "Repeated contact does no damage during protection")
 	await physics_frame
-	_check(run.health.current_health == 80 and health_bar.value == 80,
+	_check(run.health.current_health == 100 - 2 * damage and health_bar.value == 100 - 2 * damage,
 		"Damage resumes after 36 ticks (0.6 seconds)")
-	await _wait_ticks(350)
+	await _wait_ticks(36 * ceili(100.0 / damage))
 	_check(run.health.current_health == 0 and health_bar.value == 0,
 		"Continuous contact reaches zero without going below it")
+
+
+func _normal_damage(base: int) -> int:
+	return roundi(base * float(DifficultyConfig.difficulty(DifficultyConfig.NORMAL).enemyDamageMultiplier))
 
 
 func _wait_ticks(amount: int) -> void:

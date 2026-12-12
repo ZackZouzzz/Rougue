@@ -8,6 +8,7 @@ const VISIBLE_WALL_HEIGHT := 0.16
 const FloorShader = preload("res://game/world/arena_floor.gdshader")
 
 @export var half_size := HALF_SIZE
+@export var spawn_marker_position := Vector3.ZERO
 
 
 func _ready() -> void:
@@ -29,7 +30,7 @@ func _ready() -> void:
 	spawn_marker.bottom_radius = 0.57
 	spawn_marker.radial_segments = 8
 	spawn_marker.height = 0.064
-	_add_mesh(spawn_marker, wall_stone, Vector3(0.0, -0.012, 0.0))
+	_add_mesh(spawn_marker, wall_stone, spawn_marker_position + Vector3.DOWN * 0.012)
 
 	var across_x := Vector3(half_size.x * 2.0 + WALL_THICKNESS * 2.0, WALL_HEIGHT, WALL_THICKNESS)
 	var across_z := Vector3(WALL_THICKNESS, WALL_HEIGHT, half_size.y * 2.0)

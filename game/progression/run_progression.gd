@@ -2,21 +2,20 @@ extends Node3D
 
 signal experience_changed
 signal experience_gained(amount: int)
+signal relics_gained(amount: int)
 
 const ExperienceDrop = preload("res://game/progression/experience_drop.gd")
 const ExperienceField = preload("res://game/progression/experience_field.gd")
+const Config = preload("res://game/content/combat_config.gd")
 const DROP_SCENE: PackedScene = preload("res://game/progression/experience_drop.tscn")
 
 const VITALITY := &"vitality"
 const HASTE := &"haste"
 const REACH := &"reach"
-const FIRE := &"fire_bolt"
-const FROST := &"frost_nova"
-const NEEDLE := &"frost_needle"
+const FIRE := Config.FIRE
+const FROST := Config.ICE
 const GENERIC_OPTIONS: Array[StringName] = [VITALITY, HASTE, REACH]
-const AVAILABLE_SPELLS: Array[StringName] = [FIRE, FROST, NEEDLE]
 const SPELL_SLOTS := 2
-const MAX_SPELL_LEVEL := 3
 const HEALTH_GAIN := 10
 const SPEED_FACTOR := 1.05
 const PICKUP_GAIN := 0.12
@@ -26,8 +25,12 @@ var experience := 0
 var pickup_radius := 0.48
 var offer_id := 0
 var offer_options: Array[StringName] = []
-var include_frost_needle := false
+var free_upgrades := 0
+var free_offer := false
+var simple_mode := false
 var _spell_levels: Dictionary[StringName, int] = {FIRE: 1}
+var upgrade_stacks: Dictionary[StringName, int] = {}
+var modifiers: Dictionary = {}
 var _next_offer_id := 1
 var _upgrade_rng := RandomNumberGenerator.new()
 @onready var _experience_field := ExperienceField.new()
@@ -54,7 +57,7 @@ func spell_level(spell: StringName) -> int:
 
 
 func add_starting_spell(spell: StringName) -> void:
-	if spell in AVAILABLE_SPELLS and spell_level(spell) == 0 and _spell_levels.size() < SPELL_SLOTS:
+	if spell_level(spell) == 0 and _spell_levels.size() < SPELL_SLOTS and not Config.spell(spell).is_empty():
 		_spell_levels[spell] = 1
 
 
@@ -63,26 +66,34 @@ func set_starting_spell(spell: StringName) -> void:
 	add_starting_spell(spell)
 
 
+func equipped_spells() -> Array[StringName]:
+	return _spell_levels.keys()
+
+
 func experience_needed() -> int:
 	return 3 + 2 * (level - 1)
 
 
-func drop_experience(point: Vector3, value: int) -> void:
+func drop_experience(point: Vector3, value: int, relic: bool = false) -> void:
 	var drop := DROP_SCENE.instantiate() as ExperienceDrop
-	drop.value = value
+	drop.configure(value, relic)
 	drop.position = point
 	add_child(drop)
 
 
 func collect_near(player_position: Vector3, radius_bonus: float = 0.0) -> void:
 	var collected := 0
+	var relic_count := 0
 	var radius := pickup_radius + radius_bonus
 	for drop in _experience_field.nearby(player_position, radius):
 		collected += drop.value
+		relic_count += int(drop.relic)
 		remove_child(drop)
 		drop.queue_free()
 	if collected > 0:
 		grant_experience(collected)
+	if relic_count > 0:
+		grant_relics(relic_count)
 
 
 func grant_experience(amount: int) -> void:
@@ -91,36 +102,73 @@ func grant_experience(amount: int) -> void:
 	experience_gained.emit(amount)
 
 
+func grant_relics(amount: int) -> void:
+	free_upgrades += amount
+	relics_gained.emit(amount)
+
+
 func open_next_offer() -> bool:
-	if offer_id != 0 or experience < experience_needed():
+	if offer_id != 0 or (free_upgrades == 0 and experience < experience_needed()):
 		return false
+	free_offer = free_upgrades > 0
 	offer_id = _next_offer_id
 	_next_offer_id += 1
-	var spells: Array[StringName] = []
-	for spell in AVAILABLE_SPELLS:
-		if spell == NEEDLE and not include_frost_needle:
-			continue
-		var current := spell_level(spell)
-		if current < MAX_SPELL_LEVEL and (current > 0 or _spell_levels.size() < SPELL_SLOTS):
-			spells.append(spell)
-	var pool := GENERIC_OPTIONS.duplicate()
-	if not spells.is_empty():
-		offer_options.append(spells.pop_at(_upgrade_rng.randi_range(0, spells.size() - 1)))
-		pool.append_array(spells)
+	if simple_mode:
+		offer_options.assign(GENERIC_OPTIONS)
+		return true
+	var buckets: Dictionary = {}
+	for id in Config.upgrade_ids():
+		var rule := Config.upgrade(id)
+		if int(upgrade_stacks.get(id, 0)) < int(rule.maxStacks):
+			if not buckets.has(rule.rarity):
+				buckets[rule.rarity] = []
+			buckets[rule.rarity].append(id)
+	while offer_options.size() < 3 and not buckets.is_empty():
+		offer_options.append(_draw_weighted(buckets))
+	var spare := GENERIC_OPTIONS.duplicate()
 	while offer_options.size() < 3:
-		offer_options.append(pool.pop_at(_upgrade_rng.randi_range(0, pool.size() - 1)))
+		offer_options.append(spare.pop_at(_upgrade_rng.randi_range(0, spare.size() - 1)))
 	return true
+
+
+func _draw_weighted(buckets: Dictionary) -> StringName:
+	var weights := Config.rarity_weights()
+	var total := 0
+	for rarity in buckets:
+		total += int(weights[rarity])
+	var roll := _upgrade_rng.randi_range(1, total)
+	for rarity in buckets:
+		roll -= int(weights[rarity])
+		if roll > 0:
+			continue
+		var choices: Array = buckets[rarity]
+		var selected := StringName(choices.pop_at(_upgrade_rng.randi_range(0, choices.size() - 1)))
+		if choices.is_empty():
+			buckets.erase(rarity)
+		return selected
+	return &""
 
 
 func accept_choice(expected_offer: int, option: StringName) -> bool:
 	if offer_id == 0 or expected_offer != offer_id or option not in offer_options:
 		return false
 
-	experience -= experience_needed()
+	if free_offer:
+		free_upgrades -= 1
+	else:
+		experience -= experience_needed()
+	free_offer = false
 	level += 1
 	offer_id = 0
 	offer_options.clear()
-	if option in AVAILABLE_SPELLS:
-		_spell_levels[option] = spell_level(option) + 1
+	var upgrade := Config.upgrade(option)
+	if not upgrade.is_empty():
+		upgrade_stacks[option] = int(upgrade_stacks.get(option, 0)) + 1
+		for key in upgrade.effects:
+			var effect: Variant = upgrade.effects[key]
+			if effect is bool or int(upgrade.maxStacks) == 1:
+				modifiers[key] = effect
+			else:
+				modifiers[key] = float(modifiers.get(key, 0.0)) + float(effect)
 	experience_changed.emit()
 	return true
