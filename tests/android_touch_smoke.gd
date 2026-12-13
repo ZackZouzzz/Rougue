@@ -169,6 +169,15 @@ func _verify() -> void:
 	_tap_control(app.return_button)
 	await process_frame
 	await _touch_charms(app)
+	_tap_control(app.stamp_button)
+	await process_frame
+	_check(app.book.visible, "Touch opens map stamps")
+	_tap_control(app.book.cards[5])
+	_tap_control(app.book.start)
+	await process_frame
+	_check(app.challenge_picker.visible, "Touch opens the Lone Lamp contract from stamps")
+	app._close_challenge()
+	await process_frame
 	await _touch_expedition(app)
 	await _touch_lone_lamp(app)
 	print("Android touch smoke finished with %d failure(s)." % _failures)

@@ -181,6 +181,19 @@ theme_override_font_sizes/font_size = 42
 text = "守灯人"
 horizontal_alignment = 1
 
+[node name="Stamps" type="Button" parent="UI/MainMenu/Center/Actions/Title"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -134.0
+offset_top = -22.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.53, 0.89, 0.8, 1)
+theme_override_font_sizes/font_size = 17
+text = "地图印章"
+
 [node name="Difficulty" type="OptionButton" parent="UI/MainMenu/Center/Actions"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
@@ -258,6 +271,16 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 21
 tooltip_text = "点亮任意两区，切断对应支援。第二座充满前可收灯改选"
 text = "长夜灯城"
+
+[node name="Cavern" type="Button" parent="UI/MainMenu/Center/Actions/Routes"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.46, 1)
+theme_override_font_sizes/font_size = 21
+tooltip_text = "沿溪点灯，穿过熔炉古桥，在沉眠祭坛唤醒守门兽"
+text = "烬火幽窟"
 
 [node name="Practice" type="Button" parent="UI/MainMenu/Center/Actions"]
 custom_minimum_size = Vector2(0, 44)

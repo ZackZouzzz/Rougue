@@ -1,0 +1,54 @@
+M5
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+sample sec=5.1 frames=19 frame p50/p95/max=125.44/169.83/169.83 ms physics p95=22.41 ms max draw calls=925 drops=6940
+sample sec=10.1 frames=43 frame p50/p95/max=125.42/183.84/196.79 ms physics p95=26.07 ms max draw calls=930 drops=14229
+sample sec=15.2 frames=41 frame p50/p95/max=135.04/199.55/207.67 ms physics p95=38.45 ms max draw calls=941 drops=21481
+sample sec=20.2 frames=164 frame p50/p95/max=17.35/119.25/145.65 ms physics p95=17.64 ms max draw calls=964 drops=29493
+sample sec=25.2 frames=375 frame p50/p95/max=14.97/17.68/42.14 ms physics p95=37.55 ms max draw calls=983 drops=37509
+sample sec=30.2 frames=109 frame p50/p95/max=33.36/106.86/134.88 ms physics p95=18.35 ms max draw calls=979 drops=45376
+sample sec=35.3 frames=33 frame p50/p95/max=154.32/167.19/171.14 ms physics p95=23.28 ms max draw calls=971 drops=52532
+sample sec=40.3 frames=32 frame p50/p95/max=160.35/187.04/189.90 ms physics p95=25.43 ms max draw calls=957 drops=59304
+sample sec=45.4 frames=65 frame p50/p95/max=69.53/142.33/150.16 ms physics p95=23.67 ms max draw calls=973 drops=67126
+sample sec=50.4 frames=77 frame p50/p95/max=51.08/132.62/174.08 ms physics p95=88.94 ms max draw calls=920 drops=75347
+sample sec=55.4 frames=306 frame p50/p95/max=15.68/33.65/72.90 ms physics p95=23.46 ms max draw calls=998 drops=83514
+sample sec=60.5 frames=127 frame p50/p95/max=31.18/87.38/312.62 ms physics p95=18.23 ms max draw calls=996 drops=90903
+sample sec=65.5 frames=38 frame p50/p95/max=112.62/302.36/339.41 ms physics p95=42.04 ms max draw calls=956 drops=97268
+sample sec=70.5 frames=35 frame p50/p95/max=138.18/172.28/239.99 ms physics p95=25.54 ms max draw calls=930 drops=104808
+sample sec=75.6 frames=55 frame p50/p95/max=84.88/144.47/196.72 ms physics p95=21.54 ms max draw calls=919 drops=112660
+sample sec=80.7 frames=36 frame p50/p95/max=137.05/166.41/214.56 ms physics p95=23.49 ms max draw calls=932 drops=120228
+sample sec=85.8 frames=33 frame p50/p95/max=150.51/183.91/242.25 ms physics p95=25.33 ms max draw calls=927 drops=127284
+sample sec=90.8 frames=54 frame p50/p95/max=78.77/191.13/319.40 ms physics p95=184.35 ms max draw calls=964 drops=134448
+sample sec=95.9 frames=104 frame p50/p95/max=31.27/134.88/175.86 ms physics p95=25.25 ms max draw calls=977 drops=142223
+sample sec=101.0 frames=58 frame p50/p95/max=73.16/150.27/199.94 ms physics p95=22.90 ms max draw calls=977 drops=149940
+sample sec=106.0 frames=37 frame p50/p95/max=134.92/155.81/232.93 ms physics p95=21.92 ms max draw calls=971 drops=157511
+sample sec=111.1 frames=70 frame p50/p95/max=49.66/159.25/245.52 ms physics p95=28.65 ms max draw calls=957 drops=165045
+sample sec=116.3 frames=30 frame p50/p95/max=163.44/212.21/313.36 ms physics p95=28.63 ms max draw calls=943 drops=171487
+sample sec=121.4 frames=35 frame p50/p95/max=135.70/208.17/295.21 ms physics p95=30.84 ms max draw calls=936 drops=178699
+sample sec=126.4 frames=36 frame p50/p95/max=136.78/147.20/289.38 ms physics p95=20.31 ms max draw calls=927 drops=186455
+sample sec=131.5 frames=37 frame p50/p95/max=131.90/174.26/271.23 ms physics p95=23.81 ms max draw calls=918 drops=193959
+{"engine":"4.8-stable (official)","frames":2056,"max_bolts":300,"max_enemies":200,"p50_ms":32.422,"p95_ms":164.185,"real_seconds":132.822,"resolution":"(1920, 1080)","simulated_seconds":122.1}
+peak working set bytes 751017984
+
+M9.3 Ember
+{"fields":1312,"frames":1300,"hits":3937,"p95_ms":99.56,"peak_bolts":68,"peak_zones":97,"refractions":153,"resolution":"(1920, 1080)"}
+peak working set bytes 375451648
+
+20 s control, 1180
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+sample sec=5.2 frames=19 frame p50/p95/max=161.37/204.89/204.89 ms physics p95=32.71 ms max draw calls=947 drops=6997
+sample sec=10.2 frames=34 frame p50/p95/max=146.09/192.09/205.26 ms physics p95=32.71 ms max draw calls=926 drops=14299
+sample sec=15.3 frames=33 frame p50/p95/max=150.90/194.62/201.68 ms physics p95=37.81 ms max draw calls=933 drops=21334
+sample sec=20.4 frames=34 frame p50/p95/max=147.79/168.59/175.24 ms physics p95=30.43 ms max draw calls=934 drops=28531
+{"engine":"4.8-stable (official)","frames":152,"max_bolts":300,"max_enemies":200,"p50_ms":150.065,"p95_ms":190.429,"real_seconds":25.084,"resolution":"(1920, 1080)","simulated_seconds":22.1}
+
+20 s control, 1190
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+sample sec=5.1 frames=20 frame p50/p95/max=148.18/167.85/176.13 ms physics p95=22.91 ms max draw calls=949 drops=7185
+sample sec=10.3 frames=30 frame p50/p95/max=159.80/232.06/234.40 ms physics p95=33.01 ms max draw calls=926 drops=13650
+sample sec=15.4 frames=42 frame p50/p95/max=126.46/174.54/179.09 ms physics p95=39.27 ms max draw calls=968 drops=21245
+sample sec=20.4 frames=87 frame p50/p95/max=30.99/144.09/176.69 ms physics p95=24.09 ms max draw calls=939 drops=29024
+sample sec=25.5 frames=46 frame p50/p95/max=151.01/208.05/227.16 ms physics p95=73.14 ms max draw calls=946 drops=34998
+{"engine":"4.8-stable (official)","frames":226,"max_bolts":300,"max_enemies":200,"p50_ms":132.93,"p95_ms":198.739,"real_seconds":25.665,"resolution":"(1920, 1080)","simulated_seconds":22.1166666666667}

@@ -1,5 +1,6 @@
 extends CenterContainer
-## Single-player itinerary, camp choices and departure review share one layout.
+## Solo and party itinerary, camp choices and departure review share one layout.
+signal mark_route(index: int)
 signal depart
 signal claim(id: String)
 signal back
@@ -13,6 +14,7 @@ const INK := Color("#e2efed")
 const MINT := Color("#87e1cd")
 const MUTED := Color("#acc6c7")
 
+var team := Label.new()
 var title := Label.new()
 var trail := HBoxContainer.new()
 var status := Label.new()
@@ -61,6 +63,8 @@ func _ready() -> void:
 	hero.item_selected.connect(func(_index: int): _secondary(secondary.get_selected_metadata()))
 	stack.add_child(row)
 	row.add_theme_constant_override("separation", 12)
+	_label(stack, team, 16, GOLD)
+	team.hide()
 	_label(stack, hint, 16, MINT)
 	var actions := HBoxContainer.new()
 	stack.add_child(actions)
@@ -90,6 +94,10 @@ func _label(parent: Control, label: Label, size: int, tint: Color) -> void:
 
 
 func _begin(next_mode: String, heading: String, stage: int, route := "") -> void:
+	team.hide()
+	confirm.disabled = false
+	hero.disabled = false
+	secondary.disabled = false
 	mode = next_mode
 	selected = 0
 	for child in row.get_children():
@@ -214,6 +222,8 @@ func _select(index: int) -> void:
 	cards[index].grab_focus()
 	if mode == "route":
 		confirm.text = "出发  ·  " + ["熄风矿道", "断桥渡口"][index]
+	elif mode == "party_route":
+		mark_route.emit(index)
 	elif mode == "claim":
 		confirm.text = "确认  ·  " + Trip.NAMES[_choices[index]]
 	else:
@@ -238,5 +248,5 @@ func _cancel() -> void:
 func _confirm() -> void:
 	match mode:
 		"claim": claim.emit(_choices[selected])
-		"route", "ready": depart.emit()
+		"route", "ready", "party_route": depart.emit()
 		"abandon": abandon.emit()

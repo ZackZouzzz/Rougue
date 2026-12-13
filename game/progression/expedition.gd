@@ -16,8 +16,10 @@ var error := ""
 var recovered := false
 
 
-func _init(profile_path: String) -> void:
-	path = profile_path.get_basename() + "-expedition.json"
+func _init(profile_path: String = "") -> void:
+	# A party member has an in-memory record only. Solo checkpoints never enter the LAN path.
+	if not profile_path.is_empty():
+		path = profile_path.get_basename() + "-expedition.json"
 
 
 func begin(seed_value: int, route: String, hero: StringName, secondary: StringName, difficulty: StringName) -> void:
@@ -55,16 +57,19 @@ func other_branch() -> String:
 	return forks()[1] if data.branch == forks()[0] else forks()[0]
 
 
-func finish_leg(run: Node) -> bool:
-	if not data.ready or data.stage >= 2 or run.level_id != level_id() or run.health.current_health <= 0:
+func finish_leg(run: Node, member = null) -> bool:
+	var life = run.health if member == null else member.health
+	if not data.ready or data.stage >= 2 or run.level_id != level_id() or life.current_health <= 0:
 		return false
-	var p = run.progression
-	data.build = {"hp": run.health.current_health, "max_hp": run.health.max_health,
-		"speed": run._player.move_speed, "pickup": p.pickup_radius, "level": p.level, "xp": p.experience,
+	var p = run.progression if member == null else member.progress
+	var actor = run._player if member == null else member.actor
+	var combat = run.combat if member == null else member.combat
+	data.build = {"hp": life.current_health, "max_hp": life.max_health,
+		"speed": actor.move_speed, "pickup": p.pickup_radius, "level": p.level, "xp": p.experience,
 		"free": p.free_upgrades, "upgrades": p.upgrade_stacks.duplicate(), "spells": p._spell_levels.duplicate(),
-		"fire_hits": run.combat.elemental.fire_hits}
+		"fire_hits": combat.elemental.fire_hits}
 	data.history.append({"map": String(run.level_id), "ticks": run.elapsed_ticks, "kills": run.defeated_count,
-		"hp": run.health.current_health, "charm_uses": run.health.charm.uses, "charm_total": run.health.charm.total})
+		"hp": life.current_health, "charm_uses": life.charm.uses, "charm_total": life.charm.total})
 	data.stage += 1
 	data.ready = false
 	if data.stage == 1:
@@ -101,6 +106,8 @@ func claim(id: String) -> bool:
 
 
 func save() -> bool:
+	if path.is_empty():
+		return true
 	var payload := JSON.stringify(data, "", true, true)
 	var text := JSON.stringify({"payload": payload, "digest": payload.sha256_text()})
 	error = ""
@@ -208,7 +215,7 @@ func _valid(d: Dictionary) -> bool:
 
 
 func clear() -> void:
-	for target in [path + ".bak", path]:
+	for target in ([] if path.is_empty() else [path + ".bak", path]):
 		if FileAccess.file_exists(target):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(target))
 	data = {}

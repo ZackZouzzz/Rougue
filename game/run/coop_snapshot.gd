@@ -16,6 +16,7 @@ const Config = preload("res://game/content/combat_config.gd")
 const Combat = preload("res://game/combat/spell_combat.gd")
 const PLAYER_SCENE = preload("res://game/world/player.tscn")
 
+var _fields: Dictionary = {}
 var _players: Dictionary[int, Player] = {}
 var _enemies: Dictionary[int, Chaser] = {}
 var _bolts: Dictionary[int, Node3D] = {}
@@ -27,8 +28,9 @@ var _seen_feedback: Dictionary[int, int] = {}
 static func capture(run: Run, id: int) -> Dictionary:
 	var station_data: Array = []
 	for station in run.objective.stations:
-		station_data.append([station.charged_ticks, station.lit])
+		station_data.append([station.charged_ticks, station.lit, station.locked])
 	var player_data: Array = []
+	var fields := []
 	var bolt_data: Array = []
 	var feedback: Array = []
 	var member := run.party.members[id]
@@ -37,6 +39,10 @@ static func capture(run: Run, id: int) -> Dictionary:
 		player_data.append([peer, other.actor.position, other.actor.get_node("Mage").rotation.y,
 			other.health.current_health, other.revive_ticks, other.actor.boost_until_tick, other.actor.boost_ready_tick])
 		_collect_bolts(bolt_data, other.combat.bolts, false)
+		if run.setup.journey:
+			for zone in other.combat.elemental._zones:
+				if zone.has("field"):
+					fields.append([[peer, zone.uid], zone.point, zone.radius, zone.time])
 		for event in other.combat.feedback_events:
 			if event[1] == Run.MineArena.GALLERY_REWARD:
 				var personal: Array = event.duplicate()
@@ -84,7 +90,7 @@ static func capture(run: Run, id: int) -> Dictionary:
 			progress._spell_levels, progress.upgrade_stacks, progress.free_offer],
 		"waiting": run.party.waiting_for_choices(), "paused": run.get_tree().paused,
 		"players": player_data, "enemies": enemy_data, "bolts": bolt_data, "drops": drops,
-		"feedback": feedback,
+		"feedback": feedback, "fields": fields, "elites": run.expedition_elites, "wave": run.elite_wave_started,
 	}
 
 
@@ -134,6 +140,7 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 		var station := objective.stations[index]
 		station.charged_ticks = state.stations[index][0]
 		station.lit = state.stations[index][1]
+		station.locked = state.stations[index][2]
 		station.update_display(objective.required_ticks())
 	if run.ferry != null:
 		run.ferry.sync_objective()
@@ -145,6 +152,17 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	_apply_enemies(run, state.enemies)
 	if run.city != null:
 		run.city.apply_snapshot(state.city, run.boss if is_instance_valid(run.boss) else null)
+	if run.setup.journey:
+		run.elite_wave_started = state.wave
+		var ids: Array[int] = []
+		for remote_id in state.elites:
+			if _enemies.has(remote_id):
+				var elite := _enemies[remote_id]
+				ids.append(elite.entity_id)
+				if elite.entity_id not in run.expedition_elites:
+					run.mark_elite(elite)
+		run.expedition_elites = ids
+		_sync_fields(run, state.fields)
 	_apply_bolts(run, state.bolts)
 	_apply_drops(run, state.drops)
 	for event: Array in state.feedback:
@@ -165,6 +183,22 @@ func interpolate(run: Run, delta: float) -> void:
 			actor.position = actor.position.lerp(_destinations[actor], minf(1.0, delta * 20.0))
 	run._update_camera()
 	run._advance_shake(delta)
+
+
+func _sync_fields(run: Run, rows: Array) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var alive := {}
+	for row in rows:
+		var key = row[0]
+		alive[key] = true
+		if not _fields.has(key):
+			_fields[key] = run.combat.elemental._ember_field(row[1], row[2])
+		_fields[key].mesh.material.set_shader_parameter("age", 2.0 - float(row[3]))
+	for key in _fields.keys():
+		if not alive.has(key):
+			_fields[key].queue_free()
+			_fields.erase(key)
 
 
 func _apply_players(run: Run, id: int, rows: Array) -> void:

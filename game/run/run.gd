@@ -23,6 +23,7 @@ const FerryArena = preload("res://game/world/ferry_arena.gd")
 const MineArena = preload("res://game/world/mine_arena.gd")
 const SaltArena = preload("res://game/world/salt_arena.gd")
 const CityArena = preload("res://game/world/city_arena.gd")
+const CavernArena = preload("res://game/world/cavern/cavern_arena.gd")
 const Charm = preload("res://game/combat/lamp_charm.gd")
 
 const CAMERA_DISTANCE := 10.0
@@ -58,7 +59,8 @@ var simple_mode: bool:
 		return setup.difficulty_id == Config.EASY
 var full_level: bool:
 	get:
-		return level_id in [RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT, RunSetup.CITY]
+		return level_id in [RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT, RunSetup.CITY, RunSetup.CAVERN]
+var cavern: CavernArena
 var ferry: FerryArena
 var mine: MineArena
 var salt: SaltArena
@@ -129,7 +131,7 @@ func _ready() -> void:
 	var combat_seed := int(setup.expedition.seeds[int(setup.expedition.stage)].combat) if setup.journey else run_seed
 	combat.configure(objective, progression, combat_seed, _player.hero_id)
 	if setup.journey:
-		_restore_expedition()
+		_restore_expedition(setup.expedition, health, _player, progression, combat)
 	if setup.lone_lamp:
 		combat.elemental.set_frost_branch(setup.frost_branch)
 	combat.enemy_died.connect(_record_enemy_death)
@@ -149,6 +151,10 @@ func _ready() -> void:
 	progression.experience_gained.connect(_record_pickup)
 	progression.relics_gained.connect(_record_pickup)
 	ferry = _arena as FerryArena
+	cavern = _arena as CavernArena
+	if cavern != null:
+		cavern.bind_objective(objective)
+		_director.spawn_allowed = cavern.spawn_allowed
 	if ferry != null:
 		ferry.bind_objective(objective)
 		_director.spawn_allowed = ferry.spawn_allowed
@@ -174,7 +180,11 @@ func _ready() -> void:
 		party = RunParty.new()
 		party.configure(self, PackedInt32Array(setup.selections.keys()))
 	if setup.journey:
-		health.charm.configure(StringName(setup.expedition.charm), objective.stations.size())
+		if party != null:
+			for id in party.members:
+				if id != RunSetup.HOST_ID:
+					var m := party.members[id]
+					_restore_expedition(setup.team_builds[id], m.health, m.actor, m.progress, m.combat)
 		if mine != null:
 			_lock_station(MineArena.TERMINAL, true)
 			_lock_station(MineArena.JUNCTION, true)
@@ -193,31 +203,31 @@ func _ready() -> void:
 	_update_camera()
 
 
-func _restore_expedition() -> void:
-	var trip := setup.expedition
+func _restore_expedition(trip: Dictionary, life: PlayerHealth, actor: PlayerBody, progress: Node, spells: Node) -> void:
+	_bind_charm(StringName(trip.charm), life, actor)
 	var seeds: Dictionary = trip.seeds[int(trip.stage)]
-	progression.set_run_seed(int(seeds.upgrade))
-	health.protection_ticks = Engine.physics_ticks_per_second
+	progress.set_run_seed(int(seeds.upgrade))
+	life.protection_ticks = Engine.physics_ticks_per_second
 	var build: Dictionary = trip.build
 	if build.is_empty():
 		return
-	health.max_health = int(build.max_hp)
-	health.current_health = int(build.hp)
-	_player.move_speed = float(build.speed)
-	progression.pickup_radius = float(build.pickup)
-	progression.level = int(build.level)
-	progression.experience = int(build.xp)
-	progression.free_upgrades = int(build.free)
+	life.max_health = int(build.max_hp)
+	life.current_health = int(build.hp)
+	actor.move_speed = float(build.speed)
+	progress.pickup_radius = float(build.pickup)
+	progress.level = int(build.level)
+	progress.experience = int(build.xp)
+	progress.free_upgrades = int(build.free)
 	for spell in build.spells:
-		progression._spell_levels[StringName(spell)] = int(build.spells[spell])
+		progress._spell_levels[StringName(spell)] = int(build.spells[spell])
 	for id in build.upgrades:
 		for stack in int(build.upgrades[id]):
-			progression.grant_upgrade(StringName(id))
+			progress.grant_upgrade(StringName(id))
 	if trip.branch in ["ice_shuttle", "hail"]:
-		combat.elemental.set_frost_branch(StringName(trip.branch))
+		spells.elemental.set_frost_branch(StringName(trip.branch))
 	elif trip.branch in ["core", "ember"]:
-		combat.elemental.fire_branch = StringName(trip.branch)
-		combat.elemental.fire_hits = int(build.fire_hits)
+		spells.elemental.fire_branch = StringName(trip.branch)
+		spells.elemental.fire_hits = int(build.fire_hits)
 
 
 func _lock_station(index: int, locked: bool) -> void:
@@ -249,15 +259,19 @@ func _advance_leg() -> void:
 	for point: Vector3 in points:
 		var elite := _director.add_enemy(Config.ELITE, point)
 		expedition_elites.append(elite.entity_id)
-		var mark := Label3D.new()
-		mark.text = "◆ 守关精英"
-		mark.modulate = Color("#ffdc89")
-		mark.outline_size = 8
-		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		mark.position.y = 1.12
-		mark.pixel_size = 0.0048
-		elite.add_child(mark)
+		mark_elite(elite)
 		combat.show_combat_ring(point, 0.8, Color("#ffc15e"), 0.8)
+
+
+func mark_elite(elite: Node3D) -> void:
+	var mark := Label3D.new()
+	mark.text = "◆ 守关精英"
+	mark.modulate = Color("#ffdc89")
+	mark.outline_size = 8
+	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	mark.position.y = 1.12
+	mark.pixel_size = 0.0048
+	elite.add_child(mark)
 
 
 func _physics_process(delta: float) -> void:
@@ -312,6 +326,8 @@ func _physics_process(delta: float) -> void:
 			spawn = SaltArena.BOSS_SPAWN
 		elif city != null:
 			spawn = Vector3.ZERO
+		elif cavern != null:
+			spawn = CavernArena.BOSS_SPAWN
 		boss = _director.add_boss(spawn)
 		_boss_id = boss.entity_id
 	if city != null:
@@ -348,6 +364,8 @@ func _physics_process(delta: float) -> void:
 				enemy.navigation_waypoint = ferry.waypoint(enemy.position, destination)
 			elif mine != null:
 				enemy.navigation_waypoint = mine.waypoint(enemy.position, destination)
+			elif cavern != null:
+				enemy.navigation_waypoint = cavern.waypoint(enemy.position, destination)
 			if enemy.chase(destination, delta):
 				touching[enemy] = target
 	if party != null:
@@ -365,7 +383,7 @@ func _physics_process(delta: float) -> void:
 	_player.set_hurt_flash(health.current_health > 0 and health.protection_ticks % 10 > 4)
 	if party != null:
 		party.advance_revives()
-	if setup.journey and health.current_health <= 0:
+	if setup.journey and (health.current_health <= 0 if party == null else party.living_positions().is_empty()):
 		_finish(Outcome.DEFEATED)
 	elif _boss_defeated or (objective.lit and not full_level) or (elite_wave_started and expedition_elites.is_empty()):
 		_finish(Outcome.WON)
@@ -386,7 +404,11 @@ func _physics_process(delta: float) -> void:
 
 
 func _setup_charm(id: int, life: PlayerHealth, actor: PlayerBody) -> void:
-	life.charm.configure(setup.selection_for(id).get("charm", &""), objective.stations.size())
+	_bind_charm(setup.selection_for(id).get("charm", &""), life, actor)
+
+
+func _bind_charm(choice: StringName, life: PlayerHealth, actor: PlayerBody) -> void:
+	life.charm.configure(choice, objective.stations.size())
 	life.blocked.connect(func(amount: int) -> void:
 		combat.show_combat_ring(actor.position, 0.6, Color("#ffd788"), 0.4, "铜漏 · 抵挡 %d" % amount))
 
@@ -597,8 +619,13 @@ func _update_camera() -> void:
 	var camera_back := _camera.basis.z
 	# The ground footprint is deeper than the orthographic image at a tilted pitch.
 	var ground_half_view := Vector2(view_half_height * aspect, view_half_height / camera_back.y)
-	var travel := (_arena.half_size + Vector2.ONE * EDGE_MARGIN - ground_half_view).max(
+	var margin := Vector2.ONE * EDGE_MARGIN
+	if cavern != null:
+		margin.x = 3.3
+	var travel := (_arena.half_size + margin - ground_half_view).max(
 		Vector2.ZERO
 	)
 	var focus := Vector2(_player.position.x, _player.position.z).clamp(-travel, travel)
+	if cavern != null:
+		focus.y -= 0.65
 	_camera.position = Vector3(focus.x, 0.0, focus.y) + camera_back * CAMERA_DISTANCE

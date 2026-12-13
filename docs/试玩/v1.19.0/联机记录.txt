@@ -1,0 +1,259 @@
+check2
+PASS | Guest marker visible before host decision
+PASS | Host route, personal loadout and shared seed
+JOURNEY 0 mine ticks=1133 hp=91 phase=3
+PASS | Reached planned destination
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | Personal fork, progress and charm restored
+JOURNEY 0 salt ticks=1780 hp=100 phase=3
+PASS | Reached planned destination
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | Personal fork, progress and charm restored
+JOURNEY 0 city ticks=1800 hp=72 phase=4
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Guest marker visible before host decision
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+PASS | Server rebuilt correct hero
+PASS | Server rebuilt correct hero
+LAN expedition host finished with 0 failure(s).
+Game process exit code = 0
+PASS | Host route, personal loadout and shared seed
+JOURNEY 1 mine ticks=1131 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 1 salt ticks=1777 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 1 city ticks=1800 hp=80 phase=4
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+
+check4
+PASS | Guest marker visible before host decision
+PASS | Host route, personal loadout and shared seed
+JOURNEY 0 ferry ticks=1377 hp=89 phase=3
+PASS | Reached planned destination
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | Personal fork, progress and charm restored
+JOURNEY 0 salt ticks=1659 hp=100 phase=3
+PASS | Reached planned destination
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | Personal fork, progress and charm restored
+JOURNEY 0 city ticks=1808 hp=80 phase=4
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Guest marker visible before host decision
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+PASS | Server rebuilt correct hero
+PASS | Server rebuilt correct hero
+PASS | Server rebuilt correct hero
+PASS | Server rebuilt correct hero
+LAN expedition host finished with 0 failure(s).
+Game process exit code = 0
+PASS | Host route, personal loadout and shared seed
+JOURNEY 1 ferry ticks=1374 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 1 salt ticks=1656 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 1 city ticks=1808 hp=72 phase=4
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Host route, personal loadout and shared seed
+JOURNEY 3 ferry ticks=1374 hp=89 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 3 salt ticks=1656 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 3 city ticks=1808 hp=72 phase=4
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Host route, personal loadout and shared seed
+JOURNEY 2 ferry ticks=1374 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 2 salt ticks=1656 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 2 city ticks=1808 hp=72 phase=4
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+
+leave
+Expedition root seed 624703199
+PASS | Guest marker visible before host decision
+PASS | Host route, personal loadout and shared seed
+PASS | Host down is not a team wipe
+JOURNEY 0 mine ticks=20 hp=50 phase=3
+PASS | Reached planned destination
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | Personal fork, progress and charm restored
+PASS | Host down is not a team wipe
+JOURNEY 0 salt ticks=21 hp=50 phase=3
+PASS | Reached planned destination
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | Personal fork, progress and charm restored
+PASS | Host down is not a team wipe
+JOURNEY 0 city ticks=21 hp=75 phase=4
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Guest marker visible before host decision
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+PASS | Server rebuilt correct hero
+PASS | Server rebuilt correct hero
+PASS | Server rebuilt correct hero
+LAN expedition host finished with 0 failure(s).
+Game process exit code = 0
+Expedition root seed 624703199
+PASS | Host route, personal loadout and shared seed
+JOURNEY 3 mine ticks=6 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Departure during supply
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+Expedition root seed 624703199
+PASS | Host route, personal loadout and shared seed
+JOURNEY 1 mine ticks=17 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 1 salt ticks=3 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 1 city ticks=21 hp=100 phase=4
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+Expedition root seed 624703199
+PASS | Host route, personal loadout and shared seed
+JOURNEY 2 mine ticks=6 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 2 salt ticks=3 hp=100 phase=3
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+JOURNEY 2 city ticks=21 hp=100 phase=4
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+
+cross
+Expedition root seed 2401502951
+PASS Guest marker visible before host decision
+PASS Host route, personal loadout and shared seed
+PASS Host down is not a team wipe
+JOURNEY 0 mine ticks=20 hp=50 phase=3
+PASS Reached planned destination
+PASS One choice per leg
+PASS One choice per leg
+PASS Personal fork, progress and charm restored
+PASS Host down is not a team wipe
+JOURNEY 0 salt ticks=21 hp=50 phase=3
+PASS Reached planned destination
+PASS One choice per leg
+PASS One choice per leg
+PASS Personal fork, progress and charm restored
+PASS Host down is not a team wipe
+JOURNEY 0 city ticks=21 hp=75 phase=4
+PASS Reached planned destination
+PASS Win the City
+PASS Local route stamp persisted
+PASS Solo file untouched
+PASS Guest marker visible before host decision
+PASS Host route, personal loadout and shared seed
+PASS Same seed retry has fresh personal equipment
+PASS Server rebuilt correct hero
+PASS Server rebuilt correct hero
+LAN expedition host finished with 0 failure(s).
+Game process exit code = 0
+Expedition root seed 2401502951
+PASS Host route, personal loadout and shared seed
+JOURNEY 1 mine ticks=17 hp=100 phase=3
+PASS Reached planned destination
+PASS Personal fork, progress and charm restored
+JOURNEY 1 salt ticks=21 hp=100 phase=3
+PASS Reached planned destination
+PASS Personal fork, progress and charm restored
+JOURNEY 1 city ticks=21 hp=100 phase=4
+PASS Reached planned destination
+PASS Win the City
+PASS Local route stamp persisted
+PASS Solo file untouched
+PASS Host route, personal loadout and shared seed
+PASS Same seed retry has fresh personal equipment
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+
+Regression
+CHARMS 1 guests exit 0
+CHARMS 3 guests exit 0
+TOWER 1 guests exit 0
+TOWER 3 guests exit 0
+CITY 1 guests exit 0
+CITY 3 guests exit 0
+SALT 1 guests exit 0
+SALT 3 guests exit 0
+MINE 1 guests exit 0
+MINE 3 guests exit 0
+FERRY 3 guests exit 0
+FULL 3 guests exit 0
+CARDS 1 guests exit 0
+CARDS 3 guests exit 0
+DIFFICULTY 3 guests exit 0

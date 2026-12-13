@@ -159,7 +159,7 @@ func _on_bolt_hit(bolt: Bolt, target: Chaser, point: Vector3) -> void:
 				ember_zones += 1
 				_zones.append({"point": point, "radius": radius, "damage": amount * 0.25,
 					"time": 2.0, "next": 0.5, "interval": 0.5, "pull": 0.0,
-					"field": _ember_field(point, radius)})
+					"uid": ember_zones, "field": _ember_field(point, radius)})
 		_owner.show_combat_ring(point, radius, Color("#ff8542"))
 		for enemy: Chaser in _nearby(point, radius):
 			_apply_spell(rule, enemy, direct if enemy == target else amount, empowered, false, mods, point)

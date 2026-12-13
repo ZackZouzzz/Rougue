@@ -7,6 +7,10 @@ const SCHEMA_VERSION := 2
 
 var frost_unlocked := false
 var expedition_unlocked := false
+const STAMPS := {"wasteland": "荒原灯站", "ferry": "断桥渡口", "mine": "熄风矿道", "salt": "潮汐盐场",
+	"city": "长夜灯城", "lone_lamp": "矿道孤灯", "trip_mine": "矿道远征", "trip_ferry": "渡口远征",
+	"cavern": "烬火幽窟"}
+var stamps := {}
 var unlocked_heroes := Heroes.initial_heroes()
 var selected_hero := Heroes.LAMPLIGHTER
 var secondary_spell := Heroes.DEFAULT_SECONDARY
@@ -22,8 +26,14 @@ func _init(path: String = DEFAULT_PATH) -> void:
 		return
 	var data := primary if not primary.is_empty() else backup
 	expedition_unlocked = data.get("expedition_unlocked", false) == true or backup.get("expedition_unlocked", false) == true
-	if not data.has("expedition_unlocked") and not expedition_unlocked:
-		expedition_unlocked = _prior_clear()
+	for saved in [data, backup]:
+		if saved.get("stamps") is Dictionary:
+			for key in saved.stamps:
+				var ms = saved.stamps[key]
+				if key in STAMPS and typeof(ms) in [TYPE_INT, TYPE_FLOAT] and ms > 0:
+					_record(key, int(ms))
+	if not data.has("stamps"):
+		_import_clears()
 	frost_unlocked = bool(data.frost_unlocked) or bool(backup.get("frost_unlocked", false))
 	for saved in [data, backup]:
 		for saved_id in saved.get("unlocked_heroes", []):
@@ -41,10 +51,27 @@ func _init(path: String = DEFAULT_PATH) -> void:
 		_save()
 
 
-func _prior_clear() -> bool:
+func _record(key: String, ms: int) -> bool:
+	if not STAMPS.has(key) or ms <= 0 or (stamps.has(key) and int(stamps[key]) <= ms):
+		return false
+	stamps[key] = ms
+	return true
+
+
+func award(key: String, ticks: int) -> String:
+	var old := stamps.duplicate()
+	if not _record(key, maxi(1, roundi(ticks * 1000.0 / Engine.physics_ticks_per_second))):
+		return ""
+	if not _save():
+		stamps = old
+		return "印章保存失败"
+	return ("刷新纪录 · " if old.has(key) else "新印章 · ") + STAMPS[key]
+
+
+func _import_clears() -> void:
 	var folder := "user://playtest_runs" if _path == DEFAULT_PATH else _path.get_basename() + "-runs"
 	if not DirAccess.dir_exists_absolute(folder):
-		return false
+		return
 	for file in DirAccess.get_files_at(folder):
 		if file.get_extension() != "json":
 			continue
@@ -52,9 +79,26 @@ func _prior_clear() -> bool:
 		if parser.parse(FileAccess.get_file_as_string(folder.path_join(file))) != OK:
 			continue
 		var row = parser.data
-		if row is Dictionary and row.get("outcome") == "WON" and row.get("difficulty_id") in ["normal", "hard", "nightmare"] and row.get("level_id") in ["wasteland", "ferry", "mine", "salt", "city"]:
-			return true
-	return false
+		if not row is Dictionary or row.get("outcome") != "WON" or row.get("difficulty_id") not in ["normal", "hard", "nightmare"]:
+			continue
+		if row.get("level_id") not in ["wasteland", "ferry", "mine", "salt", "city"]:
+			continue
+		var key := String(row.level_id)
+		var elapsed = row.get("elapsed_seconds", 0)
+		if typeof(elapsed) not in [TYPE_FLOAT, TYPE_INT]:
+			continue
+		if row.get("mode") == "expedition":
+			var d = row.get("expedition")
+			if key != "city" or not d is Dictionary or d.get("route") not in ["mine", "ferry"] or not d.get("history") is Array:
+				continue
+			key = "trip_" + d.route
+			for leg in d.history:
+				if leg is Dictionary and leg.get("ticks") is float:
+					elapsed += leg.ticks / 60.0
+		elif row.get("mode") == "lone_lamp":
+			key = "lone_lamp"
+		expedition_unlocked = true
+		_record(key, roundi(elapsed * 1000.0))
 
 
 func unlock_expedition() -> void:
@@ -108,7 +152,7 @@ func select_difficulty(difficulty: StringName) -> void:
 
 func _data() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "frost_unlocked": frost_unlocked,
-		"expedition_unlocked": expedition_unlocked,
+		"expedition_unlocked": expedition_unlocked, "stamps": stamps,
 		"unlocked_heroes": Array(unlocked_heroes).map(func(id: StringName) -> String: return String(id)),
 		"selected_hero": String(selected_hero), "secondary_spell": String(secondary_spell),
 		"selected_difficulty": String(selected_difficulty)}
@@ -150,6 +194,10 @@ func _read(path: String) -> Dictionary:
 	if typeof(version) not in [TYPE_FLOAT, TYPE_INT] or (version != 1 and version != SCHEMA_VERSION):
 		return {}
 	data.schema_version = int(version)
+	if data.get("stamps") is Dictionary:
+		for key in data.stamps:
+			if data.stamps[key] is float:
+				data.stamps[key] = int(data.stamps[key])
 	match data.schema_version:
 		1:
 			return data

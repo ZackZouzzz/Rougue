@@ -9,11 +9,12 @@ const FERRY := &"ferry"
 const MINE := &"mine"
 const SALT := &"salt"
 const CITY := &"city"
+const CAVERN := &"cavern"
 const TRIAL := &"wasteland_trial"
 const PRACTICE := &"beacon_practice"
 const HOST_ID := 1
 const LEVEL_NAMES := {WASTELAND: "荒原灯站", FERRY: "断桥渡口", MINE: "熄风矿道",
-	SALT: "潮汐盐场", CITY: "长夜灯城", TRIAL: "三分钟试玩", PRACTICE: "末段充能练习"}
+	SALT: "潮汐盐场", CITY: "长夜灯城", CAVERN: "烬火幽窟", TRIAL: "三分钟试玩", PRACTICE: "末段充能练习"}
 
 var level_id: StringName
 var seed: int
@@ -21,6 +22,7 @@ var difficulty_id: StringName
 var selections: Dictionary[int, Dictionary] = {}
 var is_rechallenge := false
 var expedition: Dictionary = {}
+var team_builds: Dictionary = {}
 var journey: bool:
 	get:
 		return not expedition.is_empty()

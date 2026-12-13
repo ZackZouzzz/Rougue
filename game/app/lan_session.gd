@@ -6,11 +6,18 @@ const Config = preload("res://game/content/combat_config.gd")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const PORT := 28721
 const DISCOVERY_PORT := 28722
-const DISCOVERY_TAG := "ROUGUE-LAN-16"
+const DISCOVERY_TAG := "ROUGUE-LAN-17"
+const Expedition = preload("res://game/app/party_expedition.gd")
+var expedition := Expedition.new()
+var _start_expedition: Button
 var _charm_menu := OptionButton.new()
-const LEVELS := [RunSetup.TRIAL, RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT, RunSetup.CITY]
+const LEVELS := [RunSetup.TRIAL, RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT, RunSetup.CITY, RunSetup.CAVERN]
 const SERVER_ID := RunSetup.HOST_ID
 const SNAPSHOT_INTERVAL := 1.0 / 15.0
+# Leave room for RPC and ENet headers. A lost part drops just that simulation frame.
+const PART_BYTES := 1100
+var _part_frame := -1
+var _parts := PackedByteArray()
 const CHOICE_SECONDS := 15.0
 
 var app: Node
@@ -42,6 +49,7 @@ var _start_ferry: Button
 var _start_mine: Button
 var _start_salt: Button
 var _start_city: Button
+var _start_cavern: Button
 var _discovery: PacketPeerUDP
 var _announcer: PacketPeerUDP
 var _detected_address := ""
@@ -56,6 +64,8 @@ func _ready() -> void:
 	multiplayer.peer_connected.connect(_peer_joined)
 	multiplayer.peer_disconnected.connect(_peer_left)
 	_build_lobby()
+	expedition.name = "PartyExpedition"
+	add_child(expedition)
 
 
 func _build_lobby() -> void:
@@ -98,7 +108,7 @@ func _build_lobby() -> void:
 	content.add_child(_difficulty_menu)
 	app.configure_difficulty_menu(_difficulty_menu)
 	_easy_gear = Label.new()
-	_easy_gear.text = "全员使用守灯人 · 小火球"
+	_easy_gear.text = "单图使用守灯人 · 小火球"
 	_easy_gear.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	content.add_child(_easy_gear)
 	_difficulty_menu.item_selected.connect(func(_index: int) -> void: _update_easy_gear())
@@ -110,9 +120,13 @@ func _build_lobby() -> void:
 	_start_mine = _button(routes, "熄风矿道", start_match.bind(RunSetup.MINE))
 	_start_salt = _button(routes, "潮汐盐场", start_match.bind(RunSetup.SALT))
 	_start_city = _button(routes, "长夜灯城", start_match.bind(RunSetup.CITY))
-	for route in [_start_ferry, _start_mine, _start_salt, _start_city]:
+	_start_cavern = _button(routes, "烬火幽窟", start_match.bind(RunSetup.CAVERN))
+	for route in [_start_ferry, _start_mine, _start_salt, _start_city, _start_cavern]:
 		route.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		route.custom_minimum_size.y = 44.0
+	_start_expedition = _button(content, "合作远征", expedition.open)
+	_start_expedition.custom_minimum_size.y = 44
+	_start_expedition.add_theme_color_override("font_color", Color("#ffda90"))
 	_button(content, "返回主菜单", leave)
 	_lobby.hide()
 
@@ -138,6 +152,8 @@ func _open() -> void:
 	_start_mine.hide()
 	_start_salt.hide()
 	_start_city.hide()
+	_start_cavern.hide()
+	_start_expedition.hide()
 	_copy_address.hide()
 	_difficulty_menu.hide()
 	_easy_gear.hide()
@@ -225,6 +241,13 @@ func _peer_left(id: int) -> void:
 		return
 	peer_selections.erase(id)
 	_retry_picks.erase(id)
+	if expedition.phase != Expedition.Phase.OFF:
+		expedition.peer_left(id)
+		if app.active_run != null:
+			app.active_run.party.remove(id)
+			if expedition.phase == Expedition.Phase.PLAY:
+				_finish_round()
+		return
 	if in_match and app.active_run != null:
 		if app.active_run.party.remove(id):
 			_choice_elapsed = 0.0
@@ -254,16 +277,22 @@ func _room_status() -> void:
 	_start_mine.show()
 	_start_salt.show()
 	_start_city.show()
+	_start_cavern.show()
 	_start_trial.disabled = room_size < 2 or peer_selections.size() != room_size - 1
 	_start_full.disabled = _start_trial.disabled
 	_start_ferry.disabled = _start_trial.disabled
 	_start_mine.disabled = _start_trial.disabled
 	_start_salt.disabled = _start_trial.disabled
 	_start_city.disabled = _start_trial.disabled
+	_start_cavern.disabled = _start_trial.disabled
+	_start_expedition.show()
+	_start_expedition.disabled = _start_trial.disabled or not app._profile.expedition_unlocked
 
 
 func _update_easy_gear() -> void:
 	_easy_gear.visible = app.selected_difficulty() == Config.EASY
+	var diff: StringName = Config.NORMAL if _easy_gear.visible else app.selected_difficulty()
+	_start_expedition.text = "合作远征 · " + Config.DIFFICULTY_NAMES[diff] if app._profile.expedition_unlocked else "合作远征 · 房主需普通通关一次"
 
 
 func _local_addresses() -> PackedStringArray:
@@ -282,7 +311,7 @@ func _copy_local_address() -> void:
 
 
 func start_match(level_id: StringName) -> void:
-	if not hosting or level_id not in LEVELS:
+	if not hosting or level_id not in LEVELS or expedition.phase != Expedition.Phase.OFF:
 		return
 	if not in_match and (peer_selections.is_empty() or peer_selections.size() != multiplayer.get_peers().size()):
 		return
@@ -307,7 +336,7 @@ func confirm_rechallenge(pick: Dictionary) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _receive_rechallenge(epoch: int, hero: StringName, secondary: StringName, charm: StringName) -> void:
-	if not hosting or not in_match or epoch != _epoch:
+	if not hosting or not in_match or epoch != _epoch or expedition.phase != Expedition.Phase.OFF:
 		return
 	var run := app.active_run as Run
 	var id := multiplayer.get_remote_sender_id()
@@ -340,7 +369,10 @@ func _launch_match(setup: RunSetup) -> void:
 	_network.refuse_new_connections = true
 	_lobby.hide()
 	_choice_elapsed = 0.0
-	_begin_remote.rpc(_epoch, setup.level_id, setup.seed, setup.selections, setup.is_rechallenge, setup.difficulty_id)
+	for id in setup.selections:
+		if id != SERVER_ID:
+			_begin_remote.rpc_id(id, _epoch, setup.level_id, setup.seed, setup.selections, setup.is_rechallenge,
+				setup.difficulty_id, setup.team_builds.get(id, {}))
 	app._start_run(setup)
 	app.active_run.lantern_pulse.connect(_broadcast_lantern_pulse)
 
@@ -361,18 +393,23 @@ func _receive_lantern_pulse(epoch: int, event: Array) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _begin_remote(epoch: int, level_id: StringName, remote_seed: int, players: Dictionary, is_rechallenge: bool,
-		difficulty: StringName) -> void:
+		difficulty: StringName, personal: Dictionary) -> void:
 	if not guest or level_id not in LEVELS:
 		return
 	app._unload_run()
 	_snapshot = Snapshot.new()
 	_submitted_offer = 0
 	_last_frame_received = -1
+	_part_frame = -1
+	_parts.clear()
 	_epoch = epoch
 	in_match = true
 	_lobby.hide()
 	var setup := RunSetup.new(level_id, remote_seed, players, difficulty)
 	setup.is_rechallenge = is_rechallenge
+	setup.expedition = personal
+	if setup.journey:
+		expedition.phase = Expedition.Phase.PLAY
 	app._start_run(setup)
 
 
@@ -384,6 +421,7 @@ func leave() -> void:
 
 
 func _close_network() -> void:
+	expedition.reset()
 	_charm_menu.disabled = false
 	in_match = false
 	hosting = false
@@ -400,6 +438,8 @@ func _close_network() -> void:
 
 func _process(delta: float) -> void:
 	_discover(delta)
+	if expedition.phase in [Expedition.Phase.CAMP, Expedition.Phase.ROUTE]:
+		return
 	if not in_match or app.active_run == null:
 		return
 	var run := app.active_run as Run
@@ -434,8 +474,12 @@ func _process(delta: float) -> void:
 			if changed:
 				_control_sent[id] = control
 				_receive_control.rpc_id(id, _epoch, _frame_number, payload.size(), packet)
-			else:
+			elif packet.size() <= PART_BYTES:
 				_receive_state.rpc_id(id, _epoch, _frame_number, payload.size(), packet)
+			else:
+				for offset in range(0, packet.size(), PART_BYTES):
+					_receive_part.rpc_id(id, _epoch, _frame_number, payload.size(), offset, packet.size(),
+						packet.slice(offset, offset + PART_BYTES))
 	elif guest and not get_tree().paused:
 		var direction := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 		_receive_move.rpc_id(SERVER_ID, _epoch, (direction + run.touch_movement).limit_length())
@@ -456,7 +500,7 @@ func _discover(delta: float) -> void:
 
 @rpc("any_peer", "call_remote", "unreliable_ordered", 1)
 func _receive_move(epoch: int, direction: Vector2) -> void:
-	if not hosting or not in_match or epoch != _epoch or not direction.is_finite():
+	if not hosting or not in_match or epoch != _epoch or app.active_run == null or not direction.is_finite():
 		return
 	var run := app.active_run as Run
 	var member = run.party.members.get(multiplayer.get_remote_sender_id())
@@ -471,7 +515,7 @@ func request_lamp() -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _receive_lamp(epoch: int) -> void:
-	if hosting and in_match and epoch == _epoch:
+	if hosting and in_match and epoch == _epoch and app.active_run != null:
 		app.active_run.party.request_lamp(multiplayer.get_remote_sender_id())
 
 
@@ -486,7 +530,7 @@ func choose(offer: int, option: StringName) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _receive_choice(epoch: int, offer: int, option: StringName) -> void:
-	if not hosting or not in_match or epoch != _epoch:
+	if not hosting or not in_match or epoch != _epoch or app.active_run == null:
 		return
 	var id := multiplayer.get_remote_sender_id()
 	var run := app.active_run as Run
@@ -515,8 +559,27 @@ func _receive_control(epoch: int, frame: int, size: int, packet: PackedByteArray
 
 
 @rpc("authority", "call_remote", "unreliable_ordered", 1)
+func _receive_part(epoch: int, frame: int, size: int, offset: int, total: int, data: PackedByteArray) -> void:
+	if not guest or not in_match or epoch != _epoch or frame <= _last_frame_received or frame < _part_frame:
+		return
+	if total <= PART_BYTES or total > 128 * 1024 or data.size() > PART_BYTES:
+		return
+	if frame != _part_frame:
+		_part_frame = frame
+		_parts.clear()
+	if offset != _parts.size() or offset + data.size() > total:
+		return
+	_parts.append_array(data)
+	if _parts.size() == total:
+		_receive_state(epoch, frame, size, _parts)
+		_parts.clear()
+
+
+@rpc("authority", "call_remote", "unreliable_ordered", 1)
 func _receive_state(epoch: int, frame: int, size: int, packet: PackedByteArray) -> void:
 	if not guest or not in_match or epoch != _epoch or frame <= _last_frame_received or size <= 0 or size > 128 * 1024:
+		return
+	if expedition.phase in [Expedition.Phase.CAMP, Expedition.Phase.ROUTE] or app.active_run == null:
 		return
 	var payload := packet.decompress(size, FileAccess.COMPRESSION_ZSTD)
 	if payload.is_empty():

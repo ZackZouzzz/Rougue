@@ -1,0 +1,37 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://game/run/run.tscn" id="1_run"]
+[ext_resource type="Script" path="res://game/world/cavern/cavern_arena.gd" id="2_arena"]
+
+[sub_resource type="Environment" id="CaveNight"]
+background_mode = 1
+background_color = Color(0.025, 0.025, 0.052, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.56, 0.66, 0.88, 1)
+ambient_light_energy = 0.28
+reflected_light_source = 1
+
+[node name="Run" instance=ExtResource("1_run")]
+time_limit_seconds = 720
+level_id = &"cavern"
+
+[node name="WorldEnvironment" parent="." index="0"]
+environment = SubResource("CaveNight")
+
+[node name="KeyLight" parent="." index="1"]
+light_color = Color(0.86, 0.89, 1, 1)
+light_energy = 0.54
+rotation = Vector3(-0.98, 0.68, 0)
+
+[node name="Arena" parent="." index="2"]
+script = ExtResource("2_arena")
+half_size = Vector2(15, 3.3)
+
+[node name="Player" parent="." index="3"]
+position = Vector3(-12.1, 0, 1.05)
+
+[node name="LampObjective" parent="." index="8"]
+station_positions = PackedVector3Array(-8.5, 0, -0.85, 0.65, 0, 0, 9.8, 0, 1.35)
+
+[node name="Camera3D" parent="." index="9"]
+size = 9.6
