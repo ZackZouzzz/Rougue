@@ -169,6 +169,11 @@ func _verify() -> void:
 	_tap_control(app.return_button)
 	await process_frame
 	await _touch_charms(app)
+	_tap_control(app.tide_button)
+	await process_frame
+	_check(app.active_run != null and app.active_run.tide_trial and app.active_run.combat.elemental.wake != null, "Touch starts the Salt trial")
+	_tap_control(app.return_button)
+	await process_frame
 	_tap_control(app.stamp_button)
 	await process_frame
 	_check(app.book.visible, "Touch opens map stamps")

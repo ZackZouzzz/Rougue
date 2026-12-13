@@ -1,10 +1,6 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://game/world/chaser.tscn" id="1"]
-
-[sub_resource type="StandardMaterial3D" id="Armor"]
-albedo_color = Color(0.29, 0.17, 0.48, 1)
-roughness = 0.58
 
 [sub_resource type="StandardMaterial3D" id="Light"]
 shading_mode = 0
@@ -22,9 +18,10 @@ damage_source = &"elite"
 scale = Vector3(1.5, 1.5, 1.5)
 
 [node name="Body" parent="." index="1"]
-material_override = SubResource("Armor")
+scale = Vector3(0.62, 0.62, 0.62)
+species = &"brute"
 
-[node name="EliteHalo" type="MeshInstance3D" parent="." index="9"]
+[node name="EliteHalo" type="MeshInstance3D" parent="." index="4"]
 position = Vector3(0, 0.04, 0)
 cast_shadow = 0
 mesh = SubResource("Halo")

@@ -12,6 +12,7 @@ const LEVEL_SCENES := {
 	RunSetup.FERRY: FERRY_RUN_SCENE,
 	RunSetup.MINE: MINE_RUN_SCENE,
 	RunSetup.SALT: SALT_RUN_SCENE,
+	RunSetup.SALT_LAB: SALT_RUN_SCENE,
 	RunSetup.CITY: CITY_RUN_SCENE,
 	RunSetup.CAVERN: preload("res://game/run/cavern_run.tscn"),
 }
@@ -46,6 +47,7 @@ enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP, CHALLENGE, E
 
 const StampBook = preload("res://game/app/stamp_book.gd")
 var book := StampBook.new()
+@onready var tide_button: Button = $UI/MainMenu/Center/Actions/Title/TideTrial
 @onready var stamp_button: Button = $UI/MainMenu/Center/Actions/Title/Stamps
 @onready var expedition_button: Button = $UI/MainMenu/Center/Actions/Extras/Expedition
 var expedition: Trip
@@ -149,6 +151,7 @@ func _ready() -> void:
 	menu_loadout.show_choices(_profile, _profile.selected_hero, _profile.secondary_spell)
 	_update_menu_difficulty()
 	menu_loadout.selection_changed.connect(_save_loadout)
+	tide_button.pressed.connect(_start_local.bind(RunSetup.SALT_LAB))
 	start_button.pressed.connect(_start_local.bind(RunSetup.TRIAL))
 	practice_button.pressed.connect(_start_local.bind(RunSetup.PRACTICE))
 	challenge_button.pressed.connect(_open_challenge)
@@ -444,7 +447,7 @@ func _start_challenge(branch: StringName) -> void:
 func _start_local(level_id: StringName) -> void:
 	var difficulty := selected_difficulty()
 	var picks := {}
-	if level_id != RunSetup.PRACTICE and difficulty != Config.EASY:
+	if level_id not in [RunSetup.PRACTICE, RunSetup.SALT_LAB] and difficulty != Config.EASY:
 		picks[RunSetup.HOST_ID] = selected_player()
 	_start_run(RunSetup.new(level_id, -1, picks, difficulty))
 
@@ -589,7 +592,7 @@ func _open_retry() -> void:
 	if active_run.setup.lone_lamp:
 		_open_challenge()
 		return
-	if active_run.setup.difficulty_id != Config.EASY:
+	if active_run.setup.difficulty_id != Config.EASY and not active_run.tide_trial:
 		var pick := active_run.setup.selection_for(active_run.local_peer_id)
 		retry_loadout.show_choices(_profile, pick.hero_id, pick.secondary_spell)
 		_choose_charm(Charm.IDS.find(pick.get("charm", &"")), retry_charm)
@@ -607,7 +610,7 @@ func _confirm_retry() -> void:
 		return
 	var difficulty := active_run.setup.difficulty_id
 	var pick := active_run.setup.selection_for(active_run.local_peer_id)
-	if difficulty != Config.EASY:
+	if difficulty != Config.EASY and not active_run.tide_trial:
 		pick = retry_loadout.selection()
 		if active_run.level_id == RunSetup.WASTELAND:
 			_choose_charm(retry_charm.selected, charm_menu)
@@ -678,7 +681,7 @@ func _set_view(view: View) -> void:
 	retry_button.visible = view == View.RESULTS and not active_run.practice
 	retry_button.text = "同种子换分支" if active_run != null and active_run.setup.lone_lamp else "同种子再挑战"
 	retry_details.visible = retry_button.visible or editing_retry
-	retry_loadout.visible = editing_retry and not easy
+	retry_loadout.visible = editing_retry and not easy and not active_run.tide_trial
 	retry_charm.visible = editing_retry and not easy and active_run.level_id == RunSetup.WASTELAND
 	retry_charm.disabled = _retry_waiting
 	retry_loadout.set_editable(not _retry_waiting)
@@ -711,6 +714,8 @@ func _set_view(view: View) -> void:
 		if active_run.setup.journey:
 			var d := active_run.setup.expedition
 			retry_details.text = "第 %d 段  ·  %s  ·  种子 %d" % [d.stage + 1, level_name, d.seed]
+		if active_run.tide_trial:
+			retry_details.text += " · 固定双冰"
 		if editing_retry and easy:
 			retry_details.text += "\n守灯人 · 小火球"
 	match view:
@@ -734,7 +739,7 @@ func _set_view(view: View) -> void:
 			overlay_title.text = "同种子再挑战"
 			if _retry_waiting:
 				overlay_return.grab_focus()
-			elif easy:
+			elif easy or active_run.tide_trial:
 				confirm_retry_button.grab_focus()
 			else:
 				retry_loadout.hero_menu.grab_focus()
@@ -753,7 +758,7 @@ func _on_finished(result: Run.Outcome) -> void:
 			return
 		_end_expedition(result)
 		return
-	if result == Run.Outcome.WON and active_run.full_level and not active_run.simple_mode:
+	if result == Run.Outcome.WON and active_run.full_level and not active_run.simple_mode and not active_run.tide_trial:
 		_profile.unlock_expedition()
 	var seconds := floori(float(active_run.elapsed_ticks) / Engine.physics_ticks_per_second)
 	var elapsed := _format_time(seconds)
@@ -802,8 +807,14 @@ func _on_finished(result: Run.Outcome) -> void:
 			overlay_summary.text += (" · 反应 %d" if compact else "\n元素反应  %d") % active_run.combat.reaction_count
 		if result == Run.Outcome.DEFEATED:
 			var sources := {&"tower_beam": "塔楼射线", &"city": "长夜司灯官与城区机关", &"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
-				&"ranged_projectile": "暗影射手弹体", &"bomber": "自爆灯蛾", &"elite": "精英·暗影重甲", &"tide": "盐场涨潮"}
+				&"ranged_projectile": "暗影射手弹体", &"bomber": "自爆灯蛾", &"elite": "精英·暗影重甲", &"tide_shell": "潮壳兵", &"tide": "盐场涨潮"}
 			overlay_summary.text += "\n致命伤害  %s" % sources.get(active_run.defeat_source, "怪物攻击")
+	if active_run.tide_trial:
+		var trail := active_run.combat.elemental.wake
+		overlay_summary.text += "\n冰痕命中 %d · 凝霜 %d · 返阵护盾 %d" % [
+			trail.hits, trail.freezes + trail.boss_slows, active_run.health.shields_earned]
+		_set_view(View.RESULTS)
+		return
 	if result == Run.Outcome.WON and active_run.full_level and not active_run.simple_mode:
 		var stamp := _profile.award("lone_lamp" if active_run.setup.lone_lamp else String(active_run.level_id), active_run.elapsed_ticks)
 		if not stamp.is_empty():
@@ -954,6 +965,17 @@ func _update_level_hud() -> void:
 		return
 	if active_run.salt != null:
 		_update_salt_hud(percent, required)
+		if active_run.tide_trial:
+			var life := active_run.health
+			var tick := active_run.elapsed_ticks
+			var trail := active_run.combat.elemental.wake
+			spells_label.text = "听潮人 · 霜径 + 霜针   凝霜 %d" % (trail.freezes + trail.boss_slows)
+			station_report.visible = true
+			station_report.text = ("" if boss_stage else station_report.text + "\n") + life.tide_hint(tick)
+			if active_run.salt.phase == Salt.Phase.IDLE:
+				ability_hint.text = "沿路铺冰 · 同一目标再中霜针可冻结"
+			elif active_run.salt.demonstration:
+				ability_hint.text = "无伤演示 · 引潮壳兵上中央盐堤开壳"
 		return
 	if boss_stage:
 		objective_hint.text = "击败守门兽" if boss_hud.visible else "守门兽已击败"

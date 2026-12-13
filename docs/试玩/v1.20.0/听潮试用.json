@@ -1,0 +1,50 @@
+[
+  {
+    "banked": 325,
+    "boss_slows": 5,
+    "casts": 76,
+    "freezes": 22,
+    "hits": 71,
+    "hp": 42,
+    "level": 3,
+    "radius": 3.75,
+    "result": "WON",
+    "returned": true,
+    "seed": 8042,
+    "shells": 4,
+    "shields": 1,
+    "ticks": 6430
+  },
+  {
+    "banked": 325,
+    "boss_slows": 9,
+    "casts": 86,
+    "freezes": 18,
+    "hits": 70,
+    "hp": 51,
+    "level": 3,
+    "radius": 3.75,
+    "result": "WON",
+    "returned": true,
+    "seed": 96127,
+    "shells": 4,
+    "shields": 1,
+    "ticks": 7170
+  },
+  {
+    "banked": 348,
+    "boss_slows": 5,
+    "casts": 65,
+    "freezes": 13,
+    "hits": 35,
+    "hp": 71,
+    "level": 3,
+    "radius": 3.75,
+    "result": "WON",
+    "returned": true,
+    "seed": 713,
+    "shells": 3,
+    "shields": 2,
+    "ticks": 5358
+  }
+]

@@ -10,7 +10,7 @@ func _verify() -> void:
 	app.select_difficulty(Config.EASY)
 	_click_button(app.stamp_button)
 	await process_frame
-	if not _check(book.visible and book.cards.size() == 8 and book.title.text.contains("0 / 8"), "Open clean stamp book"):
+	if not _check(book.visible and book.cards.size() == Profile.STAMPS.size() and book.title.text.contains("0 / %d" % Profile.STAMPS.size()), "Open clean stamp book"):
 		quit(1)
 		return
 	_check(root.get_visible_rect().encloses(book.start.get_global_rect()), "Stamp buttons fit")

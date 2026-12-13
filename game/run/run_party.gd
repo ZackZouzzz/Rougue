@@ -57,6 +57,7 @@ func configure(run: Node, ids: PackedInt32Array) -> void:
 		guest.combat.simple_mode = run.simple_mode
 		run.add_child(guest.combat)
 		guest.combat.configure(run.objective, guest.progress, hash([run.run_seed, id]), guest.actor.hero_id)
+		guest.combat.spell_cast.connect(guest.actor.rig.cast_spell)
 		guest.combat.enemy_died.connect(run._record_enemy_death)
 		guest.combat.reaction_triggered.connect(_record_guest_reaction)
 		guest.combat.shake_requested.connect(run._shake)
@@ -159,6 +160,7 @@ func advance_lamp(host_requested: bool) -> void:
 	_requests.clear()
 	objective.set_radius_bonus(float(holder.progress.modifiers.get("lanternRadiusBonus", 0.0)))
 	objective.advance(holder.actor.position, toggle, living_positions(), true)
+	objective.set_holder(holder.actor.rig)
 
 
 func request_lamp(id: int) -> void:

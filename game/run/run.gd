@@ -23,6 +23,10 @@ const FerryArena = preload("res://game/world/ferry_arena.gd")
 const MineArena = preload("res://game/world/mine_arena.gd")
 const SaltArena = preload("res://game/world/salt_arena.gd")
 const CityArena = preload("res://game/world/city_arena.gd")
+const TideShell = preload("res://game/world/tide_shell.gd")
+var tide_trial := false
+var shells_spawned := 0
+var _last_warning := -1
 const CavernArena = preload("res://game/world/cavern/cavern_arena.gd")
 const Charm = preload("res://game/combat/lamp_charm.gd")
 
@@ -88,6 +92,7 @@ var _shake_left := 0.0
 func _ready() -> void:
 	if setup == null:
 		setup = RunSetup.new(level_id)
+	tide_trial = setup.level_id == RunSetup.SALT_LAB
 	practice = setup.level_id == RunSetup.PRACTICE
 	if practice:
 		setup.selections = {RunSetup.HOST_ID: RunSetup.practice_pick()}
@@ -130,6 +135,8 @@ func _ready() -> void:
 	progression.set_run_seed(run_seed)
 	var combat_seed := int(setup.expedition.seeds[int(setup.expedition.stage)].combat) if setup.journey else run_seed
 	combat.configure(objective, progression, combat_seed, _player.hero_id)
+	combat.spell_cast.connect(_player.rig.cast_spell)
+	objective.set_holder(_player.rig)
 	if setup.journey:
 		_restore_expedition(setup.expedition, health, _player, progression, combat)
 	if setup.lone_lamp:
@@ -300,9 +307,12 @@ func _physics_process(delta: float) -> void:
 	if party == null:
 		objective.set_radius_bonus(float(progression.modifiers.get("lanternRadiusBonus", 0.0)))
 		objective.advance(_player.position, _lamp_toggle_requested)
+		objective.set_holder(_player.rig)
 	else:
 		party.advance_lamp(_lamp_toggle_requested)
 	_lamp_toggle_requested = false
+	if tide_trial:
+		_advance_tide_trial()
 	if not health.charm.stations.is_empty():
 		if party == null:
 			_advance_charm(health, _player)
@@ -350,11 +360,16 @@ func _physics_process(delta: float) -> void:
 						break
 	_director.advance(delta, _camera, objective)
 	var enemies := _director.get_children()
+	if tide_trial:
+		for enemy in enemies:
+			if enemy is TideShell:
+				enemy.advance_tide(salt, elapsed_ticks)
 	combat.advance_statuses(enemies)
 	var lantern_target := Vector3.INF if objective.carrying else objective.lamp.position
 	var touching: Dictionary[Chaser, PlayerBody] = {}
 	for enemy: Chaser in enemies:
-		enemy.advance_hazard(delta)
+		if enemy.status.freeze_ticks == 0:
+			enemy.advance_hazard(delta)
 		if enemy.health == 0 or enemy.is_queued_for_deletion():
 			continue
 		var target := _player if party == null else party.nearest_living(enemy.position)
@@ -401,6 +416,30 @@ func _physics_process(delta: float) -> void:
 			if stats.first_card_tick < 0:
 				stats.first_card_tick = elapsed_ticks
 			upgrade_offered.emit()
+
+
+func _advance_tide_trial() -> void:
+	if party == null:
+		_tide_guard(health, _player)
+	else:
+		for member in party.members.values():
+			_tide_guard(member.health, member.actor)
+	if salt.phase != SaltArena.Phase.WARNING or boss_spawned or objective.lit:
+		return
+	var end_warning := elapsed_ticks + salt.ticks_left
+	if end_warning == _last_warning:
+		return
+	_last_warning = end_warning
+	var sign_z := -1 if salt.side == SaltArena.NORTH else 1
+	var point := Vector3(-4.3, 0, sign_z * 5.9) if salt.demonstration else Vector3(-2.9, 0, sign_z * 6.0)
+	_director.add_enemy(Config.SHELL, point)
+	shells_spawned += 1
+
+
+func _tide_guard(life: PlayerHealth, actor: PlayerBody) -> void:
+	if life.advance_tide(actor, objective, elapsed_ticks):
+		combat.show_combat_ring(actor.position, 0.66, Color("#6df8dd"), 0.45, "踏浪归来 +12")
+	actor.show_shield(life.shield > 0)
 
 
 func _setup_charm(id: int, life: PlayerHealth, actor: PlayerBody) -> void:
@@ -531,6 +570,8 @@ func boss_seconds() -> float:
 
 func _finish(result: Outcome) -> void:
 	outcome = result
+	if result == Outcome.DEFEATED and party == null:
+		_player.set_downed(true)
 	finished.emit(result)
 
 

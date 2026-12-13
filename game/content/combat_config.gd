@@ -5,6 +5,12 @@ const FIRE := &"spell_fire"
 const ICE := &"spell_ice"
 const VOLT := &"spell_volt"
 const WIND := &"spell_wind"
+# Trial content stays outside the unlocked spell pool and the solo save fingerprint.
+const WAKE := &"spell_frostwake"
+const SHELL := &"enemy_tide_shell"
+const WAKE_RULE := {"id": WAKE, "name": "霜径", "attackType": "GROUND_TRAIL", "element": "ICE",
+	"cooldown": 1.4, "baseDamage": 14, "statusDuration": 1.0, "slowPercent": 0.30, "slowDuration": 1.0,
+	"range": 3.0, "width": 0.8, "stationaryRadius": 0.6, "duration": 2.0, "insideBonus": 1.0}
 const CHASER := &"enemy_chaser"
 const CHARGER := &"enemy_charger"
 const SHOOTER := &"enemy_shooter"
@@ -75,7 +81,7 @@ static func load_data() -> void:
 
 static func spell(id: StringName) -> Dictionary:
 	load_data()
-	return _spells.get(id, {})
+	return WAKE_RULE if id == WAKE else _spells.get(id, {})
 
 
 static func spell_ids() -> Array[StringName]:
@@ -110,6 +116,13 @@ static func hero_ability(id: StringName) -> Dictionary:
 
 static func enemy(id: StringName) -> Dictionary:
 	load_data()
+	if id == SHELL:
+		var rule: Dictionary = _enemies[CHASER].duplicate()
+		rule.id = SHELL
+		rule.name = "潮壳兵"
+		rule.maxHp = roundi(rule.maxHp * 2.8)
+		rule.moveSpeed *= 0.58
+		return rule
 	return _enemies.get(id, {})
 
 

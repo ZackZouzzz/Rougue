@@ -16,7 +16,6 @@ var _ready_in: Dictionary[StringName, float] = {}
 var _skill_index := 0
 var _prefer_nova := false
 var _circle_left := 0.0
-var _rage_material := StandardMaterial3D.new()
 
 
 func configure(id: StringName, rule: Dictionary, health_multiplier: float) -> void:
@@ -41,16 +40,10 @@ func configure(id: StringName, rule: Dictionary, health_multiplier: float) -> vo
 func _ready() -> void:
 	super._ready()
 	(_circle.mesh as PlaneMesh).size = Vector2.ONE * slam_radius * 2.0
-	_rage_material.albedo_color = Color("#b42c39")
-	_rage_material.emission_enabled = true
-	_rage_material.emission = Color("#5c121d")
 
 
 func set_enraged(value: bool) -> void:
-	if enraged != value:
-		enraged = value
-		if enraged:
-			_body.material_override = _rage_material
+	enraged = value
 
 
 func advance_control(delta: float) -> bool:
@@ -63,11 +56,11 @@ func advance_control(delta: float) -> bool:
 
 func chase(target: Vector3, delta: float) -> bool:
 	if _circle_left > 0.0:
-		_advance_hit_flash(delta)
 		_circle_left = maxf(0.0, _circle_left - delta)
 		if _circle_left <= 0.000001:
 			_circle_left = 0.0
 			_circle.hide()
+			rig.impact()
 			begin_area_attack()
 			var point := _circle.global_position
 			area_attack_requested.emit(self, point, point, slam_radius, int(_slam.damage), 0.0)
@@ -125,6 +118,7 @@ func _cast(skill: Dictionary, target: Vector3) -> void:
 			toward.y = 0.0
 			_begin_warning(toward)
 		"RADIAL_PROJECTILE_AND_SUMMON":
+			rig.nova()
 			var count := int(skill.projectileCount)
 			for index in count:
 				var heading := Vector3.FORWARD.rotated(Vector3.UP, TAU * index / count)

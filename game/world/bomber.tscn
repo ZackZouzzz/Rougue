@@ -1,12 +1,8 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://game/world/chaser.tscn" id="1"]
 [ext_resource type="Script" path="res://game/world/bomber.gd" id="2"]
 [ext_resource type="Shader" path="res://game/world/circle_warning.gdshader" id="3"]
-
-[sub_resource type="StandardMaterial3D" id="Ember"]
-albedo_color = Color(0.91, 0.36, 0.09, 1)
-roughness = 0.74
 
 [sub_resource type="ShaderMaterial" id="Warning"]
 shader = ExtResource("3")
@@ -20,16 +16,10 @@ script = ExtResource("2")
 damage_source = &"bomber"
 
 [node name="Body" parent="." index="1"]
-scale = Vector3(1.05, 0.72, 1.26)
-material_override = SubResource("Ember")
+scale = Vector3(0.63, 0.63, 0.63)
+species = &"moth"
 
-[node name="HornLeft" parent="." index="5"]
-rotation = Vector3(-0.29, 0, 0.95)
-
-[node name="HornRight" parent="." index="6"]
-rotation = Vector3(-0.29, 0, -0.95)
-
-[node name="ExplosionWarning" type="MeshInstance3D" parent="." index="9"]
+[node name="ExplosionWarning" type="MeshInstance3D" parent="." index="4"]
 position = Vector3(0, 0.063, 0)
 visible = false
 cast_shadow = 0

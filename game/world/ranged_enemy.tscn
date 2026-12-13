@@ -1,4 +1,4 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="PackedScene" path="res://game/world/chaser.tscn" id="1"]
 [ext_resource type="Script" path="res://game/world/ranged_enemy.gd" id="2"]
@@ -10,10 +10,6 @@ shader = ExtResource("3")
 [sub_resource type="PlaneMesh" id="Lane"]
 material = SubResource("LaneMaterial")
 size = Vector2(0.14, 1)
-
-[sub_resource type="StandardMaterial3D" id="Hide"]
-albedo_color = Color(0.18, 0.53, 0.39, 1)
-roughness = 0.78
 
 [sub_resource type="StandardMaterial3D" id="Aim"]
 shading_mode = 0
@@ -32,22 +28,16 @@ move_speed = 0.86
 max_health = 24
 
 [node name="Body" parent="." index="1"]
-material_override = SubResource("Hide")
-scale = Vector3(1, 1.25, 1)
+scale = Vector3(0.68, 0.68, 0.68)
+species = &"shooter"
 
-[node name="HornLeft" parent="." index="5"]
-visible = false
-
-[node name="HornRight" parent="." index="6"]
-visible = false
-
-[node name="AimMark" type="MeshInstance3D" parent="." index="9"]
+[node name="AimMark" type="MeshInstance3D" parent="." index="4"]
 visible = false
 position = Vector3(0, 0.04, 0)
 cast_shadow = 0
 mesh = SubResource("AimMark")
 
-[node name="AimLane" type="MeshInstance3D" parent="." index="10"]
+[node name="AimLane" type="MeshInstance3D" parent="." index="5"]
 visible = false
 position = Vector3(0, 0.065, 0)
 cast_shadow = 0

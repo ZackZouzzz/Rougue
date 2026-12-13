@@ -6,6 +6,7 @@ signal self_defeated(entity_id: int, point: Vector3)
 signal attack_feedback(point: Vector3, radius: float, tint: Color, title: String)
 signal summons_requested(enemy_id: StringName, count: int)
 
+const CreatureRig = preload("res://game/world/bestiary/creature_rig.gd")
 const EnemyStatus = preload("res://game/combat/enemy_status.gd")
 const BridgeShield = preload("res://game/world/bridge_shield.gd")
 
@@ -27,20 +28,17 @@ var _area_victims: Dictionary[int, bool] = {}
 
 const CONTACT_RADIUS := 0.38
 const STOP_DISTANCE := 0.32
-const HIT_FLASH_SECONDS := 0.08
 
 @onready var health: int = max_health
-@onready var _body: MeshInstance3D = $Body
-@onready var _hit_flash_material: Material = $Body.material_overlay
+@onready var rig: CreatureRig = $Body
 @onready var _chill_mark: MeshInstance3D = $ChillMark
 @onready var _burn_mark: MeshInstance3D = $BurnMark
-@onready var _rest_scale := _body.scale
-
-var _flash_remaining := 0.0
 
 
 func _ready() -> void:
-	_body.material_overlay = null
+	var height := rig.height()
+	_chill_mark.position.y = height
+	_burn_mark.position.y = height + 0.02
 
 
 func configure(id: StringName, rule: Dictionary, health_multiplier: float) -> void:
@@ -58,7 +56,6 @@ func chase(target: Vector3, delta: float) -> bool:
 
 
 func _pursue(target: Vector3, delta: float) -> bool:
-	_advance_hit_flash(delta)
 	var destination := navigation_waypoint if navigation_waypoint.is_finite() else target
 	var displacement := destination - position
 	displacement.y = 0.0
@@ -70,7 +67,10 @@ func _pursue(target: Vector3, delta: float) -> bool:
 	move_and_slide()
 
 	var separation := target - position
-	return Vector2(separation.x, separation.z).length_squared() <= pow(CONTACT_RADIUS * scale.x, 2.0)
+	var near := Vector2(separation.x, separation.z).length_squared() <= pow(CONTACT_RADIUS * scale.x, 2.0)
+	if near:
+		rig.contact()
+	return near
 
 
 func target_point(player_position: Vector3, _lamp_position: Vector3) -> Vector3:
@@ -106,27 +106,19 @@ func advance_control(delta: float) -> bool:
 	if not status.impulse.is_zero_approx():
 		status.impulse = status.impulse.move_toward(Vector3.ZERO, 22.0 * delta)
 	status.pull_velocity = Vector3.ZERO
-	if status.blind_ticks == 0 and status.stun_ticks == 0:
-		return true
-	_advance_hit_flash(delta)
-	return false
+	return status.blind_ticks == 0 and status.stun_ticks == 0 and status.freeze_ticks == 0
 
 
 func interrupt_attack() -> void:
 	pass
 
 
-func _advance_hit_flash(delta: float) -> void:
-	_flash_remaining = maxf(0.0, _flash_remaining - delta)
-	if _flash_remaining == 0.0 and _body.material_overlay != null:
-		_body.material_overlay = null
-		_body.scale = _rest_scale
-	elif _flash_remaining > 0.0:
-		_body.scale = _rest_scale * (1.0 + 0.12 * _flash_remaining / HIT_FLASH_SECONDS)
-
-
 func update_status_marks() -> void:
-	_chill_mark.visible = status.chill_ticks > 0
+	_chill_mark.visible = status.chill_ticks > 0 or status.frost_slow_ticks > 0 or status.freeze_ticks > 0
+	if status.freeze_ticks > 0:
+		_chill_mark.scale = Vector3.ONE * 2.2
+	elif _chill_mark.scale.x > 2.0:
+		_chill_mark.scale = Vector3.ONE
 	_burn_mark.visible = status.burn_ticks > 0
 
 
@@ -145,8 +137,6 @@ func apply_hit(damage: int) -> bool:
 		return false
 	health = maxi(0, health - effective_damage(damage))
 	if health > 0:
-		_flash_remaining = HIT_FLASH_SECONDS
-		_body.material_overlay = _hit_flash_material
 		return false
 
 	collision_layer = 0
@@ -156,5 +146,6 @@ func apply_hit(damage: int) -> bool:
 
 
 func _on_lethal_hit() -> void:
+	rig.vanish()
 	hide()
 	queue_free()

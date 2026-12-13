@@ -4,6 +4,9 @@ const Config = preload("res://game/content/combat_config.gd")
 const LAMPLIGHTER := &"lamplighter"
 const NIGHTWATCH := &"nightwatch"
 const THUNDERCALLER := &"thundercaller"
+const TIDEKEEPER := &"tidekeeper"
+const TRIAL_HERO := {"name": "听潮人", "primary_spell": Config.WAKE, "source": &"salt_lab",
+	"cloak_tint": Color("#31d9c5")}
 const DEFAULT_SECONDARY := Config.VOLT
 
 const DEFINITIONS := {
@@ -17,7 +20,7 @@ const DEFINITIONS := {
 
 
 static func definition(id: StringName) -> Dictionary:
-	return DEFINITIONS.get(id, DEFINITIONS[LAMPLIGHTER])
+	return TRIAL_HERO if id == TIDEKEEPER else DEFINITIONS.get(id, DEFINITIONS[LAMPLIGHTER])
 
 
 static func initial_heroes() -> Array[StringName]:
@@ -29,5 +32,5 @@ static func initial_heroes() -> Array[StringName]:
 
 
 static func allows_secondary(hero_id: StringName, spell: StringName, frost_unlocked: bool) -> bool:
-	return spell == &"" or (spell != definition(hero_id).primary_spell
+	return spell == &"" or (spell != Config.WAKE and spell != definition(hero_id).primary_spell
 		and (spell != Config.ICE or frost_unlocked) and not Config.spell(spell).is_empty())

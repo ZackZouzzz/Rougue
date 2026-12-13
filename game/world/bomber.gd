@@ -27,7 +27,6 @@ func target_point(player_position: Vector3, lamp_position: Vector3) -> Vector3:
 
 func chase(target: Vector3, delta: float) -> bool:
 	if fuse_left > 0.0:
-		_advance_hit_flash(delta)
 		return false
 	var offset := target - position
 	if (not navigation_waypoint.is_finite()
@@ -40,7 +39,6 @@ func chase(target: Vector3, delta: float) -> bool:
 
 func advance_control(delta: float) -> bool:
 	if fuse_left > 0.0:
-		_advance_hit_flash(delta)
 		return false
 	return super.advance_control(delta)
 
@@ -59,6 +57,7 @@ func advance_hazard(delta: float) -> void:
 	if health > 0 and apply_hit(health):
 		self_defeated.emit(entity_id, position)
 	else:
+		rig.vanish()
 		queue_free()
 
 

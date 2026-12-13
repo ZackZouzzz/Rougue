@@ -50,7 +50,6 @@ func chase(target: Vector3, delta: float) -> bool:
 
 
 func _advance_charge(delta: float) -> void:
-	_advance_hit_flash(delta)
 	match phase:
 		Phase.WARNING:
 			_phase_left -= delta

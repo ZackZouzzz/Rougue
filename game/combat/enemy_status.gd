@@ -6,6 +6,8 @@ var chill_ticks := 0
 var burn_ticks := 0
 var blind_ticks := 0
 var stun_ticks := 0
+var freeze_ticks := 0
+var frost_slow_ticks := 0
 var vulnerable_ticks := 0
 var vulnerable_bonus := 0.0
 var impulse := Vector3.ZERO
@@ -34,6 +36,8 @@ func consume_chill() -> bool:
 
 
 func speed_factor() -> float:
+	if frost_slow_ticks > 0:
+		return 0.85
 	return _chilled_speed_factor if chill_ticks > 0 else 1.0
 
 
@@ -66,6 +70,8 @@ func advance_tick() -> int:
 	chill_ticks = maxi(0, chill_ticks - 1)
 	blind_ticks = maxi(0, blind_ticks - 1)
 	stun_ticks = maxi(0, stun_ticks - 1)
+	freeze_ticks = maxi(0, freeze_ticks - 1)
+	frost_slow_ticks = maxi(0, frost_slow_ticks - 1)
 	vulnerable_ticks = maxi(0, vulnerable_ticks - 1)
 	if aura_ticks > 0:
 		aura_ticks -= 1

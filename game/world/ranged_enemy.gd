@@ -26,7 +26,6 @@ func chase(target: Vector3, delta: float) -> bool:
 	var preferred := float(_ranged.preferredRange)
 	_cooldown = maxf(0.0, _cooldown - delta)
 	if _windup > 0.0:
-		_advance_hit_flash(delta)
 		_windup -= delta
 		if _windup <= 0.000001:
 			_windup = 0.0
@@ -38,7 +37,6 @@ func chase(target: Vector3, delta: float) -> bool:
 		return false
 	if (distance <= preferred + RANGE_BAND and _cooldown <= 0.000001
 			and (not hold_position or _has_clear_shot(target))):
-		_advance_hit_flash(delta)
 		_aim = offset.normalized() if distance > 0.000001 else basis.z
 		rotation.y = atan2(_aim.x, _aim.z)
 		_windup = float(_ranged.get("telegraphDuration", WINDUP))
@@ -46,7 +44,6 @@ func chase(target: Vector3, delta: float) -> bool:
 		_refresh_aim()
 		return false
 	if hold_position:
-		_advance_hit_flash(delta)
 		return false
 	if navigation_waypoint.is_finite():
 		return _pursue(target, delta)

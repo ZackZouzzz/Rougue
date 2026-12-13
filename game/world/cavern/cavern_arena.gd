@@ -239,13 +239,12 @@ func _particles(points: PackedVector3Array, color: Color, size: float, drift: fl
 
 func bind_objective(objective: Objective) -> void:
 	_objective = objective
-	_light(Vector3(0, 0.52, 0), AMBER, 2.37, 2.6, objective.lamp)
+	_light(Vector3(0, 0.21, 0), AMBER, 2.1, 1.24, objective.lantern)
 	for i in objective.stations.size():
 		var station := objective.stations[i]
 		station.display_name = NAMES[i]
 		station.get_node("Name").position.y = 1.27
 		_lamps.append(_light(Vector3(0, 0.88, 0), AMBER, 3.05, 1.0, station))
-	_particles(PackedVector3Array([Vector3(0, 0.22, 0)]), Color(1.0, 0.57, 0.06, 0.65), 1.68, 0.0, 0.0, 0.2).reparent(objective.lamp, false)
 	objective.station_lit.connect(_advance_lights)
 	_advance_lights()
 

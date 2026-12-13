@@ -134,6 +134,15 @@ func advance(run: Node, supports: Array[int]) -> void:
 	boss.casting = action != REST and action != ARMOR
 	if action != REST:
 		_advance_action(run, boss)
+	_display_cast(boss)
+
+
+func _display_cast(boss: Boss) -> void:
+	var lift := 0.0 if action == REST or interrupted else smoothstep(0.0, 0.8, progress())
+	var sweep := 0.0
+	if action == SWEEP:
+		sweep = lerpf(-0.75, 0.95, smoothstep(0.68, 1.0, progress()))
+	boss.rig.city_pose(lift, sweep, direction if action == BELL else Vector3.ZERO)
 
 
 func _advance_action(run: Node, boss: Boss) -> void:
@@ -238,3 +247,4 @@ func sync(data: Array, boss: Node) -> void:
 	smith_position = data[10]
 	if is_instance_valid(boss):
 		boss.armored = action == ARMOR and elapsed >= warning
+		_display_cast(boss)

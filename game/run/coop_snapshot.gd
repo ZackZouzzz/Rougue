@@ -1,5 +1,7 @@
 extends RefCounted
 
+const TideShell = preload("res://game/world/tide_shell.gd")
+var _ice_meshes := {}
 const Run = preload("res://game/run/run.gd")
 const Party = preload("res://game/run/run_party.gd")
 const Player = preload("res://game/world/player.gd")
@@ -30,6 +32,7 @@ static func capture(run: Run, id: int) -> Dictionary:
 	for station in run.objective.stations:
 		station_data.append([station.charged_ticks, station.lit, station.locked])
 	var player_data: Array = []
+	var trails := []
 	var fields := []
 	var bolt_data: Array = []
 	var feedback: Array = []
@@ -38,7 +41,13 @@ static func capture(run: Run, id: int) -> Dictionary:
 		var other := run.party.members[peer]
 		player_data.append([peer, other.actor.position, other.actor.get_node("Mage").rotation.y,
 			other.health.current_health, other.revive_ticks, other.actor.boost_until_tick, other.actor.boost_ready_tick])
+		if run.tide_trial:
+			player_data[-1].append(other.health.shield)
+			for track in other.combat.elemental.wake.snapshot():
+				trails.append([peer, track])
 		_collect_bolts(bolt_data, other.combat.bolts, false)
+		var rig := other.actor.rig
+		player_data[-1].append_array([rig.cast_id, rig.last_element, other.health.protection_ticks])
 		if run.setup.journey:
 			for zone in other.combat.elemental._zones:
 				if zone.has("field"):
@@ -66,11 +75,16 @@ static func capture(run: Run, id: int) -> Dictionary:
 		enemy_data.append([enemy.entity_id, enemy.config_id, enemy.position, enemy.rotation.y, enemy.health,
 			enemy.status.chill_ticks, enemy.status.burn_ticks, warning, circle, enemy.max_health,
 			enemy is Gatekeeper and enemy.enraged])
+		if run.tide_trial:
+			enemy_data[-1].append_array([enemy.status.freeze_ticks, enemy.status.frost_slow_ticks, enemy.state if enemy is TideShell else 0])
+		enemy.rig.capture_motion(enemy_data[-1])
 	var drops: Array = []
 	for drop: Drop in run.progression.get_children():
 		drops.append([drop.get_instance_id(), drop.position, drop.value, drop.relic])
 	var objective := run.objective
 	var progress := member.progress
+	var wake := member.combat.elemental.wake
+	var hp := member.health
 	return {
 		"tick": run.elapsed_ticks, "outcome": run.outcome, "kills": run.defeated_count,
 		"cause": run.defeat_source, "steam": run.combat.steam_burst_count, "reactions": run.combat.reaction_count,
@@ -85,6 +99,8 @@ static func capture(run: Run, id: int) -> Dictionary:
 		"tide": run.salt.tide_origin() if run.salt != null else [],
 		"city": run.city.snapshot(id) if run.city != null else [],
 		"health": [member.health.current_health, member.health.max_health],
+		"trial": [hp.shield, hp.shield_until, hp.shield_ready, hp.outside_since, hp.shields_earned,
+			wake.hits, wake.freezes, wake.boss_slows, trails] if run.tide_trial else [],
 		"charm": member.health.charm.snapshot(),
 		"build": [progress.level, progress.experience, progress.offer_id, progress.offer_options,
 			progress._spell_levels, progress.upgrade_stacks, progress.free_offer],
@@ -112,6 +128,18 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	run.health.max_health = state.health[1]
 	run.health.hits_taken = state.hits
 	run.health.charm.sync(state.charm)
+	if run.tide_trial:
+		var data: Array = state.trial
+		run.health.shield = data[0]
+		run.health.shield_until = data[1]
+		run.health.shield_ready = data[2]
+		run.health.outside_since = data[3]
+		run.health.shields_earned = data[4]
+		var wake := run.combat.elemental.wake
+		wake.hits = data[5]
+		wake.freezes = data[6]
+		wake.boss_slows = data[7]
+		_sync_trails(run, data[8])
 	run.stats.pickups = state.pickups
 	run.stats.refractions = state.refractions
 	var build: Array = state.build
@@ -149,6 +177,8 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	if run.salt != null:
 		run.salt.sync_start(state.tide[0], state.tide[1], state.tide[2], run.elapsed_ticks)
 	_apply_players(run, id, state.players)
+	var holder := _players.get(state.carrier) as Player
+	run.objective.set_holder(holder.rig if holder != null else null)
 	_apply_enemies(run, state.enemies)
 	if run.city != null:
 		run.city.apply_snapshot(state.city, run.boss if is_instance_valid(run.boss) else null)
@@ -183,6 +213,23 @@ func interpolate(run: Run, delta: float) -> void:
 			actor.position = actor.position.lerp(_destinations[actor], minf(1.0, delta * 20.0))
 	run._update_camera()
 	run._advance_shake(delta)
+
+
+func _sync_trails(run: Run, rows: Array) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var present := {}
+	for row in rows:
+		var track: Array = row[1]
+		var key := Vector2i(row[0], track[0])
+		present[key] = true
+		if not _ice_meshes.has(key):
+			_ice_meshes[key] = run.combat.elemental.wake.draw_track(track[1], track[2])
+		_ice_meshes[key].material_override.set_shader_parameter("fade", minf(track[3] / 18.0, 1.0))
+	for key in _ice_meshes.keys():
+		if not present.has(key):
+			_ice_meshes[key].queue_free()
+			_ice_meshes.erase(key)
 
 
 func _sync_fields(run: Run, rows: Array) -> void:
@@ -220,6 +267,14 @@ func _apply_players(run: Run, id: int, rows: Array) -> void:
 		actor.boost_until_tick = row[5]
 		actor.boost_ready_tick = row[6]
 		actor.update_boost_glow(run.elapsed_ticks)
+		if run.tide_trial:
+			actor.show_shield(row[7] > 0)
+		var start := 8 if run.tide_trial else 7
+		if row.size() >= start + 3:
+			if row[start] != actor.rig.cast_id:
+				actor.rig.cast_spell(row[start + 1])
+				actor.rig.cast_id = row[start]
+			actor.set_hurt_flash(row[3] > 0 and row[start + 2] % 10 > 4)
 	_remove_absent(_players, alive)
 
 
@@ -243,7 +298,13 @@ func _apply_enemies(run: Run, rows: Array) -> void:
 		enemy.max_health = row[9]
 		enemy.status.chill_ticks = row[5]
 		enemy.status.burn_ticks = row[6]
+		if run.tide_trial:
+			enemy.status.freeze_ticks = row[11]
+			enemy.status.frost_slow_ticks = row[12]
+			if enemy is TideShell and enemy.state != row[13]:
+				enemy.sync_state(row[13])
 		enemy.update_status_marks()
+		enemy.rig.sync_motion(row, 14 if run.tide_trial else 11)
 		# Anchor the telegraph to the authoritative origin, not a trailing interpolated pose.
 		if (enemy is Charger and row[7] > 0.0) or (enemy is Ranged and row[7] >= 0.0):
 			enemy.position = row[2]
@@ -304,6 +365,8 @@ func _remove_absent(nodes: Dictionary, active: Dictionary) -> void:
 	for id in nodes.keys():
 		if not active.has(id):
 			var node: Node3D = nodes[id]
+			if node is Chaser:
+				node.rig.vanish()
 			_destinations.erase(node)
 			node.queue_free()
 			nodes.erase(id)

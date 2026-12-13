@@ -1,0 +1,11 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/chaser.tscn" id="1"]
+[ext_resource type="Script" path="res://game/world/tide_shell.gd" id="2"]
+
+[node name="TideShell" instance=ExtResource("1")]
+script = ExtResource("2")
+
+[node name="Body" parent="." index="1"]
+scale = Vector3(0.75, 0.75, 0.75)
+species = &"shell"

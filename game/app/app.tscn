@@ -181,6 +181,18 @@ theme_override_font_sizes/font_size = 42
 text = "守灯人"
 horizontal_alignment = 1
 
+[node name="TideTrial" type="Button" parent="UI/MainMenu/Center/Actions/Title"]
+layout_mode = 1
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_top = -22.0
+offset_right = 134.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.55, 0.88, 1, 1)
+theme_override_font_sizes/font_size = 17
+text = "听潮试用"
+tooltip_text = "普通盐场 · 听潮人带霜径与霜针，不改变档案"
+
 [node name="Stamps" type="Button" parent="UI/MainMenu/Center/Actions/Title"]
 layout_mode = 1
 anchor_left = 1.0

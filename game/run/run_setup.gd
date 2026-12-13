@@ -8,13 +8,14 @@ const WASTELAND := &"wasteland"
 const FERRY := &"ferry"
 const MINE := &"mine"
 const SALT := &"salt"
+const SALT_LAB := &"salt_lab"
 const CITY := &"city"
 const CAVERN := &"cavern"
 const TRIAL := &"wasteland_trial"
 const PRACTICE := &"beacon_practice"
 const HOST_ID := 1
 const LEVEL_NAMES := {WASTELAND: "荒原灯站", FERRY: "断桥渡口", MINE: "熄风矿道",
-	SALT: "潮汐盐场", CITY: "长夜灯城", CAVERN: "烬火幽窟", TRIAL: "三分钟试玩", PRACTICE: "末段充能练习"}
+	SALT: "潮汐盐场", SALT_LAB: "听潮试用", CITY: "长夜灯城", CAVERN: "烬火幽窟", TRIAL: "三分钟试玩", PRACTICE: "末段充能练习"}
 
 var level_id: StringName
 var seed: int
@@ -37,6 +38,11 @@ func _init(level: StringName = TRIAL, run_seed: int = -1, players: Dictionary = 
 	level_id = level
 	seed = run_seed
 	difficulty_id = Config.NORMAL if level == PRACTICE else Config.normalize_difficulty(difficulty)
+	if level == SALT_LAB:
+		difficulty_id = Config.NORMAL
+		for id in players.keys() + [HOST_ID]:
+			selections[int(id)] = {"hero_id": Heroes.TIDEKEEPER, "secondary_spell": Config.ICE}
+		return
 	if level == MINE and difficulty == Config.NORMAL and players.is_empty() and branch in FrostBranch.IDS:
 		frost_branch = branch
 		selections[HOST_ID] = player_pick(Heroes.NIGHTWATCH, &"")

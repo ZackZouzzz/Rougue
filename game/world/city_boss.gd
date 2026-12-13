@@ -13,11 +13,10 @@ func effective_damage(damage: int) -> int:
 	return roundi(amount * 0.7) if armored else amount
 
 
-func advance_control(delta: float) -> bool:
+func advance_control(_delta: float) -> bool:
 	if not enraged and health * 2 <= max_health:
 		set_enraged(true)
 	if casting or status.stun_ticks > 0 or status.blind_ticks > 0:
-		_advance_hit_flash(delta)
 		return false
 	return true
 

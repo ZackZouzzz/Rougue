@@ -3,7 +3,9 @@ extends Node3D
 signal enemy_died(entity_id: int, ground_position: Vector3)
 signal reaction_triggered(id: StringName)
 signal shake_requested
+signal spell_cast(element: StringName)
 
+const Fx = preload("res://game/world/heroes/hero_fx.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const Chaser = preload("res://game/world/chaser.gd")
 const Projectile = preload("res://game/combat/straight_projectile.gd")
@@ -120,7 +122,7 @@ func record_reaction(id: StringName, title: String, point: Vector3, radius: floa
 
 func show_combat_ring(point: Vector3, radius: float, color: Color,
 		duration: float = 0.28, title: String = "", kind: StringName = &"ring") -> Array:
-	_draw_ring(point, radius, color, duration)
+	_draw_ring(point, radius, color, duration, kind)
 	if not title.is_empty():
 		_show_text(title, point, color, 43)
 	return _record_feedback(kind, point, Vector3.ZERO, radius, color, duration, title)
@@ -135,7 +137,7 @@ func replay_feedback(event: Array) -> void:
 	if event[1] == &"beam":
 		_draw_lightning(event[2], event[3], event[5], event[6])
 	else:
-		_draw_ring(event[2], event[4], event[5], event[6])
+		_draw_ring(event[2], event[4], event[5], event[6], event[1])
 		if not String(event[7]).is_empty():
 			_show_text(event[7], event[2], event[5], 43)
 			shake_requested.emit()
@@ -151,8 +153,11 @@ func _record_feedback(kind: StringName, from: Vector3, to: Vector3, radius: floa
 	return event
 
 
-func _draw_ring(point: Vector3, radius: float, color: Color, duration: float) -> Node3D:
+func _draw_ring(point: Vector3, radius: float, color: Color, duration: float, kind := &"ring") -> Node3D:
 	if DisplayServer.get_name() == "headless" or _effects.get_child_count() >= FEEDBACK_LIMIT:
+		return null
+	if kind == LANTERN_WAVE:
+		Fx.wave(_effects, point, radius, duration)
 		return null
 	if not _ring_meshes.has(color):
 		var mesh := TorusMesh.new()
@@ -179,18 +184,13 @@ func _draw_lightning(from: Vector3, to: Vector3, color: Color, duration: float) 
 	if DisplayServer.get_name() == "headless" or _effects.get_child_count() >= FEEDBACK_LIMIT:
 		return null
 	var horizontal := Vector3(to.x - from.x, 0.0, to.z - from.z)
-	var mesh := BoxMesh.new()
-	mesh.size = Vector3(0.052, 0.043, maxf(0.16, horizontal.length()))
-	mesh.material = _glow_material(color)
-	var beam := MeshInstance3D.new()
-	beam.mesh = mesh
-	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var beam := Fx.arc(_effects, maxf(0.16, horizontal.length()), 0.43, color)
 	beam.position = (from + to) * 0.5
 	beam.position.y = 0.25
 	beam.rotation.y = atan2(horizontal.x, horizontal.z)
-	_effects.add_child(beam)
+	var mat := beam.material_override as ShaderMaterial
 	var tween := beam.create_tween()
-	tween.tween_property(beam, "transparency", 1.0, duration)
+	tween.tween_method(func(t: float): mat.set_shader_parameter("power", t), 1.2, 0.0, duration)
 	tween.tween_callback(beam.queue_free)
 	return beam
 

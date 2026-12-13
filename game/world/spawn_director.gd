@@ -18,7 +18,7 @@ const ELITE_SCENE: PackedScene = preload("res://game/world/elite_brute.tscn")
 const BOSS_SCENE: PackedScene = preload("res://game/world/gatekeeper.tscn")
 const ARENA = preload("res://game/world/graybox_arena.gd")
 const SCENES := {
-	Config.CHASER: CHASER_SCENE, Config.CHARGER: CHARGER_SCENE, Config.SHOOTER: RANGED_SCENE,
+	Config.SHELL: preload("res://game/world/tide_shell.tscn"), Config.CHASER: CHASER_SCENE, Config.CHARGER: CHARGER_SCENE, Config.SHOOTER: RANGED_SCENE,
 	Config.BOMBER: BOMBER_SCENE, Config.ELITE: ELITE_SCENE, Config.GATEKEEPER: BOSS_SCENE,
 }
 const WALL_INSET := 0.55

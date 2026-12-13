@@ -1,0 +1,133 @@
+tidelan-1
+PASS | Everybody tries the same fixed equipment
+PASS | Teammate recall cancels guard
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide host finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Ice geometry replicated
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+tidelan-3
+PASS | Everybody tries the same fixed equipment
+PASS | Teammate recall cancels guard
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide host finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Ice geometry replicated
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+mixed
+PASS Everybody tries the same fixed equipment
+PASS Teammate recall cancels guard
+PASS Pause holds shield over five seconds
+PASS Retry clears trail and guard
+LAN tide host finished with 0 failure(s).
+Game process exit code = 0
+PASS Everybody tries the same fixed equipment
+PASS Shell and local frost hit counters replicated
+PASS Ice geometry replicated
+PASS Pause holds shield over five seconds
+PASS Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+party
+PASS | Guest marker visible before host decision
+PASS | Host route, personal loadout and shared seed
+PASS | Host down is not a team wipe
+PASS | Reached planned destination
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | Personal fork, progress and charm restored
+PASS | Host down is not a team wipe
+PASS | Reached planned destination
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | One choice per leg
+PASS | Personal fork, progress and charm restored
+PASS | Host down is not a team wipe
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Guest marker visible before host decision
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+PASS | Server rebuilt correct hero
+PASS | Server rebuilt correct hero
+PASS | Server rebuilt correct hero
+LAN expedition host finished with 0 failure(s).
+Game process exit code = 0
+PASS | Host route, personal loadout and shared seed
+PASS | Reached planned destination
+PASS | Departure during supply
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Host route, personal loadout and shared seed
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Host route, personal loadout and shared seed
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+PASS | Reached planned destination
+PASS | Personal fork, progress and charm restored
+PASS | Reached planned destination
+PASS | Win the City
+PASS | Local route stamp persisted
+PASS | Solo file untouched
+PASS | Host route, personal loadout and shared seed
+PASS | Same seed retry has fresh personal equipment
+LAN expedition guest finished with 0 failure(s).
+Game process exit code = 0
+netres
+CHARMS 1 guests exit 0
+CHARMS 3 guests exit 0
+TOWER 1 guests exit 0
+TOWER 3 guests exit 0
+CITY 1 guests exit 0
+CITY 3 guests exit 0
+SALT 1 guests exit 0
+SALT 3 guests exit 0
+MINE 1 guests exit 0
+PASS | Both host warning lengths end at the gallery wall on the guest
+MINE 3 guests exit 0
+PASS | Both host warning lengths end at the gallery wall on the guest
+PASS | Both host warning lengths end at the gallery wall on the guest
+PASS | Both host warning lengths end at the gallery wall on the guest
+FERRY 3 guests exit 0
+FULL 3 guests exit 0
+CARDS 1 guests exit 0
+CARDS 3 guests exit 0
+DIFFICULTY 3 guests exit 0

@@ -9,6 +9,8 @@ signal refracted(point: Vector3)
 const LampStation = preload("res://game/world/lamp_station.gd")
 const STATION_SCENE: PackedScene = preload("res://game/world/lamp_station.tscn")
 const Config = preload("res://game/content/combat_config.gd")
+const HeroRig = preload("res://game/world/heroes/hero_rig.gd")
+const Fx = preload("res://game/world/heroes/hero_fx.gd")
 
 const PLACE_RADIUS := 0.48
 const CARRY_PICKUP_BONUS := 0.48
@@ -18,7 +20,9 @@ const FLAME_HIT_RADIUS := 0.22
 @export var station_positions := PackedVector3Array([Vector3(3.65, 0.0, -0.85)])
 
 @onready var lamp: Node3D = $Lamp
+@onready var lantern: Node3D = $Lamp/Lantern
 @onready var field: MeshInstance3D = $Lamp/Field
+var _holder: HeroRig
 
 var stations: Array[LampStation] = []
 var station: LampStation
@@ -46,6 +50,12 @@ var charged_ticks: int:
 
 
 func _ready() -> void:
+	process_priority = 1
+	lantern.get_node("Frame").material_override = Fx.material(Fx.PIGMENT)
+	var glass := Fx.material(Fx.PIGMENT)
+	glass.set_shader_parameter("radiance", 0.96)
+	lantern.get_node("Glass").material_override = glass
+	Fx.glow(lantern, 1.0, Color("#ff932c")).position.y = 0.12
 	set_radius_bonus(0.0)
 	for index in station_positions.size():
 		var altar := STATION_SCENE.instantiate() as LampStation
@@ -56,6 +66,26 @@ func _ready() -> void:
 		stations.append(altar)
 		altar.update_display(required_ticks())
 	station = stations[0]
+
+
+func set_holder(rig: HeroRig) -> void:
+	if is_instance_valid(_holder) and _holder != rig:
+		_holder.holding = false
+	_holder = rig
+	if _holder != null:
+		_holder.holding = carrying
+
+
+func _process(_delta: float) -> void:
+	# Follow the animated hand without shifting the gameplay origin of the lamp or its field.
+	if carrying and is_instance_valid(_holder):
+		lantern.global_basis = Basis(Vector3.UP, _holder.global_rotation.y).scaled(Vector3.ONE * 0.92)
+		lantern.global_position = _holder.grip.global_position - Vector3.UP * 0.268
+	else:
+		var height := 0.04
+		if aligned:
+			height = 0.72 if lamp.position.distance_to(station.position) < 0.26 else 0.15
+		lantern.transform = Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * 1.32), Vector3.UP * height)
 
 
 func advance(player_position: Vector3, toggle_lamp: bool, participants: Array[Vector3] = [],
@@ -134,8 +164,7 @@ func set_radius_bonus(bonus: float) -> void:
 
 
 func update_field_display() -> void:
-	var factor := field_radius / (field.mesh as TorusMesh).outer_radius
-	field.scale = Vector3(factor, 1.0, factor)
+	field.scale = Vector3(field_radius, 1.0, field_radius)
 	field.visible = not carrying
 
 

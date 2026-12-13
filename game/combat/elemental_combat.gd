@@ -14,6 +14,8 @@ const WIND_AIM_RANGE := 6.0
 const RECALL_SLOW := 0.5
 const RELAY_COLOR := Color("#79eee8")
 
+const FrostWake = preload("res://game/combat/frost_wake.gd")
+var wake: FrostWake
 var cooldowns: Dictionary[StringName, float] = {}
 var frost_branch: StringName = &""
 var frost_rule: Dictionary = {}
@@ -40,6 +42,9 @@ func configure(owner: Node3D, objective: Lamp, progress: Progress, seed_value: i
 	_objective = objective
 	_progress = progress
 	_hero_id = hero_id
+	if hero_id == Heroes.TIDEKEEPER:
+		wake = FrostWake.new(owner)
+		cooldowns[Config.WAKE] = Config.WAKE_RULE.cooldown
 	_simple_mode = simple_mode
 	_rng.seed = hash([seed_value, &"combat"])
 
@@ -54,6 +59,8 @@ func advance(delta: float, origin: Vector3, enemies: Array[Node], auto_cast: boo
 	_enemies = enemies
 	_origin = origin
 	_advance_zones(delta)
+	if wake != null:
+		wake.sample(origin, auto_cast)
 	var rate := 1.0
 	if not _simple_mode and _objective.contains(origin):
 		rate += float(Config.lantern().insideCastSpeedBonus) + float(_progress.modifiers.get("insideCastSpeedBonus", 0.0))
@@ -64,6 +71,8 @@ func advance(delta: float, origin: Vector3, enemies: Array[Node], auto_cast: boo
 			cooldowns[id] = float(rule.cooldown)
 			if not cast(rule):
 				cooldowns[id] = 0.0
+	if wake != null:
+		wake.advance(enemies, _apply_spell)
 	# Movement has finished. Many simultaneous area hits can share the ground positions,
 	# but health and cover must be checked live, in the original enemy order.
 	if enemies.size() >= 64 and _owner.bolts.get_child_count() >= 32:
@@ -79,6 +88,12 @@ func advance(delta: float, origin: Vector3, enemies: Array[Node], auto_cast: boo
 
 
 func cast(rule: Dictionary) -> bool:
+	if rule.id == Config.WAKE:
+		if wake == null:
+			return false
+		wake.lay(_objective.contains(_origin))
+		_owner.spell_cast.emit(&"ICE")
+		return true
 	var challenge: bool = not frost_rule.is_empty() and rule.id == Config.ICE
 	if challenge:
 		rule = frost_rule
@@ -89,6 +104,7 @@ func cast(rule: Dictionary) -> bool:
 	var target := _nearest(_origin, reach, {}, Vector2.ZERO, kind == "CHAIN_LIGHTNING")
 	if target == null:
 		return false
+	_owner.spell_cast.emit(StringName(rule.element))
 	if _simple_mode:
 		var direction := _ground_direction(_origin, target.position)
 		if direction.is_zero_approx():
@@ -210,7 +226,8 @@ func _chain(rule: Dictionary, damage: float, target: Chaser, extra_jumps: int) -
 			remaining += int(rule.lanternBuff.bonusChainCount)
 		var critical := empowered and _rng.randf() < float(rule.lanternBuff.bonusCritChance)
 		var amount := damage * float(rule.lanternBuff.critMultiplier) if critical else damage
-		_owner.show_lightning(point, next_point, Color("#ffd166") if empowered else Color("#8ac7fc"))
+		var arc_color := Color("#c297ff") if _hero_id == Heroes.THUNDERCALLER else Color("#8ac7fc")
+		_owner.show_lightning(point, next_point, Color("#ffd166") if empowered else arc_color)
 		_apply_spell(rule, target, amount, empowered, critical, _progress.modifiers, point)
 		used[target.entity_id] = true
 		point = next_point
@@ -244,8 +261,11 @@ func _apply_spell(rule: Dictionary, enemy: Chaser, amount: float, empowered: boo
 					enemy.status.ignite(_ticks(float(rule.lanternBuff.burnDuration)), _ticks(1.0),
 						roundi(float(rule.lanternBuff.burnDamagePerSec)))
 			"ICE":
-				var slow := float(rule.lanternBuff.slowPercentOverride) if empowered else float(rule.slowPercent)
-				enemy.status.chill(_ticks(float(rule.slowDuration)), 1.0 - slow)
+				if wake != null:
+					wake.register_hit(enemy, rule.id)
+				if wake == null or enemy.config_id != Config.GATEKEEPER:
+					var slow := float(rule.lanternBuff.slowPercentOverride) if empowered else float(rule.slowPercent)
+					enemy.status.chill(_ticks(float(rule.slowDuration)), 1.0 - slow)
 			"WIND":
 				enemy.push_away_from(source, float(rule.knockbackForce))
 		enemy.update_status_marks()
