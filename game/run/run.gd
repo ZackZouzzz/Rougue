@@ -121,6 +121,8 @@ func _ready() -> void:
 	_director.set_run_seed(run_seed)
 	progression.set_run_seed(run_seed)
 	combat.configure(objective, progression, run_seed, _player.hero_id)
+	if setup.lone_lamp:
+		combat.elemental.set_frost_branch(setup.frost_branch)
 	combat.enemy_died.connect(_record_enemy_death)
 	combat.shake_requested.connect(_shake)
 	_director.hostile_shot_requested.connect(combat.launch_hostile_bolt)
@@ -381,6 +383,12 @@ func _advance_shake(delta: float) -> void:
 
 func remaining_seconds() -> int:
 	return maxi(0, time_limit_seconds - floori(float(elapsed_ticks) / Engine.physics_ticks_per_second))
+
+
+func boss_seconds() -> float:
+	if stats.boss_tick < 0:
+		return 0.0
+	return float(elapsed_ticks - stats.boss_tick) / Engine.physics_ticks_per_second
 
 
 func _finish(result: Outcome) -> void:

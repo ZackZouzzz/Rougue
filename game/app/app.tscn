@@ -257,6 +257,18 @@ mouse_default_cursor_shape = 2
 tooltip_text = "固定普通难度 · 火矢与霜针"
 text = "末段充能练习"
 
+[node name="Extras" type="HBoxContainer" parent="UI/MainMenu/Center/Actions"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="LoneLamp" type="Button" parent="UI/MainMenu/Center/Actions/Extras"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.62, 0.92, 0.99, 1)
+text = "矿道孤灯 · 普通挑战"
+
 [node name="RunHUD" type="Control" parent="UI"]
 visible = false
 layout_mode = 3

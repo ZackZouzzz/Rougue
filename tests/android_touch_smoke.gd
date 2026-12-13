@@ -166,8 +166,44 @@ func _verify() -> void:
 			await _wait_ticks(3)
 		_check(city_run.city.preview().is_empty() and city_run.objective.lit_count == 1, "Touch can change the second pick")
 
+	_tap_control(app.return_button)
+	await process_frame
+	await _touch_lone_lamp(app)
 	print("Android touch smoke finished with %d failure(s)." % _failures)
 	quit(1 if _failures else 0)
+
+
+func _touch_lone_lamp(app: Node) -> void:
+	_tap_control(app.challenge_button)
+	await process_frame
+	var picker = app.challenge_picker
+	_tap_control(picker.cards[2])
+	_tap_control(picker.confirm)
+	await _wait_ticks(4)
+	var run := app.active_run as Run
+	if not _check(run != null and run.setup.frost_branch == &"hail" and app.spells_label.text.contains("霰雨"),
+			"Touch starts Hail without editing a normal loadout"):
+		return
+	var seed_value := run.run_seed
+	var stick: Vector2 = app.touch_controls._move_center()
+	_touch(0, stick + Vector2.RIGHT * 57.0, true)
+	run.progression.grant_experience(run.progression.experience_needed())
+	await _wait_ticks(3)
+	_choose_card_with_touch(app)
+	await _wait_ticks(4)
+	_check(run.touch_movement.x > 0.7 and run.setup.frost_branch == &"hail"
+		and run.progression.level == 2, "Hail and held joystick survive upgrade")
+	_touch(0, stick, false)
+	run._finish(Run.Outcome.DEFEATED)
+	await process_frame
+	_tap_control(app.retry_button)
+	await process_frame
+	_tap_control(picker.cards[1])
+	_tap_control(picker.confirm)
+	await process_frame
+	var retry := app.active_run as Run
+	_check(retry.run_seed == seed_value and retry.setup.frost_branch == &"ice_shuttle"
+		and retry.progression.level == 1 and retry.touch_movement.is_zero_approx(), "Touch changes to Ice Shuttle on the same seed")
 
 
 func _choose_card_with_touch(app: Node) -> void:

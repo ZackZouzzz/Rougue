@@ -58,8 +58,9 @@ func _ready() -> void:
 
 
 func _build_lobby() -> void:
-	var menu_actions := app.main_menu.get_node("Center/Actions") as VBoxContainer
+	var menu_actions := app.main_menu.get_node("Center/Actions/Extras") as HBoxContainer
 	var entry := _button(menu_actions, "联机合作", _open)
+	entry.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	entry.custom_minimum_size.y = 44.0
 	var center := CenterContainer.new()
 	_lobby = center

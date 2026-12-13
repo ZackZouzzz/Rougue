@@ -7,6 +7,7 @@ const Mine = preload("res://game/world/mine_arena.gd")
 const Salt = preload("res://game/world/salt_arena.gd")
 
 var _lan_role := OS.get_environment("ROUGUE_LAN_ROLE")
+var _long_pause := OS.get_environment("ROUGUE_PAUSE_PROBE") == "1"
 var _expected_peers := maxi(1, int(OS.get_environment("ROUGUE_LAN_PEERS")))
 var _full := OS.get_environment("ROUGUE_LAN_FULL") == "1"
 var _disconnect := OS.get_environment("ROUGUE_LAN_DROP") == "1"
@@ -129,7 +130,11 @@ func _host_city(app: Node) -> bool:
 	if not await _until(func() -> bool: return run.boss.armored):
 		return _check(false, "Armor starts")
 	app._set_view(app.View.PAUSED)
-	await create_timer(0.45, true).timeout
+	var frozen := run.city.battle.elapsed
+	var tick := run.elapsed_ticks
+	await create_timer(5.6 if _long_pause else 0.45, true).timeout
+	_check(paused and run.boss.armored and run.elapsed_ticks == tick and run.city.battle.elapsed == frozen,
+		"Host holds the armored boss and battle clock")
 	app._resume()
 	run.combat._resolve_hit(run.boss, 50000)
 	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):
@@ -154,7 +159,7 @@ func _guest_city(app: Node) -> bool:
 	if not await _until(func() -> bool: return run.boss_spawned and paused and run.boss.armored):
 		return _check(false, "Receive paused workshop shield")
 	var frozen := run.city.battle.elapsed
-	await create_timer(0.16, true).timeout
+	await create_timer(5.1 if _long_pause else 0.16, true).timeout
 	_check(run.city.remaining == [2, 3] and run.objective.stations[3].locked and run.city.battle.elapsed == frozen,
 		"Guests share both active districts, the frozen warning and the closed inn")
 	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):
@@ -190,7 +195,7 @@ func _host_salt(app: Node) -> bool:
 	if not await _until(func() -> bool: return app._shown_offer > 0):
 		return _check(false, "Host opens the team upgrade during warning")
 	var frozen := run.salt.ticks_left
-	await create_timer(0.35, true).timeout
+	await create_timer(5.6 if _long_pause else 0.35, true).timeout
 	_check(run.salt.ticks_left == frozen, "Team selection freezes the warning on the host")
 	app._choose_upgrade(0)
 	if not await _until(func() -> bool: return north.submerged):
@@ -225,7 +230,7 @@ func _guest_salt(app: Node) -> bool:
 	if not await _until(func() -> bool: return app._shown_offer > 0):
 		return _check(false, "Guest sees a team upgrade")
 	frozen = run.salt.ticks_left
-	await create_timer(0.15, true).timeout
+	await create_timer(5.1 if _long_pause else 0.15, true).timeout
 	_check(run.salt.ticks_left == frozen and paused, "Guest card selection holds the same clock")
 	app._choose_upgrade(0)
 	var hz := Engine.physics_ticks_per_second
@@ -250,7 +255,8 @@ func _host_mine(app: Node) -> bool:
 	seed(8042)
 	app.lan._start_mine.pressed.emit()
 	var run := app.active_run as Run
-	if not _check(run.mine != null and run.level_id == RunSetup.MINE and run.enemy_count() == 3,
+	if not _check(run.mine != null and run.level_id == RunSetup.MINE and run.enemy_count() == 3
+			and not run.setup.lone_lamp and run.combat.elemental.frost_rule.is_empty(),
 		"The LAN map button starts the mine with one authored gallery pack"):
 		return false
 	run._director.enabled = false
@@ -303,6 +309,7 @@ func _guest_mine(app: Node) -> bool:
 		return _check(false, "Guest joins the mine")
 	var run := app.active_run as Run
 	_check(run.is_replica and run.level_id == RunSetup.MINE and run.mine != null
+		and not run.setup.lone_lamp and run.combat.elemental.frost_rule.is_empty()
 		and run.objective.stations[Mine.JUNCTION].display_name == "岔路灯" and run._player.hero_id == Heroes.NIGHTWATCH,
 		"The guest creates the correct graybox, lamps and roster")
 	_check(await _until(func() -> bool:

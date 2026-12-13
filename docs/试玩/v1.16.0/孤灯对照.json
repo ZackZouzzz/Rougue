@@ -1,0 +1,743 @@
+{
+  "orbit": [
+    {
+      "boss_seconds": 21.88,
+      "branch": "stock",
+      "casts": 54,
+      "hits": 108,
+      "hp": 0,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "DEFEATED",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_multicast"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 48.02,
+      "seed": 96127
+    },
+    {
+      "boss_seconds": 26.43,
+      "branch": "ice_shuttle",
+      "casts": 59,
+      "hits": 79,
+      "hp": 0,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "DEFEATED",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_multicast"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 52.57,
+      "seed": 96127
+    },
+    {
+      "boss_seconds": 27.55,
+      "branch": "hail",
+      "casts": 63,
+      "hits": 104,
+      "hp": 0,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "DEFEATED",
+      "picks": [
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 53.73,
+      "seed": 96127
+    },
+    {
+      "boss_seconds": 27.77,
+      "branch": "stock",
+      "casts": 68,
+      "hits": 158,
+      "hp": 8,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_split"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 54.65,
+      "seed": 3202
+    },
+    {
+      "boss_seconds": 29.53,
+      "branch": "ice_shuttle",
+      "casts": 70,
+      "hits": 95,
+      "hp": 4,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_split"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 56.42,
+      "seed": 3202
+    },
+    {
+      "boss_seconds": 27.07,
+      "branch": "hail",
+      "casts": 65,
+      "hits": 125,
+      "hp": 0,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "DEFEATED",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_split"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 53.25,
+      "seed": 3202
+    },
+    {
+      "boss_seconds": 20.42,
+      "branch": "stock",
+      "casts": 55,
+      "hits": 134,
+      "hp": 37,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_boomerang",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 46.5,
+      "seed": 713
+    },
+    {
+      "boss_seconds": 27.53,
+      "branch": "ice_shuttle",
+      "casts": 62,
+      "hits": 92,
+      "hp": 20,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_boomerang",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 53.68,
+      "seed": 713
+    },
+    {
+      "boss_seconds": 31.22,
+      "branch": "hail",
+      "casts": 68,
+      "hits": 170,
+      "hp": 0,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "DEFEATED",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_boomerang"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 57.4,
+      "seed": 713
+    },
+    {
+      "boss_seconds": 32.47,
+      "branch": "stock",
+      "casts": 65,
+      "hits": 140,
+      "hp": 0,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "DEFEATED",
+      "picks": [
+        "upg_split",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 58.43,
+      "seed": 8042
+    },
+    {
+      "boss_seconds": 32.58,
+      "branch": "ice_shuttle",
+      "casts": 65,
+      "hits": 80,
+      "hp": 0,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "DEFEATED",
+      "picks": [
+        "upg_split",
+        "upg_bright_lantern",
+        "upg_recall_nova"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 58.55,
+      "seed": 8042
+    },
+    {
+      "boss_seconds": 25.5,
+      "branch": "hail",
+      "casts": 57,
+      "hits": 123,
+      "hp": 0,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "DEFEATED",
+      "picks": [
+        "upg_split",
+        "upg_bright_lantern",
+        "upg_recall_nova"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 51.85,
+      "seed": 8042
+    },
+    {
+      "boss_seconds": 19.63,
+      "branch": "stock",
+      "casts": 56,
+      "hits": 115,
+      "hp": 23,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 46.03,
+      "seed": 142
+    },
+    {
+      "boss_seconds": 25.4,
+      "branch": "ice_shuttle",
+      "casts": 64,
+      "hits": 80,
+      "hp": 27,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 51.78,
+      "seed": 142
+    },
+    {
+      "boss_seconds": 29.6,
+      "branch": "hail",
+      "casts": 71,
+      "hits": 121,
+      "hp": 0,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "DEFEATED",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 55.78,
+      "seed": 142
+    }
+  ],
+  "play": [
+    {
+      "boss_seconds": 41.93,
+      "branch": "stock",
+      "casts": 76,
+      "damage": {
+        "charger": 28,
+        "chaser": 28,
+        "gatekeeper": 11,
+        "ranged_projectile": 15
+      },
+      "hits": 128,
+      "hp": 74,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_multicast"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 68.07,
+      "seed": 96127
+    },
+    {
+      "boss_seconds": 50.07,
+      "branch": "ice_shuttle",
+      "casts": 86,
+      "damage": {
+        "charger": 28,
+        "chaser": 28,
+        "gatekeeper": 11,
+        "ranged_projectile": 10
+      },
+      "hits": 94,
+      "hp": 79,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_multicast"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 76.2,
+      "seed": 96127
+    },
+    {
+      "boss_seconds": 66.98,
+      "branch": "hail",
+      "casts": 109,
+      "damage": {
+        "charger": 28,
+        "chaser": 36,
+        "gatekeeper": 33,
+        "ranged_projectile": 15
+      },
+      "hits": 195,
+      "hp": 56,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_multicast"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 93.17,
+      "seed": 96127
+    },
+    {
+      "boss_seconds": 29.77,
+      "branch": "stock",
+      "casts": 69,
+      "damage": {
+        "bomber": 9,
+        "charger": 14,
+        "chaser": 28,
+        "gatekeeper": 11,
+        "ranged_projectile": 10
+      },
+      "hits": 147,
+      "hp": 85,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_split"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 56.65,
+      "seed": 3202
+    },
+    {
+      "boss_seconds": 36.97,
+      "branch": "ice_shuttle",
+      "casts": 78,
+      "damage": {
+        "bomber": 9,
+        "charger": 14,
+        "chaser": 32,
+        "gatekeeper": 22,
+        "ranged_projectile": 10
+      },
+      "hits": 92,
+      "hp": 70,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_split"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 63.85,
+      "seed": 3202
+    },
+    {
+      "boss_seconds": 84.02,
+      "branch": "hail",
+      "casts": 140,
+      "damage": {
+        "bomber": 9,
+        "charger": 28,
+        "chaser": 56,
+        "gatekeeper": 29,
+        "ranged_projectile": 10
+      },
+      "hits": 301,
+      "hp": 40,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_split",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 110.2,
+      "seed": 3202
+    },
+    {
+      "boss_seconds": 17.73,
+      "branch": "stock",
+      "casts": 49,
+      "damage": {
+        "bomber": 9,
+        "charger": 7,
+        "chaser": 36,
+        "gatekeeper": 11,
+        "ranged_projectile": 10
+      },
+      "hits": 123,
+      "hp": 76,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_boomerang"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 43.82,
+      "seed": 713
+    },
+    {
+      "boss_seconds": 19.7,
+      "branch": "ice_shuttle",
+      "casts": 50,
+      "damage": {
+        "bomber": 9,
+        "charger": 14,
+        "chaser": 20,
+        "gatekeeper": 11
+      },
+      "hits": 72,
+      "hp": 89,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_boomerang"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 45.85,
+      "seed": 713
+    },
+    {
+      "boss_seconds": 30.2,
+      "branch": "hail",
+      "casts": 67,
+      "damage": {
+        "bomber": 9,
+        "charger": 21,
+        "chaser": 40,
+        "gatekeeper": 22
+      },
+      "hits": 168,
+      "hp": 78,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_boomerang",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 56.38,
+      "seed": 713
+    },
+    {
+      "boss_seconds": 35.33,
+      "branch": "stock",
+      "casts": 69,
+      "damage": {
+        "bomber": 18,
+        "charger": 14,
+        "chaser": 32,
+        "gatekeeper": 22,
+        "ranged_projectile": 10
+      },
+      "hits": 138,
+      "hp": 68,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_split",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 61.3,
+      "seed": 8042
+    },
+    {
+      "boss_seconds": 32.9,
+      "branch": "ice_shuttle",
+      "casts": 65,
+      "damage": {
+        "bomber": 18,
+        "charger": 14,
+        "chaser": 28,
+        "gatekeeper": 22,
+        "ranged_projectile": 5
+      },
+      "hits": 76,
+      "hp": 73,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_split",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 58.87,
+      "seed": 8042
+    },
+    {
+      "boss_seconds": 77.2,
+      "branch": "hail",
+      "casts": 120,
+      "damage": {
+        "bomber": 18,
+        "charger": 14,
+        "chaser": 52,
+        "gatekeeper": 33,
+        "ranged_projectile": 5
+      },
+      "hits": 241,
+      "hp": 50,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_split",
+        "upg_bright_lantern",
+        "upg_recall_nova"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 103.55,
+      "seed": 8042
+    },
+    {
+      "boss_seconds": 25.8,
+      "branch": "stock",
+      "casts": 64,
+      "damage": {
+        "bomber": 9,
+        "charger": 14,
+        "chaser": 28,
+        "gatekeeper": 11,
+        "ranged_projectile": 15
+      },
+      "hits": 123,
+      "hp": 79,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 52.2,
+      "seed": 142
+    },
+    {
+      "boss_seconds": 18.93,
+      "branch": "ice_shuttle",
+      "casts": 53,
+      "damage": {
+        "bomber": 9,
+        "charger": 7,
+        "chaser": 24,
+        "gatekeeper": 11,
+        "ranged_projectile": 15
+      },
+      "hits": 65,
+      "hp": 80,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 45.32,
+      "seed": 142
+    },
+    {
+      "boss_seconds": 92.45,
+      "branch": "hail",
+      "casts": 158,
+      "damage": {
+        "bomber": 9,
+        "charger": 21,
+        "chaser": 52,
+        "gatekeeper": 11,
+        "ranged_projectile": 15
+      },
+      "hits": 261,
+      "hp": 60,
+      "junction": 1,
+      "lamps": 3,
+      "outcome": "WON",
+      "picks": [
+        "upg_bright_lantern",
+        "upg_bright_lantern",
+        "upg_bright_lantern"
+      ],
+      "placed": [
+        0,
+        1,
+        2
+      ],
+      "seconds": 118.63,
+      "seed": 142
+    }
+  ]
+}

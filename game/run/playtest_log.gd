@@ -27,6 +27,12 @@ static func write(run: Run, profile_path: String) -> bool:
 	var outcome: String = "LEFT" if run.outcome == Run.Outcome.ACTIVE else Run.Outcome.keys()[run.outcome]
 	return file.store_line(JSON.stringify({
 		"level_id": run.setup.level_id,
+		"mode": "lone_lamp" if run.setup.lone_lamp else "standard",
+		"frost_branch": run.setup.frost_branch,
+		"challenge_casts": run.combat.elemental.frost_casts,
+		"challenge_hits": run.combat.elemental.frost_hits,
+		"boss_seconds": run.boss_seconds(),
+		"remaining_hp": run.health.current_health,
 		"difficulty_id": run.setup.difficulty_id,
 		"seed": run.run_seed,
 		"rechallenge": run.setup.is_rechallenge,

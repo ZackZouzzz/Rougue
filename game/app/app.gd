@@ -35,13 +35,17 @@ const LanSession = preload("res://game/app/lan_session.gd")
 const LoadoutPicker = preload("res://game/app/loadout_picker.gd")
 const PlaytestLog = preload("res://game/run/playtest_log.gd")
 const CombatCues = preload("res://game/app/combat_cues.gd")
+const LoneLampPicker = preload("res://game/app/lone_lamp_picker.gd")
+const Branch = preload("res://game/content/frost_branch.gd")
 
-enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP }
+enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP, CHALLENGE }
 
 @onready var run_container: Node3D = $RunContainer
 @onready var main_menu: Control = $UI/MainMenu
 @onready var start_button: Button = $UI/MainMenu/Center/Actions/Start
 @onready var practice_button: Button = $UI/MainMenu/Center/Actions/Practice
+@onready var challenge_button: Button = $UI/MainMenu/Center/Actions/Extras/LoneLamp
+var challenge_picker := LoneLampPicker.new()
 @onready var full_button: Button = $UI/MainMenu/Center/Actions/FullLevel
 @onready var ferry_button: Button = $UI/MainMenu/Center/Actions/Routes/Ferry
 @onready var mine_button: Button = $UI/MainMenu/Center/Actions/Routes/Mine
@@ -115,6 +119,12 @@ func _ready() -> void:
 	menu_loadout.selection_changed.connect(_save_loadout)
 	start_button.pressed.connect(_start_local.bind(RunSetup.TRIAL))
 	practice_button.pressed.connect(_start_local.bind(RunSetup.PRACTICE))
+	challenge_button.pressed.connect(_open_challenge)
+	challenge_picker.theme = main_menu.theme
+	$UI.add_child(challenge_picker)
+	challenge_picker.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	challenge_picker.confirmed.connect(_start_challenge)
+	challenge_picker.cancelled.connect(_close_challenge)
 	full_button.pressed.connect(_start_local.bind(RunSetup.WASTELAND))
 	ferry_button.pressed.connect(_start_local.bind(RunSetup.FERRY))
 	mine_button.pressed.connect(_start_local.bind(RunSetup.MINE))
@@ -217,6 +227,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _view == View.CHALLENGE and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_close_challenge()
+		return
 	if active_run == null:
 		return
 	if _view == View.RETRY_SETUP and event.is_action_pressed(&"pause"):
@@ -247,6 +261,31 @@ func _toggle_lamp() -> void:
 			lan.request_lamp()
 		else:
 			active_run.request_lamp_toggle()
+
+
+func _open_challenge() -> void:
+	_set_view(View.CHALLENGE)
+	if active_run == null:
+		challenge_picker.open(Branch.STOCK, -1)
+	else:
+		challenge_picker.open(active_run.setup.frost_branch, active_run.run_seed)
+
+
+func _close_challenge() -> void:
+	_set_view(View.MENU if active_run == null else View.RESULTS)
+	if active_run == null:
+		challenge_button.grab_focus()
+
+
+func _start_challenge(branch: StringName) -> void:
+	if _view != View.CHALLENGE or branch not in Branch.IDS:
+		return
+	var replay := active_run != null
+	var seed_value := active_run.run_seed if replay else -1
+	var setup := RunSetup.new(RunSetup.MINE, seed_value, {}, Config.NORMAL, branch)
+	setup.is_rechallenge = replay
+	_unload_run()
+	_start_run(setup)
 
 
 func _start_local(level_id: StringName) -> void:
@@ -373,11 +412,17 @@ func _restart_run() -> void:
 		lan.start_match(setup.level_id)
 		return
 	_unload_run()
-	_start_run(RunSetup.new(setup.level_id, -1, setup.selections, setup.difficulty_id))
+	if setup.lone_lamp:
+		_start_run(RunSetup.new(RunSetup.MINE, -1, {}, Config.NORMAL, setup.frost_branch))
+	else:
+		_start_run(RunSetup.new(setup.level_id, -1, setup.selections, setup.difficulty_id))
 
 
 func _open_retry() -> void:
 	if _view != View.RESULTS or active_run.practice:
+		return
+	if active_run.setup.lone_lamp:
+		_open_challenge()
 		return
 	if active_run.setup.difficulty_id != Config.EASY:
 		var pick := active_run.setup.selection_for(active_run.local_peer_id)
@@ -440,9 +485,11 @@ func _set_view(view: View) -> void:
 	var editing_retry := view == View.RETRY_SETUP
 	var easy := active_run != null and active_run.setup.difficulty_id == Config.EASY
 	var show_overlay := view in [View.PAUSED, View.RESULTS, View.RETRY_SETUP]
-	get_tree().paused = show_overlay or view == View.UPGRADING
-	main_menu.visible = view == View.MENU
-	run_hud.visible = view != View.MENU
+	get_tree().paused = show_overlay or view in [View.UPGRADING, View.CHALLENGE]
+	main_menu.visible = view in [View.MENU, View.CHALLENGE]
+	$UI/MainMenu/Center.visible = view == View.MENU
+	challenge_picker.visible = view == View.CHALLENGE
+	run_hud.visible = not main_menu.visible
 	var guest := lan != null and lan.guest
 	pause_button.visible = view == View.PLAYING and not guest
 	return_button.visible = view == View.PLAYING
@@ -454,6 +501,7 @@ func _set_view(view: View) -> void:
 	restart_button.text = "重新开始 · 新种子" if view == View.RESULTS and not active_run.practice else "重新开始"
 	overlay_summary.visible = view == View.RESULTS
 	retry_button.visible = view == View.RESULTS and not active_run.practice
+	retry_button.text = "同种子换分支" if active_run != null and active_run.setup.lone_lamp else "同种子再挑战"
 	retry_details.visible = retry_button.visible or editing_retry
 	retry_loadout.visible = editing_retry and not easy
 	retry_loadout.set_editable(not _retry_waiting)
@@ -533,7 +581,11 @@ func _on_finished(result: Run.Outcome) -> void:
 			overlay_summary.text += "\n点亮灯台  %d / %d" % [
 				active_run.objective.lit_count, active_run.objective.stations.size()]
 		overlay_summary.text += "\n" + _spell_summary()
-		if not active_run.simple_mode:
+		if active_run.setup.lone_lamp:
+			var boss_time := "%.1f 秒" % active_run.boss_seconds() if active_run.boss_spawned else "未进入"
+			overlay_summary.text += "\n命中 %d 次 · 首领战 %s · 生命 %d" % [
+				active_run.combat.elemental.frost_hits, boss_time, active_run.health.current_health]
+		elif not active_run.simple_mode:
 			overlay_summary.text += "\n元素反应  %d" % active_run.combat.reaction_count
 		if result == Run.Outcome.DEFEATED:
 			var sources := {&"city": "长夜司灯官与城区机关", &"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
@@ -904,6 +956,10 @@ func _update_ability_hint(required: int) -> void:
 		if not active_run.progression.has_projectile():
 			ability_hint.text = ("把灯放在两群敌人之间 · 闪电链可借灯芯中继" if active_run.objective.carrying
 				else "灯芯中继 · 闪电链断开时可跳到灯的另一侧")
+		elif not gallery_lit and active_run.setup.frost_branch == Branch.SHUTTLE:
+			ability_hint.text = "冰梭 · 沿矿轨把追兵排成一线"
+		elif not gallery_lit and active_run.setup.frost_branch == Branch.HAIL:
+			ability_hint.text = "霰雨 · 拉开距离让扇面覆盖两翼"
 		elif not gallery_lit:
 			ability_hint.text = ("沿矿轨把追兵排成一线 · 霜针可穿透" if active_run.progression.spell_level(Config.ICE) > 0
 				else "点亮长廊灯 · 解锁本局圣光折射")
@@ -1041,6 +1097,8 @@ func _update_spells() -> void:
 
 
 func _spell_summary() -> String:
+	if active_run.setup.lone_lamp:
+		return "孤灯  ·  巡夜人  ·  霜针 / " + Branch.NAMES[active_run.setup.frost_branch]
 	if active_run.setup.difficulty_id == Config.EASY:
 		return "守灯人  ·  小火球"
 	var progress := active_run.progression

@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Config = preload("res://game/content/combat_config.gd")
+const FrostBranch = preload("res://game/content/frost_branch.gd")
 const Bolt = preload("res://game/combat/configured_bolt.gd")
 const Chaser = preload("res://game/world/chaser.gd")
 const Lamp = preload("res://game/world/lamp_objective.gd")
@@ -13,6 +14,10 @@ const RECALL_SLOW := 0.5
 const RELAY_COLOR := Color("#79eee8")
 
 var cooldowns: Dictionary[StringName, float] = {}
+var frost_branch: StringName = &""
+var frost_rule: Dictionary = {}
+var frost_casts := 0
+var frost_hits := 0
 var _owner: Node3D
 var _objective: Lamp
 var _progress: Progress
@@ -33,6 +38,11 @@ func configure(owner: Node3D, objective: Lamp, progress: Progress, seed_value: i
 	_hero_id = hero_id
 	_simple_mode = simple_mode
 	_rng.seed = hash([seed_value, &"combat"])
+
+
+func set_frost_branch(id: StringName) -> void:
+	frost_branch = id
+	frost_rule = FrostBranch.rule(id)
 
 
 func advance(delta: float, origin: Vector3, enemies: Array[Node], auto_cast: bool,
@@ -65,6 +75,9 @@ func advance(delta: float, origin: Vector3, enemies: Array[Node], auto_cast: boo
 
 
 func cast(rule: Dictionary) -> bool:
+	var challenge: bool = not frost_rule.is_empty() and rule.id == Config.ICE
+	if challenge:
+		rule = frost_rule
 	var kind: String = rule.attackType
 	var reach := float(rule.get("searchRadius", rule.get("range", Bolt.DEFAULT_REACH)))
 	if kind == "SPIRAL_PROJECTILE":
@@ -79,6 +92,8 @@ func cast(rule: Dictionary) -> bool:
 		spawn_bolt(rule, {}, float(rule.baseDamage), _origin + SHOT_HEIGHT, direction, false, false)
 		return true
 	var mods := _progress.modifiers.duplicate()
+	if challenge:
+		frost_casts += 1
 	var damage := float(rule.baseDamage) * (1.0 + float(mods.get("damageMultiplierDelta", 0.0)))
 	var count := int(rule.projectileCount) + int(mods.get("bonusProjectileCount", 0))
 	if kind == "CHAIN_LIGHTNING":
@@ -96,7 +111,9 @@ func cast(rule: Dictionary) -> bool:
 		heading = Vector3.FORWARD
 	for index in count:
 		var spread := (index - (count - 1) * 0.5) * deg_to_rad(MULTICAST_SPREAD)
-		if may_refract and index == count / 2:
+		if challenge and frost_branch == FrostBranch.HAIL:
+			spread = FrostBranch.hail_angle(index)
+		elif may_refract and index == count / 2:
 			spread = 0.0
 		spawn_bolt(rule, mods, damage, _origin + SHOT_HEIGHT, heading.rotated(Vector3.UP, spread), may_refract)
 	return true
@@ -107,11 +124,15 @@ func spawn_bolt(rule: Dictionary, mods: Dictionary, amount: float, origin: Vecto
 	var scene: PackedScene = _owner.projectile_scene(StringName(rule.element))
 	var bolt := scene.instantiate() as Bolt
 	bolt.configure(rule, mods, amount, origin, heading, may_refract, may_split)
+	if frost_branch == FrostBranch.SHUTTLE and rule.id == Config.ICE:
+		bolt.scale = Vector3(1.35, 1.35, 1.8)
 	_owner.bolts.add_child(bolt)
 	return bolt
 
 
 func _on_bolt_hit(bolt: Bolt, target: Chaser, point: Vector3) -> void:
+	if not frost_rule.is_empty() and bolt.rule.id == Config.ICE:
+		frost_hits += 1
 	if _simple_mode:
 		_owner._resolve_hit(target, maxi(1, roundi(bolt.hit_damage)), true)
 		return

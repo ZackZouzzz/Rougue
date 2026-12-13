@@ -2,6 +2,7 @@ extends RefCounted
 
 const Heroes = preload("res://game/content/hero_catalog.gd")
 const Config = preload("res://game/content/combat_config.gd")
+const FrostBranch = preload("res://game/content/frost_branch.gd")
 const WASTELAND := &"wasteland"
 const FERRY := &"ferry"
 const MINE := &"mine"
@@ -18,13 +19,21 @@ var seed: int
 var difficulty_id: StringName
 var selections: Dictionary[int, Dictionary] = {}
 var is_rechallenge := false
+var frost_branch: StringName = &""
+var lone_lamp: bool:
+	get:
+		return frost_branch != &""
 
 
 func _init(level: StringName = TRIAL, run_seed: int = -1, players: Dictionary = {},
-		difficulty: StringName = Config.NORMAL) -> void:
+		difficulty: StringName = Config.NORMAL, branch: StringName = &"") -> void:
 	level_id = level
 	seed = run_seed
 	difficulty_id = Config.NORMAL if level == PRACTICE else Config.normalize_difficulty(difficulty)
+	if level == MINE and difficulty == Config.NORMAL and players.is_empty() and branch in FrostBranch.IDS:
+		frost_branch = branch
+		selections[HOST_ID] = player_pick(Heroes.NIGHTWATCH, &"")
+		return
 	var peer_ids := players.keys()
 	peer_ids.sort()
 	for id in peer_ids:
