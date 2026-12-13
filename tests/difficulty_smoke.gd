@@ -128,9 +128,14 @@ func _verify_easy_battle(run: Run) -> void:
 	await _wait_ticks(ceili(2.0 * cooldown * Engine.physics_ticks_per_second))
 	run.combat.auto_cast = false
 	_check(not is_instance_valid(target) and run.defeated_count == 1 and run.progression.experience == 0
-		and current_scene.ability_hint.text.contains("经验晶体"), "The first defeat teaches the nearby crystal pickup")
+		and current_scene.ability_hint.text.contains("按空格收灯"), "A misplaced lamp gets a recovery prompt")
+	run.request_lamp_toggle()
+	await _wait_ticks(3)
+	_check(current_scene.ability_hint.text.contains("经验晶体") and current_scene.guide_arrow.visible,
+		"Recalling the lamp reveals the nearby crystal pickup")
 	await _hold_keys([KEY_D], 34)
-	_check(run.progression.experience == 2, "Walking to the first crystal awards the beginner's experience boost")
+	_check(run.progression.experience == 2 and not current_scene.guide_arrow.visible
+		and current_scene.ability_hint.text.contains("还差 1 点升级"), "First pickup shows the remaining XP")
 
 	var waves: Array = []
 	run.lantern_pulse.connect(func(event: Array) -> void: waves.append(event))
@@ -157,10 +162,10 @@ func _verify_easy_battle(run: Run) -> void:
 func _verify_easy_charge(app: Node, run: Run) -> void:
 	await _clear_enemies(run._director)
 	var station := run.objective.station
-	run.request_lamp_toggle()
 	run._player.position = station.position
 	await _wait_ticks(3)
-	_check(app.ability_hint.text.contains("放灯后留在金圈内充能"), "Easy explains when to place the lamp at a beacon")
+	_check(app.ability_hint.text.contains("按空格放灯") and not app.objective_hint.visible,
+		"Easy explains when to place the lamp at a beacon")
 	run.request_lamp_toggle()
 	await _wait_ticks(8)
 	var guards := run._director.get_children()
@@ -189,7 +194,8 @@ func _verify_easy_replay(app: Node, run: Run) -> void:
 	await process_frame
 	var retry := app.active_run as Run
 	_check(retry != run and retry.setup.is_rechallenge and retry.setup.difficulty_id == BattleConfig.EASY
-		and retry.run_seed == seed_value and retry.progression.equipped_spells() == [BattleConfig.FIRE],
+		and retry.run_seed == seed_value and retry.progression.equipped_spells() == [BattleConfig.FIRE]
+		and app.ability_hint.text.contains("WASD") and not app.guide_arrow.visible,
 		"Easy rechallenge keeps the trial, exact seed and difficulty")
 	_click_button(app.pause_button)
 	await process_frame
@@ -197,7 +203,8 @@ func _verify_easy_replay(app: Node, run: Run) -> void:
 	await process_frame
 	var restart := app.active_run as Run
 	_check(restart.setup.difficulty_id == BattleConfig.EASY and restart.run_seed != seed_value
-		and restart.setup.level_id == RunSetup.TRIAL and not restart.setup.is_rechallenge,
+		and restart.setup.level_id == RunSetup.TRIAL and not restart.setup.is_rechallenge
+		and app.ability_hint.text.contains("WASD") and not app.objective_bar.visible,
 		"Regular restart keeps the level and Easy rules with a new seed")
 	_click_button(app.return_button)
 	await process_frame

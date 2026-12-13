@@ -4,6 +4,7 @@ signal guards_requested(station_position: Vector3, station_number: int)
 signal halfway_reached(lamp_position: Vector3)
 signal recalled(previous_position: Vector3)
 signal station_lit(station: LampStation)
+signal refracted(point: Vector3)
 
 const LampStation = preload("res://game/world/lamp_station.gd")
 const STATION_SCENE: PackedScene = preload("res://game/world/lamp_station.tscn")
@@ -27,6 +28,7 @@ var near_station := false
 var field_radius := 0.0
 var _time_ticks := 0
 var _next_refract_tick := 0
+var placement_refracted := false
 var aligned := false
 var lit_count := 0
 var first_charge_station := 0
@@ -61,6 +63,7 @@ func advance(player_position: Vector3, toggle_lamp: bool, participants: Array[Ve
 	var was_charging := charging
 	_time_ticks += 1
 	if toggle_lamp:
+		placement_refracted = false
 		carrying = not carrying
 		if carrying:
 			recalled.emit(lamp.position)
@@ -99,6 +102,7 @@ func advance(player_position: Vector3, toggle_lamp: bool, participants: Array[Ve
 
 func drop_carried_lamp(point: Vector3) -> void:
 	if carrying:
+		placement_refracted = false
 		carrying = false
 		lamp.position = point
 		_update_placement(point)
@@ -153,6 +157,8 @@ func try_refract() -> bool:
 	if carrying or _time_ticks < _next_refract_tick:
 		return false
 	_next_refract_tick = _time_ticks + ceili(float(Config.lantern().refractCooldown) * Engine.physics_ticks_per_second)
+	placement_refracted = true
+	refracted.emit(lamp.position)
 	return true
 
 

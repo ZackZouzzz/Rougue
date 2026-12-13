@@ -17,6 +17,7 @@ var _owner: Node3D
 var _objective: Lamp
 var _progress: Progress
 var _enemies: Array[Node] = []
+var _ground_points := PackedVector2Array()
 var _zones: Array[Dictionary] = []
 var _origin := Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
@@ -49,9 +50,18 @@ func advance(delta: float, origin: Vector3, enemies: Array[Node], auto_cast: boo
 			cooldowns[id] = float(rule.cooldown)
 			if not cast(rule):
 				cooldowns[id] = 0.0
+	# Movement has finished. Many simultaneous area hits can share the ground positions,
+	# but health and cover must be checked live, in the original enemy order.
+	if enemies.size() >= 64 and _owner.bolts.get_child_count() >= 32:
+		_ground_points.resize(enemies.size())
+		for index in enemies.size():
+			var enemy := enemies[index] as Chaser
+			var point := enemy.position
+			_ground_points[index] = Vector2(point.x, point.z)
 	for bolt: Node3D in _owner.bolts.get_children():
 		if bolt is Bolt and not bolt.is_queued_for_deletion():
 			bolt.step(delta, origin, _objective, enemies, query, _on_bolt_hit, _refract, not _simple_mode)
+	_ground_points.clear()
 
 
 func cast(rule: Dictionary) -> bool:
@@ -59,7 +69,7 @@ func cast(rule: Dictionary) -> bool:
 	var reach := float(rule.get("searchRadius", rule.get("range", Bolt.DEFAULT_REACH)))
 	if kind == "SPIRAL_PROJECTILE":
 		reach = WIND_AIM_RANGE
-	var target := _nearest(_origin, reach, {})
+	var target := _nearest(_origin, reach, {}, Vector2.ZERO, kind == "CHAIN_LIGHTNING")
 	if target == null:
 		return false
 	if _simple_mode:
@@ -95,10 +105,7 @@ func cast(rule: Dictionary) -> bool:
 func spawn_bolt(rule: Dictionary, mods: Dictionary, amount: float, origin: Vector3, heading: Vector3,
 		may_refract: bool, may_split: bool = true) -> Bolt:
 	var scene: PackedScene = _owner.projectile_scene(StringName(rule.element))
-	var node := scene.instantiate() as Node3D
-	if not node is Bolt:
-		node.set_script(Bolt)
-	var bolt := node as Bolt
+	var bolt := scene.instantiate() as Bolt
 	bolt.configure(rule, mods, amount, origin, heading, may_refract, may_split)
 	_owner.bolts.add_child(bolt)
 	return bolt
@@ -144,7 +151,7 @@ func _refract(bolt: Bolt) -> void:
 	var count := int(bolt.modifiers.refractDirections)
 	var damage := bolt.hit_damage * float(bolt.modifiers.refractDamageRatio)
 	var center := _objective.lamp.position
-	_owner.show_combat_ring(center, 0.8, Color("#ffd166"))
+	_owner.show_combat_ring(center, 0.8, Color("#ffd166"), 0.28, "圣光折射", &"refraction")
 	for index in count:
 		var direction := bolt._direction.rotated(Vector3.UP, TAU * index / count)
 		var fragment := spawn_bolt(bolt.rule, bolt.modifiers, damage, center + SHOT_HEIGHT, direction, false, false)
@@ -173,12 +180,12 @@ func _chain(rule: Dictionary, damage: float, target: Chaser, extra_jumps: int) -
 		remaining -= 1
 		if remaining == 0:
 			break
-		target = _nearest(point, radius, used)
+		target = _nearest(point, radius, used, Vector2.ZERO, true)
 		if target == null and relay_available:
 			var lamp := _objective.lamp.position
 			var through_lamp := Vector2(lamp.x - point.x, lamp.z - point.z)
 			if through_lamp.length_squared() <= radius * radius:
-				target = _nearest(lamp, radius, used, through_lamp)
+				target = _nearest(lamp, radius, used, through_lamp, true)
 				if target != null:
 					_owner.show_lightning(point, lamp, RELAY_COLOR)
 					_owner.show_combat_ring(lamp, 0.65, RELAY_COLOR, 0.32, "灯芯中继")
@@ -293,7 +300,8 @@ func recall(point: Vector3, enemies: Array[Node]) -> void:
 		enemy.status.chill(_ticks(float(mods.novaSlowDuration)), 1.0 - RECALL_SLOW)
 
 
-func _nearest(origin: Vector3, radius: float, used: Dictionary, forward: Vector2 = Vector2.ZERO) -> Chaser:
+func _nearest(origin: Vector3, radius: float, used: Dictionary, forward: Vector2,
+		respect_cover: bool) -> Chaser:
 	var best: Chaser
 	var nearest := radius * radius
 	var one_side := not forward.is_zero_approx()
@@ -304,6 +312,8 @@ func _nearest(origin: Vector3, radius: float, used: Dictionary, forward: Vector2
 		var distance := offset.length_squared()
 		if distance > nearest or (one_side and offset.dot(forward) <= 0.0):
 			continue
+		if respect_cover and enemy.blocks_spell_from(origin):
+			continue
 		if best == null or distance < nearest or enemy.entity_id < best.entity_id:
 			best = enemy
 			nearest = distance
@@ -313,8 +323,18 @@ func _nearest(origin: Vector3, radius: float, used: Dictionary, forward: Vector2
 func _nearby(point: Vector3, radius: float) -> Array[Chaser]:
 	var result: Array[Chaser] = []
 	var radius_squared := radius * radius
+	if not _ground_points.is_empty():
+		var center := Vector2(point.x, point.z)
+		for index in _ground_points.size():
+			if center.distance_squared_to(_ground_points[index]) > radius_squared:
+				continue
+			var enemy := _enemies[index] as Chaser
+			if enemy.health > 0 and not enemy.blocks_spell_from(point):
+				result.append(enemy)
+		return result
 	for enemy: Chaser in _enemies:
-		if enemy.health > 0 and _ground_distance(point, enemy.position) <= radius_squared:
+		if (enemy.health > 0 and _ground_distance(point, enemy.position) <= radius_squared
+				and not enemy.blocks_spell_from(point)):
 			result.append(enemy)
 	return result
 

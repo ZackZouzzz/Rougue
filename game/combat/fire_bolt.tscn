@@ -1,6 +1,6 @@
 [gd_scene load_steps=6 format=3]
 
-[ext_resource type="Script" path="res://game/combat/straight_projectile.gd" id="1"]
+[ext_resource type="Script" path="res://game/combat/configured_bolt.gd" id="1"]
 
 [sub_resource type="StandardMaterial3D" id="Flame"]
 shading_mode = 0

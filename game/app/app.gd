@@ -3,16 +3,19 @@ extends Node
 const RUN_SCENE: PackedScene = preload("res://game/run/run.tscn")
 const FULL_RUN_SCENE: PackedScene = preload("res://game/run/full_run.tscn")
 const FERRY_RUN_SCENE: PackedScene = preload("res://game/run/ferry_run.tscn")
+const MINE_RUN_SCENE: PackedScene = preload("res://game/run/mine_run.tscn")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const LEVEL_SCENES := {
 	RunSetup.WASTELAND: FULL_RUN_SCENE,
 	RunSetup.FERRY: FERRY_RUN_SCENE,
+	RunSetup.MINE: MINE_RUN_SCENE,
 }
 const Run = preload("res://game/run/run.gd")
 const Progression = preload("res://game/progression/run_progression.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const Heroes = preload("res://game/content/hero_catalog.gd")
 const RARITY_LABELS := {"COMMON": "普通", "RARE": "稀有", "EPIC": "史诗"}
+const RARITY_COLORS := {"COMMON": Color("#e0f1ec"), "RARE": Color("#a5dbff"), "EPIC": Color("#e3bdff")}
 const DIFFICULTY_HINTS := {
 	Config.EASY: "小火球自动攻击，怪物更少、移动更慢",
 	Config.NORMAL: "适合熟悉移动和阵灯后挑战",
@@ -24,6 +27,7 @@ const PlayerProfile = preload("res://game/progression/player_profile.gd")
 const LanSession = preload("res://game/app/lan_session.gd")
 const LoadoutPicker = preload("res://game/app/loadout_picker.gd")
 const PlaytestLog = preload("res://game/run/playtest_log.gd")
+const CombatCues = preload("res://game/app/combat_cues.gd")
 
 enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP }
 
@@ -32,11 +36,15 @@ enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP }
 @onready var start_button: Button = $UI/MainMenu/Center/Actions/Start
 @onready var practice_button: Button = $UI/MainMenu/Center/Actions/Practice
 @onready var full_button: Button = $UI/MainMenu/Center/Actions/FullLevel
-@onready var ferry_button: Button = $UI/MainMenu/Center/Actions/Ferry
+@onready var ferry_button: Button = $UI/MainMenu/Center/Actions/Routes/Ferry
+@onready var mine_button: Button = $UI/MainMenu/Center/Actions/Routes/Mine
 @onready var difficulty_menu: OptionButton = $UI/MainMenu/Center/Actions/Difficulty
 @onready var easy_gear: Label = $UI/MainMenu/Center/Actions/EasyGear
 @onready var menu_loadout: LoadoutPicker = $UI/MainMenu/Center/Actions/Loadout
 @onready var run_hud: Control = $UI/RunHUD
+@onready var guide_arrow: Polygon2D = $UI/RunHUD/GuideArrow
+@onready var arrow_tip: Polygon2D = $UI/RunHUD/GuideArrow/Tip
+@onready var controls_hint: Label = $UI/RunHUD/Margin/Row/ControlsHint
 @onready var return_button: Button = $UI/RunHUD/Margin/Row/ReturnToMenu
 @onready var health_bar: ProgressBar = $UI/RunHUD/Margin/Row/Health/Bar
 @onready var health_label: Label = $UI/RunHUD/Margin/Row/Health/Status
@@ -78,7 +86,7 @@ var active_run: Run
 var _view := View.MENU
 var _shown_offer := 0
 var _result_title := ""
-var _use_touch := OS.has_feature("android")
+var _use_touch := OS.has_feature("mobile")
 var profile_path := PlayerProfile.DEFAULT_PATH
 var _profile: PlayerProfile
 var _retry_waiting := false
@@ -86,9 +94,11 @@ var _playtest_saved := false
 var _easy_start_position: Vector3
 var _easy_has_moved := false
 var lan: LanSession
+var cues := CombatCues.new()
 
 
 func _ready() -> void:
+	add_child(cues)
 	_profile = PlayerProfile.new(profile_path)
 	configure_difficulty_menu(difficulty_menu)
 	menu_loadout.show_choices(_profile, _profile.selected_hero, _profile.secondary_spell)
@@ -98,6 +108,7 @@ func _ready() -> void:
 	practice_button.pressed.connect(_start_local.bind(RunSetup.PRACTICE))
 	full_button.pressed.connect(_start_local.bind(RunSetup.WASTELAND))
 	ferry_button.pressed.connect(_start_local.bind(RunSetup.FERRY))
+	mine_button.pressed.connect(_start_local.bind(RunSetup.MINE))
 	return_button.pressed.connect(_return_to_menu)
 	pause_button.pressed.connect(_set_view.bind(View.PAUSED))
 	resume_button.pressed.connect(_resume)
@@ -109,7 +120,7 @@ func _ready() -> void:
 	touch_controls.movement_changed.connect(_set_touch_movement)
 	touch_controls.lamp_pressed.connect(_toggle_lamp)
 	if _use_touch:
-		$UI/RunHUD/Margin/Row/ControlsHint.hide()
+		controls_hint.hide()
 		pause_button.text = "暂停"
 		spells_label.anchor_left = 0.5
 		spells_label.anchor_right = 0.5
@@ -173,6 +184,8 @@ func selected_player() -> Dictionary:
 
 func _process(_delta: float) -> void:
 	if active_run != null and run_hud.visible:
+		cues.update_events(active_run.elapsed_ticks, active_run.stats.pickups, active_run.health.hits_taken,
+			active_run.stats.refractions, active_run.objective.lit_count)
 		_update_objective()
 	if debug_info.is_visible_in_tree() and active_run != null:
 		var enemies := active_run.enemy_count()
@@ -257,6 +270,7 @@ func _start_run(setup: RunSetup) -> void:
 	_update_health_display(active_run.health.current_health, active_run.health.max_health)
 	_update_experience()
 	_set_view(View.PLAYING)
+	_update_objective()
 
 
 func _resume() -> void:
@@ -272,9 +286,15 @@ func _show_upgrade() -> void:
 	var progress := active_run.progression
 	_shown_offer = progress.offer_id
 	upgrade_title.text = ("遗物升级 · %d 级" if progress.free_offer else "升至 %d 级") % (progress.level + 1)
+	if _guided_trial():
+		upgrade_title.text += " · 选一张升级卡"
 	for index in upgrade_cards.size():
-		upgrade_cards[index].text = _describe_upgrade(progress.offer_options[index])
-		upgrade_cards[index].show()
+		var option := progress.offer_options[index]
+		var card := upgrade_cards[index]
+		var rarity: String = Config.upgrade(option).get("rarity", "COMMON")
+		card.add_theme_color_override("font_color", RARITY_COLORS[rarity])
+		card.text = _describe_upgrade(option)
+		card.show()
 	_set_view(View.UPGRADING)
 	upgrade_cards[0].grab_focus()
 
@@ -308,10 +328,9 @@ func _describe_upgrade(option: StringName) -> String:
 	var rule := Config.upgrade(option)
 	if not rule.is_empty():
 		var stacks := int(active_run.progression.upgrade_stacks.get(option, 0))
-		var description: String = rule.description
-		if description.length() > 24:
-			description = description.substr(0, 24) + "\n" + description.substr(24)
-		return "%s · %s  %d/%d\n%s" % [RARITY_LABELS[rule.rarity], rule.name,
+		var recall := "点按「收灯」" if _use_touch else "按空格收灯"
+		var description := String(rule.description).replace("{recall}", recall)
+		return "%s · %s　%d/%d\n%s" % [RARITY_LABELS[rule.rarity], rule.name,
 			stacks + 1, int(rule.maxStacks), description]
 	match option:
 		Progression.VITALITY:
@@ -384,6 +403,7 @@ func _unload_run() -> void:
 	if active_run == null:
 		return
 	_save_playtest()
+	cues.reset()
 	touch_controls.clear_touches()
 	run_container.remove_child(active_run)
 	active_run.queue_free()
@@ -491,7 +511,9 @@ func _on_finished(result: Run.Outcome) -> void:
 		else:
 			overlay_summary.text += "\n点亮灯台  %d / %d" % [
 				active_run.objective.lit_count, active_run.objective.stations.size()]
-		overlay_summary.text += "\n%s\n元素反应  %d" % [_spell_summary(), active_run.combat.reaction_count]
+		overlay_summary.text += "\n" + _spell_summary()
+		if not active_run.simple_mode:
+			overlay_summary.text += "\n元素反应  %d" % active_run.combat.reaction_count
 		if result == Run.Outcome.DEFEATED:
 			var sources := {&"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
 				&"ranged_projectile": "暗影射手弹体", &"bomber": "自爆灯蛾", &"elite": "精英·暗影重甲"}
@@ -500,6 +522,8 @@ func _on_finished(result: Run.Outcome) -> void:
 	var hero_unlocked := result == Run.Outcome.WON and active_run.full_level and _profile.unlock_hero(Heroes.THUNDERCALLER)
 	if frost_unlocked:
 		overlay_summary.text += "\n已解锁副法术 · 霜针"
+	if active_run.simple_mode and result == Run.Outcome.WON and _profile.frost_unlocked:
+		overlay_summary.text += "\n返回菜单 → 普通难度可装备霜针"
 	if hero_unlocked:
 		overlay_summary.text += "\n已解锁英雄 · 引雷师"
 	if frost_unlocked or hero_unlocked:
@@ -509,23 +533,29 @@ func _on_finished(result: Run.Outcome) -> void:
 
 func _update_objective() -> void:
 	var objective := active_run.objective
+	var guided := _guided_trial()
 	var required := objective.required_ticks()
 	var percent := floori(100.0 * objective.charged_ticks / required)
 	var time_left := _format_time(active_run.remaining_seconds())
-	station_report.visible = active_run.full_level
-	if active_run.ferry != null:
+	var boss_stage := active_run.boss_spawned
+	station_report.visible = active_run.full_level and not boss_stage
+	if boss_stage:
+		objective_label.text = "决战   ·   %s" % time_left
+	elif active_run.ferry != null:
 		objective_label.text = "断桥渡口   ·   %s" % time_left
 		station_report.text = _ferry_route_status()
 	elif active_run.full_level:
-		objective_label.text = "灯台 %d / %d   ·   %s" % [objective.lit_count, objective.stations.size(), time_left]
+		var label := "熄风矿道" if active_run.mine != null else "灯台"
+		objective_label.text = "%s %d / %d   ·   %s" % [label, objective.lit_count, objective.stations.size(), time_left]
 		var parts := PackedStringArray()
 		for index in objective.stations.size():
 			var charged := floori(100.0 * objective.stations[index].charged_ticks / required)
 			var altar := objective.stations[index]
 			var arrow := _station_arrow(altar.global_position) if not altar.lit else ""
-			parts.append("%s%d号 %d%%" % [arrow, index + 1, charged])
+			var station_name := altar.display_name if active_run.mine != null else "%d号" % (index + 1)
+			parts.append("%s%s %d%%" % [arrow, station_name, charged])
 		station_report.text = "  ·  ".join(parts)
-	else:
+	elif not guided:
 		objective_label.text = "灯台 %d%%   ·   %s" % [percent, time_left]
 	objective_bar.max_value = required
 	objective_bar.value = objective.charged_ticks
@@ -536,8 +566,24 @@ func _update_objective() -> void:
 		boss_label.text = "%s  %d / %d" % [boss_name, boss.health, boss.max_health]
 		boss_bar.max_value = boss.max_health
 		boss_bar.value = boss.health
-	if active_run.ferry != null and active_run.boss_spawned:
-		objective_hint.text = "击败守门兽"
+	controls_hint.visible = not _use_touch and not guided
+	objective_label.visible = not guided or _view == View.PLAYING
+	objective_hint.visible = not guided
+	if guided:
+		_update_trial_guide(time_left, percent)
+		return
+	objective_bar.visible = not boss_stage
+	guide_arrow.hide()
+	if boss_stage:
+		objective_hint.text = "击败守门兽" if boss_hud.visible else "守门兽已击败"
+		ability_hint.visible = boss_hud.visible
+		ability_hint.text = "侧移躲红线 · 远离落圈"
+		if _use_touch:
+			touch_controls.set_carrying(objective.carrying)
+		# The standalone VBox retains the width of the previous three-station list.
+		if objective_label.get_parent().size.x > 300.0:
+			objective_label.get_parent().reset_size()
+		return
 	elif objective.lit:
 		objective_hint.text = "击败守门兽" if boss_hud.visible else "灯台全部点亮"
 	elif objective.carrying and lan.in_match and _teammate_carries_lamp():
@@ -567,9 +613,80 @@ func _update_objective() -> void:
 	else:
 		objective_hint.text = "灯台太远 · 空格收灯"
 	if _use_touch:
-		objective_hint.text = objective_hint.text.replace("空格", "点灯键")
+		objective_hint.text = objective_hint.text.replace("空格 ", "空格").replace(
+			"空格收灯", "点按「收灯」").replace("空格放灯", "点按「放灯」")
 		touch_controls.set_carrying(objective.carrying)
 	_update_ability_hint(required)
+
+
+func _guided_trial() -> bool:
+	return active_run.simple_mode and active_run.setup.level_id == RunSetup.TRIAL and not lan.in_match
+
+
+func _update_trial_guide(time_left: String, percent: int) -> void:
+	var objective := active_run.objective
+	var progress := active_run.progression
+	var player := active_run._player.position
+	_easy_has_moved = _easy_has_moved or player.distance_squared_to(_easy_start_position) >= 1.0
+	touch_controls.set_carrying(objective.carrying)
+	ability_hint.visible = _view == View.PLAYING and not objective.lit
+	if not ability_hint.visible:
+		objective_bar.hide()
+		guide_arrow.hide()
+		return
+
+	# A direct approach or a partially charged lamp takes priority over the suggested route.
+	var lamp_stage := (objective.near_station or objective.charged_ticks > 0
+		or not objective.carrying or progress.level > 1)
+	objective_bar.visible = lamp_stage
+	objective_label.text = ("灯台 %d%%   ·   %s" % [percent, time_left] if lamp_stage
+		else "三分钟试玩   ·   %s" % time_left)
+	var target: Node3D
+	if objective.charging:
+		ability_hint.text = "在金圈内绕行充能 · 躲开守卫"
+	elif objective.aligned:
+		ability_hint.text = "回到金圈续充 · 离阵保留充能进度"
+		target = objective.lamp
+	elif not objective.carrying:
+		ability_hint.text = "灯没放在灯台上 · " + ("点按「收灯」" if _use_touch else "按空格收灯")
+	elif objective.near_station:
+		ability_hint.text = ("点按「放灯」" if _use_touch else "按空格放灯") + " · 在这里充能"
+	elif lamp_stage:
+		ability_hint.text = "跟着金色箭头走到灯台"
+		target = objective.station
+	elif progress.get_child_count() > 0:
+		target = progress.get_child(0) as Node3D
+		for index in range(1, progress.get_child_count()):
+			var drop := progress.get_child(index) as Node3D
+			if player.distance_squared_to(drop.position) < player.distance_squared_to(target.position):
+				target = drop
+		ability_hint.text = "靠近绿色经验晶体 · 还差 %d 点升级" % (progress.experience_needed() - progress.experience)
+	elif not _easy_has_moved:
+		ability_hint.text = ("拖动左侧摇杆" if _use_touch else "WASD 移动") + " · 小火球自动攻击"
+	elif progress.experience > 0:
+		ability_hint.text = "绕圈捡绿色晶体 · 已得 %d 点经验，还差 %d 点升级" % [
+			progress.experience, progress.experience_needed() - progress.experience]
+	else:
+		ability_hint.text = "绕圈移动 · 和追兵拉开距离"
+	guide_arrow.visible = target != null
+	if target != null:
+		_point_at(target.global_position, not lamp_stage)
+
+
+func _point_at(point: Vector3, crystal: bool) -> void:
+	var camera := get_viewport().get_camera_3d()
+	var target := camera.unproject_position(point)
+	var origin := camera.unproject_position(active_run._player.global_position)
+	var arrow := target + Vector2.UP * (40.0 if crystal else 64.0)
+	var size := run_hud.size
+	var safe := Rect2(24, 90, size.x - 48, size.y - 174)
+	guide_arrow.rotation = 0.0
+	if not safe.has_point(arrow) or (arrow.x < 360 and arrow.y < 190) or (_use_touch and arrow.y > size.y - 200):
+		var direction := origin.direction_to(target)
+		arrow = origin + direction * 64.0
+		guide_arrow.rotation = Vector2.DOWN.angle_to(direction)
+	guide_arrow.position = arrow
+	arrow_tip.color = Color("#75ffbb") if crystal else Color("#ffcf65")
 
 
 func _ferry_route_status() -> String:
@@ -587,6 +704,27 @@ func _update_ability_hint(required: int) -> void:
 		_update_easy_hint(required)
 		return
 	var actor := active_run._player
+	if active_run.mine != null and not active_run.boss_spawned:
+		var objective := active_run.objective
+		var gallery_lit := objective.stations[active_run.MineArena.GALLERY].lit
+		if not active_run.progression.has_projectile():
+			ability_hint.text = ("把灯放在两群敌人之间 · 闪电链可借灯芯中继" if active_run.objective.carrying
+				else "灯芯中继 · 闪电链断开时可跳到灯的另一侧")
+		elif not gallery_lit:
+			ability_hint.text = ("沿矿轨把追兵排成一线 · 霜针可穿透" if active_run.progression.spell_level(Config.ICE) > 0
+				else "点亮长廊灯 · 解锁本局圣光折射")
+		elif not objective.carrying and active_run.mine.is_junction_socket(objective.lamp.position):
+			_update_junction_hint(required)
+		elif not objective.stations[active_run.MineArena.JUNCTION].lit and actor.position.x < 5.4:
+			ability_hint.text = "中央灯位可充能 · 两侧蓝绿圆环可试折射" if objective.carrying else "收灯后前往岔路中央"
+		else:
+			ability_hint.text = "点亮矿穴末灯 · 三台点亮后迎战守门兽"
+		return
+	var ferry := active_run.ferry
+	if (ferry != null and ferry.bridge_open and ferry.bridge_shield.active and not active_run.boss_spawned
+			and actor.position.distance_squared_to(ferry.bridge_shield.position) < 18.0):
+		ability_hint.text = "绕到挡板侧后方，或引冲锋沿红线撞碎挡板"
+		return
 	var tick := active_run.elapsed_ticks
 	if actor.hero_id == Heroes.LAMPLIGHTER:
 		ability_hint.text = "阵灯推波 · 在圈内等充能过半" if active_run.objective.charged_ticks * 2 < required else "阵灯推波 · 本台已过半"
@@ -600,6 +738,32 @@ func _update_ability_hint(required: int) -> void:
 		ability_hint.text = "跨圈加速 · %d 秒后就绪" % seconds
 	else:
 		ability_hint.text = "跨圈加速 · 放下阵灯后穿越金圈"
+
+
+func _update_junction_hint(required: int) -> void:
+	var objective := active_run.objective
+	var station := objective.stations[active_run.MineArena.JUNCTION]
+	var percent := floori(100.0 * station.charged_ticks / required)
+	var inside := objective.contains(active_run._player.position)
+	var recall := "点按「收灯」" if _use_touch else "按空格收灯"
+	var refracted := objective.placement_refracted
+	if not objective.aligned or station.lit:
+		objective_hint.text = "岔路灯已点亮" if station.lit else "支路灯位仅折射 · 中央灯台可充能"
+		if refracted:
+			ability_hint.text = "已折射 · %s换灯位" % recall
+		else:
+			ability_hint.text = "可退到圈外试折射 · %s换位" % recall if inside else "让弹体穿过灯芯 · %s换位" % recall
+	elif inside:
+		objective_hint.text = "留在金圈充能 · 岔路灯 %d%%" % percent
+		ability_hint.text = "已折射 · 正在续充" if refracted else "也可沿矿轨退圈试折射 · 进度保留"
+	elif objective.charging:
+		objective_hint.text = "队友正在守阵 · 岔路灯 %d%%" % percent
+		ability_hint.text = "已折射 · 可回阵支援" if refracted else "圈外施法穿过灯芯可折射"
+	else:
+		objective_hint.text = "已折射 · 回到金圈从 %d%% 续充" % percent if refracted else "回到金圈可从 %d%% 续充" % percent
+		ability_hint.visible = not refracted
+		if not refracted:
+			ability_hint.text = "也可在圈外等弹体穿过灯芯"
 
 
 func _update_easy_hint(required: int) -> void:

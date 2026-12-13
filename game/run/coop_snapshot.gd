@@ -15,7 +15,6 @@ const Bolt = preload("res://game/combat/configured_bolt.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const Combat = preload("res://game/combat/spell_combat.gd")
 const PLAYER_SCENE = preload("res://game/world/player.tscn")
-const DROP_SCENE = preload("res://game/progression/experience_drop.tscn")
 
 var _players: Dictionary[int, Player] = {}
 var _enemies: Dictionary[int, Chaser] = {}
@@ -39,7 +38,11 @@ static func capture(run: Run, id: int) -> Dictionary:
 			other.health.current_health, other.revive_ticks, other.actor.boost_until_tick, other.actor.boost_ready_tick])
 		_collect_bolts(bolt_data, other.combat.bolts, false)
 		for event in other.combat.feedback_events:
-			if event[1] != Combat.LANTERN_WAVE:
+			if event[1] == Run.MineArena.GALLERY_REWARD:
+				var personal: Array = event.duplicate()
+				personal[7] = member.gallery_reward
+				feedback.append(personal)
+			elif event[1] != Combat.LANTERN_WAVE:
 				feedback.append(event)
 	_collect_bolts(bolt_data, run.combat.hostile_bolts, true)
 	var enemy_data: Array = []
@@ -47,12 +50,11 @@ static func capture(run: Run, id: int) -> Dictionary:
 		var warning := 0.0
 		var circle := Vector3.INF
 		if enemy is Charger:
-			if enemy._warning.visible:
-				warning = enemy._distance_left
+			warning = enemy.visible_warning_length()
 			if enemy is Gatekeeper and enemy._circle.visible:
 				circle = enemy._circle.global_position
 		elif enemy is Ranged:
-			warning = 1.0 if enemy._aim_mark.visible else 0.0
+			warning = enemy.aim_length() if enemy._aim_mark.visible else -1.0
 		elif enemy is Bomber and enemy._circle.visible:
 			circle = enemy._circle.global_position
 		enemy_data.append([enemy.entity_id, enemy.config_id, enemy.position, enemy.rotation.y, enemy.health,
@@ -70,6 +72,9 @@ static func capture(run: Run, id: int) -> Dictionary:
 		"charge_required": objective.required_ticks(),
 		"lamp": objective.lamp.position, "carrying": objective.carrying, "charging": objective.charging,
 		"aligned": objective.aligned, "carrier": run.party.carrier, "field_radius": objective.field_radius,
+		"refracted": objective.placement_refracted, "refractions": run.stats.refractions,
+		"pickups": run.stats.pickups, "hits": member.health.hits_taken,
+		"bridge_shield": run.ferry != null and run.ferry.bridge_shield.active,
 		"health": [member.health.current_health, member.health.max_health],
 		"build": [progress.level, progress.experience, progress.offer_id, progress.offer_options,
 			progress._spell_levels, progress.upgrade_stacks, progress.free_offer],
@@ -95,6 +100,9 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	run.combat.reaction_count = state.reactions
 	run.health.current_health = state.health[0]
 	run.health.max_health = state.health[1]
+	run.health.hits_taken = state.hits
+	run.stats.pickups = state.pickups
+	run.stats.refractions = state.refractions
 	var build: Array = state.build
 	run.progression.level = build[0]
 	run.progression.experience = build[1]
@@ -113,6 +121,7 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	objective.carrying = state.carrying
 	objective.charging = state.charging
 	objective.aligned = state.aligned
+	objective.placement_refracted = state.refracted
 	objective.lamp.position = state.lamp
 	objective.field_radius = state.field_radius
 	objective.update_field_display()
@@ -123,6 +132,7 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 		station.update_display(objective.required_ticks())
 	if run.ferry != null:
 		run.ferry.sync_objective()
+		run.ferry.bridge_shield.set_active(state.bridge_shield)
 	_apply_players(run, id, state.players)
 	_apply_enemies(run, state.enemies)
 	_apply_bolts(run, state.bolts)
@@ -190,6 +200,9 @@ func _apply_enemies(run: Run, rows: Array) -> void:
 		enemy.status.chill_ticks = row[5]
 		enemy.status.burn_ticks = row[6]
 		enemy.update_status_marks()
+		# Anchor the telegraph to the authoritative origin, not a trailing interpolated pose.
+		if (enemy is Charger and row[7] > 0.0) or (enemy is Ranged and row[7] >= 0.0):
+			enemy.position = row[2]
 		if enemy is Charger:
 			enemy.display_charge_warning(row[7])
 		if enemy is Gatekeeper:
@@ -202,7 +215,7 @@ func _apply_enemies(run: Run, rows: Array) -> void:
 			var center: Vector3 = row[8]
 			enemy._circle.visible = center.is_finite()
 		if enemy is Ranged:
-			enemy._aim_mark.visible = row[7] > 0.0
+			enemy.show_aim(row[7] >= 0.0, row[7])
 	_remove_absent(_enemies, alive)
 
 
@@ -237,9 +250,7 @@ func _apply_drops(run: Run, rows: Array) -> void:
 		var id: int = row[0]
 		active[id] = true
 		if not _drops.has(id):
-			var drop := DROP_SCENE.instantiate() as Drop
-			drop.configure(row[2], row[3])
-			drop.position = row[1]
+			var drop := Progress.create_drop(row[1], row[2], row[3])
 			run.progression.add_child(drop)
 			_drops[id] = drop
 	_remove_absent(_drops, active)

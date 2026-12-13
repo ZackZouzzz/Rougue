@@ -7,7 +7,6 @@ signal relics_gained(amount: int)
 const ExperienceDrop = preload("res://game/progression/experience_drop.gd")
 const ExperienceField = preload("res://game/progression/experience_field.gd")
 const Config = preload("res://game/content/combat_config.gd")
-const DROP_SCENE: PackedScene = preload("res://game/progression/experience_drop.tscn")
 
 const VITALITY := &"vitality"
 const HASTE := &"haste"
@@ -70,15 +69,43 @@ func equipped_spells() -> Array[StringName]:
 	return _spell_levels.keys()
 
 
+func has_projectile() -> bool:
+	for id in _spell_levels:
+		if Config.spell(id).attackType in ["PROJECTILE_AOE", "PROJECTILE_PIERCE", "SPIRAL_PROJECTILE"]:
+			return true
+	return false
+
+
+func elements() -> Array[StringName]:
+	var result: Array[StringName] = []
+	for id in _spell_levels:
+		result.append(StringName(Config.spell(id).element))
+	return result
+
+
+func _can_react(team_elements: Array[StringName]) -> bool:
+	var own := elements()
+	for first in own:
+		for second in own + team_elements:
+			if first != second and not Config.reaction(first, second).is_empty():
+				return true
+	return false
+
+
 func experience_needed() -> int:
 	return 3 + 2 * (level - 1)
 
 
 func drop_experience(point: Vector3, value: int, relic: bool = false) -> void:
-	var drop := DROP_SCENE.instantiate() as ExperienceDrop
+	add_child(create_drop(point, value, relic))
+
+
+static func create_drop(point: Vector3, value: int, relic: bool) -> ExperienceDrop:
+	# Ordinary crystals share the field's MultiMesh. Only a relic needs its own mesh node.
+	var drop := ExperienceField.DROP_SCENE.instantiate() as ExperienceDrop if relic else ExperienceDrop.new()
 	drop.configure(value, relic)
 	drop.position = point
-	add_child(drop)
+	return drop
 
 
 func collect_near(player_position: Vector3, radius_bonus: float = 0.0) -> void:
@@ -107,7 +134,7 @@ func grant_relics(amount: int) -> void:
 	relics_gained.emit(amount)
 
 
-func open_next_offer() -> bool:
+func open_next_offer(team_elements: Array[StringName] = []) -> bool:
 	if offer_id != 0 or (free_upgrades == 0 and experience < experience_needed()):
 		return false
 	free_offer = free_upgrades > 0
@@ -116,19 +143,51 @@ func open_next_offer() -> bool:
 	if simple_mode:
 		offer_options.assign(GENERIC_OPTIONS)
 		return true
+	offer_options.assign([&"", &"", &""])
+	_fill_offer(team_elements)
+	return true
+
+
+func refresh_team_offer(team_elements: Array[StringName]) -> bool:
+	if offer_id == 0 or simple_mode or _can_react(team_elements):
+		return false
+	# After a disconnect only replace cards that just lost their elemental partner.
+	var changed := false
+	for index in offer_options.size():
+		if Config.upgrade(offer_options[index]).get("requires", "") == "reaction":
+			offer_options[index] = &""
+			changed = true
+	if changed:
+		offer_id = _next_offer_id
+		_next_offer_id += 1
+		_fill_offer(team_elements)
+	return changed
+
+
+func _fill_offer(team_elements: Array[StringName]) -> void:
+	var projectile := has_projectile()
+	var reaction := _can_react(team_elements)
 	var buckets: Dictionary = {}
 	for id in Config.upgrade_ids():
 		var rule := Config.upgrade(id)
-		if int(upgrade_stacks.get(id, 0)) < int(rule.maxStacks):
-			if not buckets.has(rule.rarity):
-				buckets[rule.rarity] = []
-			buckets[rule.rarity].append(id)
-	while offer_options.size() < 3 and not buckets.is_empty():
-		offer_options.append(_draw_weighted(buckets))
+		if id in offer_options or int(upgrade_stacks.get(id, 0)) >= int(rule.maxStacks):
+			continue
+		var requirement: String = rule.get("requires", "")
+		if (requirement == "projectile" and not projectile) or (requirement == "reaction" and not reaction):
+			continue
+		if not buckets.has(rule.rarity):
+			buckets[rule.rarity] = []
+		buckets[rule.rarity].append(id)
 	var spare := GENERIC_OPTIONS.duplicate()
-	while offer_options.size() < 3:
-		offer_options.append(spare.pop_at(_upgrade_rng.randi_range(0, spare.size() - 1)))
-	return true
+	for id in offer_options:
+		spare.erase(id)
+	for index in offer_options.size():
+		if offer_options[index] != &"":
+			continue
+		if not buckets.is_empty():
+			offer_options[index] = _draw_weighted(buckets)
+		else:
+			offer_options[index] = spare.pop_at(_upgrade_rng.randi_range(0, spare.size() - 1))
 
 
 func _draw_weighted(buckets: Dictionary) -> StringName:
@@ -161,14 +220,19 @@ func accept_choice(expected_offer: int, option: StringName) -> bool:
 	level += 1
 	offer_id = 0
 	offer_options.clear()
-	var upgrade := Config.upgrade(option)
-	if not upgrade.is_empty():
-		upgrade_stacks[option] = int(upgrade_stacks.get(option, 0)) + 1
-		for key in upgrade.effects:
-			var effect: Variant = upgrade.effects[key]
-			if effect is bool or int(upgrade.maxStacks) == 1:
-				modifiers[key] = effect
-			else:
-				modifiers[key] = float(modifiers.get(key, 0.0)) + float(effect)
+	grant_upgrade(option)
 	experience_changed.emit()
 	return true
+
+
+func grant_upgrade(option: StringName) -> void:
+	var upgrade := Config.upgrade(option)
+	if simple_mode or upgrade.is_empty() or int(upgrade_stacks.get(option, 0)) >= int(upgrade.maxStacks):
+		return
+	upgrade_stacks[option] = int(upgrade_stacks.get(option, 0)) + 1
+	for key in upgrade.effects:
+		var effect: Variant = upgrade.effects[key]
+		if effect is bool or int(upgrade.maxStacks) == 1:
+			modifiers[key] = effect
+		else:
+			modifiers[key] = float(modifiers.get(key, 0.0)) + float(effect)

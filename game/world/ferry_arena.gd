@@ -4,6 +4,8 @@ const LampObjective = preload("res://game/world/lamp_objective.gd")
 const LampStation = preload("res://game/world/lamp_station.gd")
 const SpawnDirector = preload("res://game/world/spawn_director.gd")
 const Shooter = preload("res://game/world/ranged_enemy.gd")
+const BridgeShield = preload("res://game/world/bridge_shield.gd")
+const SHIELD_SCENE = preload("res://game/world/bridge_shield.tscn")
 const Config = preload("res://game/content/combat_config.gd")
 const BRIDGE := 0
 const TOWER := 1
@@ -16,12 +18,16 @@ const RIVER_HALF_WIDTH := 1.50
 const BANK_APPROACH := 2.12
 const ROUTE_CLEARANCE := 0.46
 const WATER_LAYER := 8
+const BRIDGE_SENTRY := Vector3(2.62, 0.0, BRIDGE_Z)
+const BRIDGE_SHIELD := Vector3(1.87, 0.0, BRIDGE_Z)
+const BRIDGE_CHARGER := Vector3(4.35, 0.0, BRIDGE_Z)
 const TOWER_SENTRY_POSITIONS := [Vector3(2.42, 0.0, 2.35), Vector3(2.93, 0.0, 4.0)]
 const FORD_PATROL_POSITIONS := [Vector3(2.75, 0.0, 3.1), Vector3(3.45, 0.0, 4.3)]
 
 var bridge_open := false
 var tower_cleared := false
 var first_crossing: StringName = &""
+var bridge_shield: BridgeShield
 var _objective: LampObjective
 var _deck: Node3D
 var _bridge_gate: StaticBody3D
@@ -31,6 +37,7 @@ var _tower_sign: Label3D
 var _tower_shooters: Array[Shooter] = []
 var _ford_patrol_released := false
 var _ford_patrol_count := FORD_PATROL_POSITIONS.size()
+var _bridge_encounter_released := false
 
 
 func _ready() -> void:
@@ -66,6 +73,9 @@ func _ready() -> void:
 		_box(self, Vector3(0.32, 0.045, 1.88),
 			Vector3(-1.50 + 0.375 * index, 0.018, FORD_Z), stone)
 	_bridge_sign = _sign(Vector3(0.0, 0.68, BRIDGE_Z), "吊桥收起", Color("#ffddaa"))
+	bridge_shield = SHIELD_SCENE.instantiate() as BridgeShield
+	bridge_shield.position = BRIDGE_SHIELD
+	add_child(bridge_shield)
 	_sign(Vector3(0.0, 0.28, FORD_Z), "浅滩", Color("#daf4eb"))
 	_tower_sign = _sign(Vector3(3.3, 0.86, FORD_Z + 0.12), "塔楼射线", Color("#ffc3a7"))
 	var plinth := _stone_material(Color("#5d655d"))
@@ -88,22 +98,31 @@ func bind_objective(objective: LampObjective) -> void:
 
 func populate(director: SpawnDirector) -> void:
 	var settings := Config.difficulty(director.difficulty_id)
-	_add_sentry(director, Vector3(2.62, 0.0, BRIDGE_Z))
+	var bridge_sentry := _add_sentry(director, BRIDGE_SENTRY)
+	if director.difficulty_id != Config.EASY:
+		bridge_shield.set_active(true)
+		bridge_sentry.spell_cover = bridge_shield
+		bridge_sentry.tree_exiting.connect(bridge_shield.set_active.bind(false), CONNECT_ONE_SHOT)
+		bridge_shield.broken.connect(func(point: Vector3) -> void:
+			director.attack_feedback.emit(point, 0.85, Color("#7ce7da"), "挡板撞碎"))
 	for point: Vector3 in TOWER_SENTRY_POSITIONS.slice(0, int(settings.ferryTowerSentries)):
 		_tower_shooters.append(_add_sentry(director, point))
 	_ford_patrol_count = int(settings.ferryPatrolCount)
 
 
 func advance_encounter(positions: Array[Vector3], director: SpawnDirector) -> void:
-	if _ford_patrol_released and first_crossing != &"":
-		return
+	var patrol_threshold := 0.0 if director.difficulty_id == Config.NORMAL else -2.9
 	for point in positions:
 		if first_crossing == &"" and point.x > RIVER_HALF_WIDTH:
 			first_crossing = &"bridge" if absf(point.z - BRIDGE_Z) <= CHANNEL_HALF_WIDTH else &"ford"
-		if not _ford_patrol_released and point.x > -2.9 and absf(point.z - FORD_Z) < CHANNEL_HALF_WIDTH:
+		if not _ford_patrol_released and point.x > patrol_threshold and absf(point.z - FORD_Z) < CHANNEL_HALF_WIDTH:
 			_ford_patrol_released = true
 			for spawn: Vector3 in FORD_PATROL_POSITIONS.slice(0, _ford_patrol_count):
 				director.add_chaser(spawn)
+		if (bridge_open and bridge_shield.active and not _bridge_encounter_released
+				and absf(point.x) <= RIVER_HALF_WIDTH and absf(point.z - BRIDGE_Z) <= 0.6):
+			_bridge_encounter_released = true
+			director.add_enemy(Config.CHARGER, BRIDGE_CHARGER)
 
 
 func sync_objective() -> void:

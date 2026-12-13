@@ -113,7 +113,6 @@ func record_reaction(id: StringName, title: String, point: Vector3, radius: floa
 		steam_burst_count += 1
 	reaction_count += 1
 	var color: Color = REACTION_COLORS[id]
-	_show_text(title, point, color, 43)
 	show_combat_ring(point, radius, color, duration, title)
 	shake_requested.emit()
 	reaction_triggered.emit(id)
@@ -122,6 +121,8 @@ func record_reaction(id: StringName, title: String, point: Vector3, radius: floa
 func show_combat_ring(point: Vector3, radius: float, color: Color,
 		duration: float = 0.28, title: String = "", kind: StringName = &"ring") -> Array:
 	_draw_ring(point, radius, color, duration)
+	if not title.is_empty():
+		_show_text(title, point, color, 43)
 	return _record_feedback(kind, point, Vector3.ZERO, radius, color, duration, title)
 
 

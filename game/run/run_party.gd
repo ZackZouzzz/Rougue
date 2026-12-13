@@ -19,6 +19,7 @@ class Member:
 	var movement := Vector2.ZERO
 	var updated_at := 0
 	var revive_ticks := 0
+	var gallery_reward := ""
 
 var members: Dictionary[int, Member] = {}
 var carrier := HOST_ID
@@ -45,6 +46,7 @@ func configure(run: Node, ids: PackedInt32Array) -> void:
 		guest.actor.set_hero(pick.hero_id)
 		guest.health = Health.new()
 		run.add_child(guest.health)
+		guest.health.damaged.connect(run._record_damage)
 		guest.progress = Progress.new()
 		guest.progress.simple_mode = run.simple_mode
 		guest.progress.set_starting_spell(Heroes.definition(pick.hero_id).primary_spell)
@@ -64,10 +66,10 @@ func configure(run: Node, ids: PackedInt32Array) -> void:
 	run.get_node("Enemies").party_size = members.size()
 
 
-func remove(id: int) -> void:
+func remove(id: int) -> bool:
 	var member := members.get(id) as Member
 	if member == null:
-		return
+		return false
 	if carrier == id:
 		_run.objective.drop_carried_lamp(member.actor.position)
 		carrier = HOST_ID
@@ -78,6 +80,13 @@ func remove(id: int) -> void:
 	member.health.queue_free()
 	member.progress.queue_free()
 	member.combat.queue_free()
+	var changed := false
+	if waiting_for_choices():
+		var elements := _party_elements()
+		for remaining in members.values():
+			if remaining.progress.refresh_team_offer(elements):
+				changed = true
+	return changed
 
 
 func move_remote(tick: int, delta: float) -> void:
@@ -119,10 +128,10 @@ func nearest_living(point: Vector3) -> Player:
 	return actor
 
 
-func damage(actor: Node3D, amount: int) -> bool:
+func damage(actor: Node3D, amount: int, source: StringName = &"unknown") -> bool:
 	for member in members.values():
 		if member.actor == actor and member.health.current_health > 0:
-			member.health.take_damage(amount)
+			member.health.take_damage(amount, source)
 			return member.health.current_health == 0
 	return false
 
@@ -215,12 +224,21 @@ func _record_guest_reaction(id: StringName) -> void:
 	combat.reaction_triggered.emit(id)
 
 
+func _party_elements() -> Array[StringName]:
+	# Downed players can be revived with their original spells.
+	var elements: Array[StringName] = []
+	for member in members.values():
+		elements.append_array(member.progress.elements())
+	return elements
+
+
 func open_offers() -> bool:
-	if not members[HOST_ID].progress.open_next_offer():
+	var elements := _party_elements()
+	if not members[HOST_ID].progress.open_next_offer(elements):
 		return false
 	for id in members:
 		if id != HOST_ID:
-			members[id].progress.open_next_offer()
+			members[id].progress.open_next_offer(elements)
 	return true
 
 

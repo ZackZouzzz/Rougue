@@ -6,8 +6,8 @@ const Config = preload("res://game/content/combat_config.gd")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const PORT := 28721
 const DISCOVERY_PORT := 28722
-const DISCOVERY_TAG := "ROUGUE-LAN-10"
-const LEVELS := [RunSetup.TRIAL, RunSetup.WASTELAND, RunSetup.FERRY]
+const DISCOVERY_TAG := "ROUGUE-LAN-13"
+const LEVELS := [RunSetup.TRIAL, RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE]
 const SERVER_ID := RunSetup.HOST_ID
 const SNAPSHOT_INTERVAL := 1.0 / 15.0
 const CHOICE_SECONDS := 15.0
@@ -38,6 +38,7 @@ var _easy_gear: Label
 var _start_trial: Button
 var _start_full: Button
 var _start_ferry: Button
+var _start_mine: Button
 var _discovery: PacketPeerUDP
 var _announcer: PacketPeerUDP
 var _detected_address := ""
@@ -97,6 +98,7 @@ func _build_lobby() -> void:
 	_start_trial = _button(content, "开始三分钟试玩", start_match.bind(RunSetup.TRIAL))
 	_start_full = _button(content, "开始荒原灯站", start_match.bind(RunSetup.WASTELAND))
 	_start_ferry = _button(content, "开始断桥渡口", start_match.bind(RunSetup.FERRY))
+	_start_mine = _button(content, "开始熄风矿道", start_match.bind(RunSetup.MINE))
 	_button(content, "返回主菜单", leave)
 	_lobby.hide()
 
@@ -118,6 +120,7 @@ func _open() -> void:
 	_start_trial.hide()
 	_start_full.hide()
 	_start_ferry.hide()
+	_start_mine.hide()
 	_copy_address.hide()
 	_difficulty_menu.hide()
 	_easy_gear.hide()
@@ -205,7 +208,8 @@ func _peer_left(id: int) -> void:
 	peer_selections.erase(id)
 	_retry_picks.erase(id)
 	if in_match and app.active_run != null:
-		app.active_run.party.remove(id)
+		if app.active_run.party.remove(id):
+			_choice_elapsed = 0.0
 		if app.active_run.outcome == Run.Outcome.ACTIVE:
 			_finish_round()
 		else:
@@ -229,9 +233,11 @@ func _room_status() -> void:
 	_start_trial.show()
 	_start_full.show()
 	_start_ferry.show()
+	_start_mine.show()
 	_start_trial.disabled = room_size < 2 or peer_selections.size() != room_size - 1
 	_start_full.disabled = _start_trial.disabled
 	_start_ferry.disabled = _start_trial.disabled
+	_start_mine.disabled = _start_trial.disabled
 
 
 func _update_easy_gear() -> void:
@@ -470,6 +476,8 @@ func _finish_round() -> void:
 	if run.party.waiting_for_choices():
 		if run.progression.offer_id == 0:
 			app._show_waiting_for_party()
+		elif app._shown_offer != run.progression.offer_id:
+			app._show_upgrade()
 		return
 	_choice_elapsed = 0.0
 	if run.next_upgrade_round():

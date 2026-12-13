@@ -1,0 +1,25 @@
+sample sec=5.0 frames=527 frame p50/p95/max=3.37/11.10/14.45 ms physics p95=10.39 ms max draw calls=957 drops=7805
+sample sec=10.0 frames=841 frame p50/p95/max=3.44/12.06/15.14 ms physics p95=12.73 ms max draw calls=975 drops=15948
+sample sec=15.0 frames=874 frame p50/p95/max=3.32/11.71/22.56 ms physics p95=19.41 ms max draw calls=967 drops=23881
+sample sec=20.0 frames=908 frame p50/p95/max=3.25/11.40/16.94 ms physics p95=9.93 ms max draw calls=960 drops=31773
+sample sec=25.0 frames=869 frame p50/p95/max=3.35/11.68/31.36 ms physics p95=29.07 ms max draw calls=986 drops=39829
+sample sec=30.0 frames=857 frame p50/p95/max=3.35/11.95/21.07 ms physics p95=12.25 ms max draw calls=994 drops=47879
+sample sec=35.0 frames=826 frame p50/p95/max=3.44/12.00/14.18 ms physics p95=11.26 ms max draw calls=981 drops=55962
+sample sec=40.0 frames=862 frame p50/p95/max=3.37/11.85/16.75 ms physics p95=10.38 ms max draw calls=1033 drops=63833
+sample sec=45.0 frames=888 frame p50/p95/max=3.22/11.63/52.45 ms physics p95=50.20 ms max draw calls=988 drops=71929
+sample sec=50.0 frames=891 frame p50/p95/max=3.25/11.51/27.06 ms physics p95=10.22 ms max draw calls=970 drops=80157
+sample sec=55.0 frames=888 frame p50/p95/max=3.28/11.63/30.81 ms physics p95=11.39 ms max draw calls=1038 drops=88169
+sample sec=60.0 frames=838 frame p50/p95/max=3.40/12.02/39.31 ms physics p95=11.64 ms max draw calls=1027 drops=96077
+sample sec=65.0 frames=846 frame p50/p95/max=3.38/11.92/38.75 ms physics p95=11.46 ms max draw calls=977 drops=104217
+sample sec=70.0 frames=866 frame p50/p95/max=3.31/11.75/39.58 ms physics p95=11.46 ms max draw calls=944 drops=112220
+sample sec=75.0 frames=851 frame p50/p95/max=3.36/12.01/50.81 ms physics p95=12.73 ms max draw calls=966 drops=120192
+sample sec=80.0 frames=675 frame p50/p95/max=3.92/14.17/54.61 ms physics p95=14.45 ms max draw calls=979 drops=128168
+sample sec=85.1 frames=459 frame p50/p95/max=13.02/16.00/120.59 ms physics p95=116.79 ms max draw calls=960 drops=136093
+sample sec=90.1 frames=448 frame p50/p95/max=13.23/16.90/105.90 ms physics p95=16.44 ms max draw calls=1008 drops=144073
+sample sec=95.1 frames=572 frame p50/p95/max=10.49/15.07/129.79 ms physics p95=14.76 ms max draw calls=1020 drops=152035
+sample sec=100.1 frames=758 frame p50/p95/max=3.60/12.44/80.06 ms physics p95=11.17 ms max draw calls=976 drops=159911
+sample sec=105.1 frames=731 frame p50/p95/max=3.71/12.71/88.30 ms physics p95=11.61 ms max draw calls=996 drops=167873
+sample sec=110.1 frames=691 frame p50/p95/max=3.90/13.31/88.38 ms physics p95=11.38 ms max draw calls=1051 drops=175933
+sample sec=115.1 frames=676 frame p50/p95/max=3.95/13.32/107.79 ms physics p95=11.32 ms max draw calls=988 drops=183936
+sample sec=120.2 frames=538 frame p50/p95/max=11.20/15.06/285.51 ms physics p95=13.25 ms max draw calls=986 drops=191924
+{"engine":"4.8-stable (official)","frames":18308,"max_bolts":300,"max_enemies":200,"p50_ms":3.573,"p95_ms":13.432,"real_seconds":122.264,"resolution":"(1920, 1080)","simulated_seconds":122.0}

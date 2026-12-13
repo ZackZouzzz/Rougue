@@ -17,6 +17,28 @@ func _verify() -> void:
 	_check(easy.setup.difficulty_id == BattleConfig.EASY and app.touch_controls.visible
 		and easy.progression.equipped_spells() == [BattleConfig.FIRE] and app.ability_hint.text.contains("摇杆"),
 		"The difficulty dropdown and beginner trial both work with touch")
+	var stick: Vector2 = app.touch_controls._move_center()
+	_touch(0, stick + Vector2.RIGHT * 57.0, true)
+	await _wait_ticks(38)
+	_check(app.ability_hint.text.contains("绕圈") and not app.objective_hint.visible, "Touch shows just the circling goal")
+	easy.progression.grant_experience(3)
+	await _wait_ticks(3)
+	_check(paused and app.upgrade_title.text.contains("选一张") and not app.ability_hint.visible,
+		"Only the card picker prompts during a draft")
+	_choose_card_with_touch(app)
+	await _wait_ticks(5)
+	_check(easy.touch_movement.x > 0.7 and app.guide_arrow.visible and app.ability_hint.text.contains("灯台"),
+		"The held stick resumes and the goal changes to the lamp")
+	_touch(0, stick, false)
+	easy._player.position = easy.objective.station.position
+	await _wait_ticks(3)
+	_check(app.ability_hint.text.contains("点按「放灯」"), "Touch explains placing at the station")
+	var button: Vector2 = app.touch_controls._lamp_center()
+	_touch(1, button, true)
+	_touch(1, button, false)
+	await _wait_ticks(3)
+	_check(easy.objective.charging and app.ability_hint.text.contains("绕行充能")
+		and not app.ability_hint.text.contains("空格"), "Touch switches straight to charging guidance")
 	_tap_control(app.return_button)
 	await process_frame
 	if not await _choose_option(app.difficulty_menu, 1):
@@ -81,7 +103,8 @@ func _verify() -> void:
 	_touch(0, controls._lamp_center(), false)
 	await _wait_ticks(3)
 	_check(run.objective.charging and app.objective_hint.text.contains("桥头灯")
-		and app.objective_hint.text.contains("点灯键"), "Touch begins charging the branch and the HUD shows the touch control")
+		and app.objective_hint.text.contains("点按「收灯」") and not app.objective_hint.text.contains("空格"),
+		"Touch begins charging the branch and the HUD names the actual recall button")
 	_touch(0, controls._lamp_center(), true)
 	_touch(0, controls._lamp_center(), false)
 	await _wait_ticks(3)

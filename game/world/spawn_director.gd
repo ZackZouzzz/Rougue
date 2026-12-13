@@ -51,6 +51,7 @@ var spawn_allowed: Callable
 var difficulty_id := Config.NORMAL
 
 var _settings: Dictionary
+var _level_rules: Dictionary
 var _enemy_rules: Dictionary[StringName, Dictionary] = {}
 var _rng := RandomNumberGenerator.new()
 var _actors: Dictionary[int, Chaser] = {}
@@ -64,12 +65,13 @@ func _ready() -> void:
 	configure_difficulty(difficulty_id)
 
 
-func configure_difficulty(id: StringName) -> void:
+func configure_difficulty(id: StringName, level_rules: Dictionary = {}) -> void:
 	var normalized := Config.normalize_difficulty(id)
-	if not _settings.is_empty() and difficulty_id == normalized:
+	if not _settings.is_empty() and difficulty_id == normalized and _level_rules == level_rules:
 		return
 	difficulty_id = normalized
-	_settings = Config.difficulty(difficulty_id)
+	_level_rules = level_rules
+	_settings = Config.difficulty(difficulty_id).merged(_level_rules, true)
 	_enemy_rules.clear()
 	_spawn_left = _interval(_charging_number)
 
@@ -256,9 +258,10 @@ func _edge_away_from(origin: Vector3) -> Vector3:
 	var side := _rng.randi_range(0, 3)
 	var x_sign := -1.0 if origin.x > 0.0 or side == 0 else 1.0
 	var z_sign := -1.0 if origin.z > 0.0 or side == 2 else 1.0
-	if side < 2:
-		return Vector3(x_sign * limit.x, 0.0, _rng.randf_range(-limit.y, limit.y))
-	var point := Vector3(_rng.randf_range(-limit.x, limit.x), 0.0, z_sign * limit.y)
+	var point := (Vector3(x_sign * limit.x, 0.0, _rng.randf_range(-limit.y, limit.y)) if side < 2
+		else Vector3(_rng.randf_range(-limit.x, limit.x), 0.0, z_sign * limit.y))
 	if spawn_allowed.is_valid() and not spawn_allowed.call(point):
 		point.x = x_sign * limit.x
+		if not spawn_allowed.call(point):
+			point.x = -point.x
 	return point

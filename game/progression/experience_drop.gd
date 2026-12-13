@@ -8,8 +8,8 @@ var visual_slot := -1
 func configure(amount: int, free_upgrade: bool = false) -> void:
 	value = amount
 	relic = free_upgrade
-	var gem := get_node(^"Gem") as MeshInstance3D
 	if relic:
+		var gem := get_node(^"Gem") as MeshInstance3D
 		var chest := BoxMesh.new()
 		chest.size = Vector3(0.30, 0.24, 0.24)
 		var gold := StandardMaterial3D.new()
@@ -18,5 +18,3 @@ func configure(amount: int, free_upgrade: bool = false) -> void:
 		chest.material = gold
 		gem.mesh = chest
 		gem.rotation = Vector3(0.0, PI / 4.0, 0.0)
-	elif value >= 10:
-		gem.scale = Vector3.ONE * 1.75

@@ -1,0 +1,70 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://game/world/bridge_shield.gd" id="1"]
+
+[sub_resource type="BoxShape3D" id="Collision"]
+size = Vector3(0.16, 0.67, 1.1)
+
+[sub_resource type="StandardMaterial3D" id="Boards"]
+albedo_color = Color(0.23, 0.47, 0.47, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="Frame"]
+shading_mode = 0
+albedo_color = Color(0.54, 0.92, 0.87, 1)
+
+[sub_resource type="BoxMesh" id="Panel"]
+material = SubResource("Boards")
+size = Vector3(0.13, 0.57, 1.04)
+
+[sub_resource type="BoxMesh" id="Rail"]
+material = SubResource("Frame")
+size = Vector3(0.19, 0.06, 1.12)
+
+[sub_resource type="BoxMesh" id="Post"]
+material = SubResource("Frame")
+size = Vector3(0.19, 0.64, 0.055)
+
+[sub_resource type="BoxMesh" id="Emblem"]
+material = SubResource("Frame")
+size = Vector3(0.065, 0.23, 0.055)
+
+[node name="BridgeShield" type="StaticBody3D"]
+visible = false
+collision_layer = 0
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="Collider" type="CollisionShape3D" parent="."]
+position = Vector3(0, 0.31, 0)
+shape = SubResource("Collision")
+
+[node name="Panel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.3, 0)
+mesh = SubResource("Panel")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.6, 0)
+mesh = SubResource("Rail")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.055, 0)
+mesh = SubResource("Rail")
+
+[node name="Left" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.31, -0.52)
+mesh = SubResource("Post")
+
+[node name="Right" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.31, 0.52)
+mesh = SubResource("Post")
+
+[node name="MarkLeft" type="MeshInstance3D" parent="."]
+position = Vector3(-0.074, 0.36, -0.055)
+rotation = Vector3(0.55, 0, 0)
+mesh = SubResource("Emblem")
+
+[node name="MarkRight" type="MeshInstance3D" parent="."]
+position = Vector3(-0.074, 0.36, 0.055)
+rotation = Vector3(-0.55, 0, 0)
+mesh = SubResource("Emblem")

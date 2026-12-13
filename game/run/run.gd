@@ -20,6 +20,7 @@ const RunSetup = preload("res://game/run/run_setup.gd")
 const Heroes = preload("res://game/content/hero_catalog.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const FerryArena = preload("res://game/world/ferry_arena.gd")
+const MineArena = preload("res://game/world/mine_arena.gd")
 
 const CAMERA_DISTANCE := 10.0
 const EDGE_MARGIN := 0.6
@@ -42,14 +43,21 @@ var elapsed_ticks := 0
 var defeated_count := 0
 var outcome := Outcome.ACTIVE
 var defeat_source: StringName = &""
+# Bounded team totals, indexed in map order. Times are combat ticks, never wall time.
+var stats := {
+	"first_card_tick": -1, "boss_tick": -1, "crossing_hp": -1,
+	"stations": [], "damage_by_source": {}, "hits_by_source": {},
+	"junction_refractions": 0, "refractions": 0, "pickups": 0,
+}
 var practice := false
 var simple_mode: bool:
 	get:
 		return setup.difficulty_id == Config.EASY
 var full_level: bool:
 	get:
-		return level_id in [RunSetup.WASTELAND, RunSetup.FERRY]
+		return level_id in [RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE]
 var ferry: FerryArena
+var mine: MineArena
 var setup: RunSetup
 var local_peer_id := RunSetup.HOST_ID
 var is_hosted := false
@@ -79,7 +87,8 @@ func _ready() -> void:
 	_director.arena_half_size = _arena.half_size
 	_director.full_level = full_level
 	_director.camera = _camera
-	_director.configure_difficulty(setup.difficulty_id)
+	mine = _arena as MineArena
+	_director.configure_difficulty(setup.difficulty_id, mine.spawn_rules(setup.difficulty_id) if mine != null else {})
 	progression.simple_mode = simple_mode
 	combat.simple_mode = simple_mode
 	progression.set_arena_bounds(_arena.half_size)
@@ -107,12 +116,25 @@ func _ready() -> void:
 	objective.guards_requested.connect(_director.add_station_guards)
 	objective.halfway_reached.connect(_on_halfway_reached)
 	objective.recalled.connect(_on_lamp_recalled)
+	for station in objective.stations:
+		stats.stations.append({"lit_tick": -1, "charge_damage": 0})
+	objective.station_lit.connect(_record_light)
+	objective.refracted.connect(_record_refraction)
+	health.damaged.connect(_record_damage)
+	progression.experience_gained.connect(_record_pickup)
+	progression.relics_gained.connect(_record_pickup)
 	ferry = _arena as FerryArena
 	if ferry != null:
 		ferry.bind_objective(objective)
 		_director.spawn_allowed = ferry.spawn_allowed
 		if not is_replica:
 			ferry.populate(_director)
+	if mine != null:
+		mine.label_stations(objective)
+		_director.spawn_allowed = mine.spawn_allowed
+		if not is_replica:
+			mine.populate(_director)
+			objective.station_lit.connect(_on_mine_station_lit)
 	objective.advance(_player.position, false)
 	if is_hosted:
 		party = RunParty.new()
@@ -145,10 +167,13 @@ func _physics_process(delta: float) -> void:
 		_shake()
 	if full_level and not boss_spawned and (ferry.terminal_lit() if ferry != null else objective.lit):
 		boss_spawned = true
+		stats.boss_tick = elapsed_ticks
 		_director.enabled = false
 		var spawn := objective.station.position.move_toward(Vector3.ZERO, 4.7)
 		if ferry != null:
 			spawn = objective.stations[FerryArena.TERMINAL].position + Vector3.RIGHT * 2.35
+		elif mine != null:
+			spawn = MineArena.BOSS_SPAWN
 		boss = _director.add_boss(spawn)
 		_boss_id = boss.entity_id
 	if ferry != null and not boss_spawned:
@@ -158,6 +183,13 @@ func _physics_process(delta: float) -> void:
 		elif health.current_health > 0:
 			living.append(_player.position)
 		ferry.advance_encounter(living, _director)
+		if stats.crossing_hp < 0 and ferry.first_crossing != &"":
+			stats.crossing_hp = health.current_health
+			if party != null:
+				for member in party.members.values():
+					if member.health.current_health > 0 and member.actor.position.x > FerryArena.RIVER_HALF_WIDTH:
+						stats.crossing_hp = member.health.current_health
+						break
 	_director.advance(delta, _camera, objective)
 	var enemies := _director.get_children()
 	combat.advance_statuses(enemies)
@@ -172,6 +204,8 @@ func _physics_process(delta: float) -> void:
 			var destination := enemy.target_point(target.position, lantern_target)
 			if ferry != null:
 				enemy.navigation_waypoint = ferry.waypoint(enemy.position, destination)
+			elif mine != null:
+				enemy.navigation_waypoint = mine.waypoint(enemy.position, destination)
 			if enemy.chase(destination, delta):
 				touching[enemy] = target
 	if party != null:
@@ -202,7 +236,30 @@ func _physics_process(delta: float) -> void:
 		else:
 			party.collect_experience()
 		if next_upgrade_round():
+			if stats.first_card_tick < 0:
+				stats.first_card_tick = elapsed_ticks
 			upgrade_offered.emit()
+
+
+func _record_light(station: Node3D) -> void:
+	stats.stations[objective.stations.find(station)].lit_tick = elapsed_ticks
+
+
+func _record_damage(amount: int, source: StringName) -> void:
+	stats.damage_by_source[source] = int(stats.damage_by_source.get(source, 0)) + amount
+	stats.hits_by_source[source] = int(stats.hits_by_source.get(source, 0)) + 1
+	if objective.charging:
+		stats.stations[objective.stations.find(objective.station)].charge_damage += amount
+
+
+func _record_pickup(_amount: int) -> void:
+	stats.pickups += 1
+
+
+func _record_refraction(point: Vector3) -> void:
+	stats.refractions += 1
+	if mine != null and mine.is_junction_socket(point):
+		stats.junction_refractions += 1
 
 
 func request_lamp_toggle() -> void:
@@ -212,6 +269,24 @@ func request_lamp_toggle() -> void:
 func _on_lamp_recalled(point: Vector3) -> void:
 	var caster := combat if party == null else party.members[party.carrier].combat
 	caster.elemental.recall(point, _director.get_children())
+
+
+func _on_mine_station_lit(station: Node3D) -> void:
+	var gallery := not simple_mode and station == objective.stations[MineArena.GALLERY]
+	var title := ""
+	if party == null:
+		health.restore_health(MineArena.BEACON_HEAL)
+		if gallery:
+			title = MineArena.reward_gallery(progression)
+	else:
+		for member in party.members.values():
+			member.health.restore_health(MineArena.BEACON_HEAL)
+			if gallery:
+				member.gallery_reward = MineArena.reward_gallery(member.progress)
+		title = party.members[RunParty.HOST_ID].gallery_reward
+	if gallery:
+		mine.release_junction(_director)
+		combat.show_combat_ring(station.position, 0.85, Color("#86dfcb"), 0.5, title, MineArena.GALLERY_REWARD)
 
 
 func _on_halfway_reached(point: Vector3) -> void:
@@ -259,12 +334,12 @@ func _finish(result: Outcome) -> void:
 
 func _damage_actor(actor: Node3D, amount: int, source: StringName) -> void:
 	if actor != _player:
-		if party != null and party.damage(actor, amount):
+		if party != null and party.damage(actor, amount, source):
 			defeat_source = source
 		return
 	if amount <= 0 or health.current_health == 0:
 		return
-	health.take_damage(amount)
+	health.take_damage(amount, source)
 	if health.current_health == 0:
 		defeat_source = source
 

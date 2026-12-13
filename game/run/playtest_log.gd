@@ -36,5 +36,8 @@ static func write(run: Run, profile_path: String) -> bool:
 		"charge_interruptions": run.objective.charge_interruptions,
 		"elapsed_seconds": float(run.elapsed_ticks) / Engine.physics_ticks_per_second,
 		"outcome": outcome,
+		"defeat_source": run.defeat_source if outcome == "DEFEATED" else &"",
+		"ticks_per_second": Engine.physics_ticks_per_second,
+		"combat": run.stats,
 		"config_fingerprint": Config.fingerprint(),
 	}))

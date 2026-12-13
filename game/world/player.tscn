@@ -114,7 +114,7 @@ size = Vector3(0.066, 0.06, 0.115)
 
 [node name="Player" type="CharacterBody3D"]
 collision_layer = 2
-collision_mask = 9
+collision_mask = 25
 motion_mode = 1
 script = ExtResource("1_player")
 

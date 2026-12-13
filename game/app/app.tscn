@@ -191,7 +191,7 @@ alignment = 1
 layout_mode = 2
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 16
-text = "守灯人 · 小火球\n初次游玩可从三分钟试玩开始"
+text = "守灯人 · 小火球自动攻击\n初次游玩推荐三分钟试玩，绕圈躲怪就能上手"
 
 [node name="Loadout" parent="UI/MainMenu/Center/Actions" instance=ExtResource("3_loadout")]
 layout_mode = 2
@@ -211,12 +211,26 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 21
 text = "荒原灯站"
 
-[node name="Ferry" type="Button" parent="UI/MainMenu/Center/Actions"]
+[node name="Routes" type="HBoxContainer" parent="UI/MainMenu/Center/Actions"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Ferry" type="Button" parent="UI/MainMenu/Center/Actions/Routes"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 21
 text = "断桥渡口"
+
+[node name="Mine" type="Button" parent="UI/MainMenu/Center/Actions/Routes"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 21
+tooltip_text = "普通及以上可用霜针试穿透和折射，纯闪电链可借灯芯中继"
+text = "熄风矿道"
 
 [node name="Practice" type="Button" parent="UI/MainMenu/Center/Actions"]
 custom_minimum_size = Vector2(0, 44)
@@ -235,6 +249,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme = SubResource("Theme_app")
+
+[node name="GuideArrow" type="Polygon2D" parent="UI/RunHUD"]
+visible = false
+polygon = PackedVector2Array(-14, -10, 0, -5, 14, -10, 14, -2, 0, 10, -14, -2)
+color = Color(0.035, 0.058, 0.068, 0.95)
+antialiased = true
+
+[node name="Tip" type="Polygon2D" parent="UI/RunHUD/GuideArrow"]
+polygon = PackedVector2Array(-12, -7, 0, -3, 12, -7, 12, -3, 0, 7, -12, -3)
+antialiased = true
 
 [node name="Margin" type="MarginContainer" parent="UI/RunHUD"]
 layout_mode = 1
@@ -538,7 +562,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="Panel" type="PanelContainer" parent="UI/UpgradeOverlay/Center"]
-custom_minimum_size = Vector2(386, 0)
+custom_minimum_size = Vector2(490, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_summary")
 

@@ -7,6 +7,7 @@ signal attack_feedback(point: Vector3, radius: float, tint: Color, title: String
 signal summons_requested(enemy_id: StringName, count: int)
 
 const EnemyStatus = preload("res://game/combat/enemy_status.gd")
+const BridgeShield = preload("res://game/world/bridge_shield.gd")
 
 @export var move_speed: float = 1.05
 @export var contact_damage: int = 10
@@ -19,6 +20,7 @@ var config_id: StringName
 var xp_value := 1
 var knockback_resist := 0.0
 var drops_relic := false
+var spell_cover: BridgeShield
 var navigation_waypoint := Vector3.INF
 var _area_victims: Dictionary[int, bool] = {}
 
@@ -125,6 +127,10 @@ func _advance_hit_flash(delta: float) -> void:
 func update_status_marks() -> void:
 	_chill_mark.visible = status.chill_ticks > 0
 	_burn_mark.visible = status.burn_ticks > 0
+
+
+func blocks_spell_from(source: Vector3) -> bool:
+	return spell_cover != null and spell_cover.intercepts(source, global_position)
 
 
 func apply_hit(damage: int) -> bool:

@@ -3,15 +3,18 @@ extends "res://tests/m4_3_smoke.gd"
 const Heroes = preload("res://game/content/hero_catalog.gd")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const Ferry = preload("res://game/world/ferry_arena.gd")
+const Mine = preload("res://game/world/mine_arena.gd")
 
 var _lan_role := OS.get_environment("ROUGUE_LAN_ROLE")
 var _expected_peers := maxi(1, int(OS.get_environment("ROUGUE_LAN_PEERS")))
 var _full := OS.get_environment("ROUGUE_LAN_FULL") == "1"
 var _disconnect := OS.get_environment("ROUGUE_LAN_DROP") == "1"
 var _ferry := OS.get_environment("ROUGUE_LAN_FERRY") == "1"
+var _mine := OS.get_environment("ROUGUE_LAN_MINE") == "1"
 var _rechallenge := OS.get_environment("ROUGUE_LAN_RETRY") == "1"
 var _thunder := OS.get_environment("ROUGUE_LAN_THUNDER") == "1"
 var _difficulty_check := OS.get_environment("ROUGUE_LAN_DIFFICULTY") == "1"
+var _cards_check := OS.get_environment("ROUGUE_LAN_CARDS") == "1"
 var _station_count := 1
 
 
@@ -22,8 +25,12 @@ func _verify() -> void:
 	var app := current_scene
 	app.lan._open()
 	var success := false
-	if _difficulty_check:
+	if _cards_check:
+		success = await _host_cards(app) if _lan_role == "host" else await _guest_cards(app)
+	elif _difficulty_check:
 		success = await _host_difficulty(app) if _lan_role == "host" else await _guest_difficulty(app)
+	elif _mine:
+		success = await _host_mine(app) if _lan_role == "host" else await _guest_mine(app)
 	elif _lan_role == "host":
 		success = await _host_ferry(app) if _ferry else await _host_session(app)
 	else:
@@ -31,6 +38,137 @@ func _verify() -> void:
 	print("LAN %s finished with %d failure(s)." % [_lan_role, _failures])
 	app.lan.leave()
 	quit(0 if success and _failures == 0 else 1)
+
+
+func _host_cards(app: Node) -> bool:
+	app._profile.unlock_hero(Heroes.THUNDERCALLER)
+	app.menu_loadout.show_choices(app._profile, Heroes.THUNDERCALLER, &"")
+	app.lan._host("127.0.0.1")
+	if not await _until(func() -> bool: return app.lan.peer_selections.size() == _expected_peers):
+		return _check(false, "Ice guests joined the lightning host")
+	app.lan.start_match(RunSetup.MINE)
+	var run := app.active_run as Run
+	run._director.enabled = false
+	run.objective.guards_requested.disconnect(run._director.add_station_guards)
+	run.objective.charge_seconds = 0.3
+	run._player.position = run.objective.stations[Mine.GALLERY].position
+	run.request_lamp_toggle()
+	if not await _until(func() -> bool: return run.objective.lit_count == 1):
+		return _check(false, "Gallery lit")
+	_check(run.progression.upgrade_stacks.has(Mine.LIGHT) and not run.progression.upgrade_stacks.has(Mine.REFRACTION),
+		"Lightning host gets the lantern reward in a mixed party")
+	for member in run.party.members.values():
+		member.progress.set_run_seed(8042)
+		if member.progress != run.progression:
+			member.health.current_health = 0
+	run.progression.grant_experience(8)
+	if not await _until(func() -> bool: return app._shown_offer > 0):
+		return _check(false, "Mixed party offer opened")
+	var original: int = app._shown_offer
+	var starting_xp := run.progression.experience
+	print("Mixed party first offer XP %d, options %s" % [starting_xp, run.progression.offer_options])
+	_check(run.progression.offer_options.has(&"upg_resonance"), "Downed but revivable ice teammate enables reactions")
+	if not await _until(func() -> bool: return run.party.members.size() == 1 and app._shown_offer > original):
+		return _check(false, "Host sees the refreshed offer after losing the last ice teammate")
+	_check(paused and starting_xp >= 8 and run.progression.experience == starting_xp and not run.choose_upgrade(original, &"upg_resonance")
+		and run.progression.offer_options.all(func(id): return id in [Mine.LIGHT, Mine.NOVA, &"upg_multicast"]),
+		"Disconnect keeps XP, rejects the old ID and replaces reaction-only choices")
+	app._choose_upgrade(0)
+	_check(paused and app._shown_offer > original + 1, "Overflow opens a separate round")
+	app._choose_upgrade(0)
+	return _check(not paused and run.progression.level == 3 and run.progression.experience == starting_xp - 8,
+		"Host resumes after two valid picks")
+
+
+func _guest_cards(app: Node) -> bool:
+	app.menu_loadout.show_choices(app._profile, Heroes.NIGHTWATCH, &"")
+	app.lan._address.text = "127.0.0.1"
+	app.lan._join()
+	if not await _until(func() -> bool: return app._shown_offer > 0):
+		return _check(false, "Guest sees its ice offer")
+	var run := app.active_run as Run
+	_check(run.progression.upgrade_stacks.has(Mine.REFRACTION) and not run.progression.upgrade_stacks.has(Mine.LIGHT)
+		and run.progression.offer_options.has(&"upg_resonance"), "Ice guest gets personal refraction and team reactions")
+	await create_timer(0.35, true).timeout
+	return true
+
+
+func _host_mine(app: Node) -> bool:
+	app.lan._host("127.0.0.1")
+	if not await _until(func() -> bool: return app.lan.peer_selections.size() == _expected_peers):
+		return _check(false, "Mine guests joined the lobby")
+	seed(8042)
+	app.lan._start_mine.pressed.emit()
+	var run := app.active_run as Run
+	if not _check(run.mine != null and run.level_id == RunSetup.MINE and run.enemy_count() == 3,
+		"The LAN map button starts the mine with one authored gallery pack"):
+		return false
+	run._director.enabled = false
+	run.objective.guards_requested.disconnect(run._director.add_station_guards)
+	run.objective.charge_seconds = 0.5
+	for member in run.party.members.values():
+		member.health.protection_ticks = 999999
+	await create_timer(0.25).timeout
+	for enemy in run._director.get_children():
+		enemy.queue_free()
+	# Hold both windups against the gallery wall for several snapshots.
+	var charger := run._director.add_enemy(BattleConfig.CHARGER, Vector3(-5, 0, 0))
+	var shooter := run._director.add_enemy(BattleConfig.SHOOTER, Vector3(-4, 0, 0))
+	for target in [charger, shooter]:
+		target.max_health = 10000
+		target.health = target.max_health
+		target.knockback_resist = 1.0
+	charger._begin_warning(Vector3.FORWARD)
+	shooter._cooldown = 0.0
+	shooter.chase(Vector3(-4, 0, 3), 0.0)
+	await create_timer(0.40).timeout
+	charger.queue_free()
+	shooter.queue_free()
+	for station in run.objective.stations:
+		run._player.position = station.position
+		run.request_lamp_toggle()
+		if not await _until(func() -> bool: return station.lit):
+			return _check(false, "The shared lamp charges %s" % station.display_name)
+		if station == run.objective.stations[Mine.GALLERY]:
+			_check(run.party.members.values().all(func(member) -> bool:
+				return member.progress.upgrade_stacks.get(Mine.REFRACTION) == 1 and member.progress.level == 1),
+				"Each player gains the same free refraction tier without gaining a level")
+		if station != run.objective.stations[Mine.TERMINAL]:
+			run.request_lamp_toggle()
+			if not await _until(func() -> bool: return run.objective.carrying):
+				return _check(false, "The shared lamp can be moved after charging")
+	if not await _until(func() -> bool: return run.boss_spawned):
+		return _check(false, "Mine host spawns the boss after all lamps")
+	await create_timer(0.3).timeout
+	run.combat._resolve_hit(run.boss, run.boss.health)
+	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):
+		return _check(false, "Mine host wins after defeating the boss")
+	await create_timer(0.7, true).timeout
+	return true
+
+
+func _guest_mine(app: Node) -> bool:
+	_join_as_nightwatch(app)
+	if not await _until(func() -> bool: return app.active_run != null):
+		return _check(false, "Guest joins the mine")
+	var run := app.active_run as Run
+	_check(run.is_replica and run.level_id == RunSetup.MINE and run.mine != null
+		and run.objective.stations[Mine.JUNCTION].display_name == "岔路灯" and run._player.hero_id == Heroes.NIGHTWATCH,
+		"The guest creates the correct graybox, lamps and roster")
+	_check(await _until(func() -> bool:
+		var lanes := 0
+		for enemy in run._director.get_children():
+			if enemy is Charger and is_equal_approx(enemy.visible_warning_length(), 1.4):
+				lanes += 1
+			if enemy is RangedEnemy and is_equal_approx(enemy.aim_length(), 1.4):
+				lanes += 1
+		return lanes == 2), "Both host warning lengths end at the gallery wall on the guest")
+	if not await _until(func() -> bool: return run.progression.upgrade_stacks.get(Mine.REFRACTION, 0) == 1):
+		return _check(false, "Guest receives the host-awarded refraction tier")
+	if not await _until(func() -> bool: return run.boss_spawned):
+		return _check(false, "Guest sees the boss summoned after the third lamp")
+	return _check(await _until(func() -> bool: return run.outcome == Run.Outcome.WON),
+		"Guest receives the mine victory")
 
 
 func _host_difficulty(app: Node) -> bool:
@@ -264,6 +402,10 @@ func _host_ferry(app: Node) -> bool:
 		run.request_lamp_toggle()
 		if not await _until(func() -> bool: return station.lit):
 			return _check(false, "Host lights " + station.display_name)
+		if station == run.objective.stations[Ferry.BRIDGE]:
+			run._player.position = Vector3(-1.1, 0, Ferry.BRIDGE_Z)
+			if not await _until(func() -> bool: return run.ferry._bridge_encounter_released and not run.ferry.bridge_shield.active):
+				return _check(false, "Host's bridge encounter broke the shield through a charge")
 		if station != run.objective.stations[Ferry.TERMINAL]:
 			await create_timer(0.25).timeout
 			run.request_lamp_toggle()
@@ -287,7 +429,7 @@ func _host_ferry(app: Node) -> bool:
 		_check(replay.run_seed == seed_value and replay.setup.level_id == RunSetup.FERRY and replay.setup.is_rechallenge
 			and replay._player.hero_id == Heroes.NIGHTWATCH
 			and replay.progression.equipped_spells() == [BattleConfig.ICE, BattleConfig.FIRE]
-			and not replay.ferry.bridge_open and not replay.ferry.tower_cleared,
+			and not replay.ferry.bridge_open and not replay.ferry.tower_cleared and replay.ferry.bridge_shield.active,
 			"Host reapplies the same scene and seed with its new loadout and fresh terrain")
 		if _disconnect:
 			_check(replay.party.members.size() == 1, "A guest leaving during readiness no longer blocks the host")
@@ -315,7 +457,12 @@ func _guest_ferry(app: Node) -> bool:
 	if not await _until(func() -> bool: return run.ferry.bridge_open):
 		return _check(false, "Guest received bridge state")
 	_check(run.ferry._deck.visible and run.ferry._bridge_gate.collision_layer == 0 and not run.ferry.tower_cleared
-		and not run.objective.stations[Ferry.TERMINAL].locked, "Guest bridge mesh, collision and terminal unlock agree")
+		and not run.objective.stations[Ferry.TERMINAL].locked and run.ferry.bridge_shield.active,
+		"Guest bridge mesh, terminal unlock and intact shield agree")
+	if not await _until(func() -> bool: return not run.ferry.bridge_shield.active):
+		return _check(false, "Guest receives the shield break")
+	_check(not run.ferry.bridge_shield.visible and run.ferry.bridge_shield.collision_layer == 0,
+		"Guest removes the broken shield mesh and collider")
 	if not await _until(func() -> bool: return run.ferry.tower_cleared and run.boss_spawned):
 		return _check(false, "Guest received both branch states and the boss")
 	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):

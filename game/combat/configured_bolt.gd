@@ -1,6 +1,7 @@
 extends "res://game/combat/straight_projectile.gd"
 
 const Lamp = preload("res://game/world/lamp_objective.gd")
+const BridgeShield = preload("res://game/world/bridge_shield.gd")
 const DEFAULT_REACH := 4.8
 const WIND_HIT_RADIUS := 0.27
 const WIND_TURN_SPEED := 1.9
@@ -88,13 +89,14 @@ func step(delta: float, origin: Vector3, lamp: Lamp, enemies: Array[Node],
 		if _wind:
 			_direction = _direction.rotated(Vector3.UP, WIND_TURN_SPEED * delta)
 	var end := start + _direction * travel
-	rotation.y = atan2(_direction.x, _direction.z)
+	if returning or _wind:
+		rotation.y = atan2(_direction.x, _direction.z)
 
 	var space := get_world_3d().direct_space_state
 	query.from = start
 	query.to = end
 	while true:
-		query.collision_mask = 1 if _wind or _pierce_left < 0 else 5
+		query.collision_mask = (1 if _wind or _pierce_left < 0 else 5) | BridgeShield.COLLISION_LAYER
 		query.exclude = _struck
 		var collision := space.intersect_ray(query)
 		var segment_end: Vector3 = end if collision.is_empty() else collision.position
@@ -151,7 +153,7 @@ func _sweep_wind(from: Vector3, to: Vector3, enemies: Array[Node], hit: Callable
 	var a := Vector2(from.x, from.z)
 	var b := Vector2(to.x, to.z)
 	for enemy: Chaser in enemies:
-		if enemy.health <= 0 or _wind_hits.has(enemy.entity_id):
+		if enemy.health <= 0 or _wind_hits.has(enemy.entity_id) or enemy.blocks_spell_from(from):
 			continue
 		var point := Vector2(enemy.position.x, enemy.position.z)
 		var nearest := a if a.is_equal_approx(b) else Geometry2D.get_closest_point_to_segment(point, a, b)

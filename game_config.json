@@ -1,5 +1,5 @@
 {
-  "version": "1.2.0",
+  "version": "1.2.1",
   "lantern": {
     "baseRadius": 3.0,
     "insideCastSpeedBonus": 0.0,
@@ -176,7 +176,7 @@
       "rarity": "RARE",
       "category": "SPELL_MOD",
       "maxStacks": 3,
-      "description": "所有法术投射物/弹射数量 +1，单发伤害 -10%",
+      "description": "每次施法的弹体数或弹射次数 +1\n单发伤害 -10%",
       "effects": {
         "bonusProjectileCount": 1,
         "damageMultiplierDelta": -0.1
@@ -188,7 +188,8 @@
       "rarity": "EPIC",
       "category": "SPELL_MOD",
       "maxStacks": 1,
-      "description": "投射物命中首个敌人后，向后方扇形分裂出 2 枚 50% 伤害的小弹体",
+      "requires": "projectile",
+      "description": "命中首个敌人后，向其身后分裂出 2 枚小弹体\n每枚造成原伤害的 50%",
       "effects": {
         "splitCount": 2,
         "splitDamageRatio": 0.5,
@@ -201,7 +202,8 @@
       "rarity": "RARE",
       "category": "SPELL_MOD",
       "maxStacks": 1,
-      "description": "火矢、霜针、旋风刃飞到最远距离后会折返回玩家位置，造成二次伤害",
+      "requires": "projectile",
+      "description": "火矢、霜针和旋风刃飞到尽头后折返\n回程可再次命中，造成原伤害的 80%",
       "effects": {
         "enableBoomerang": true,
         "returnDamageRatio": 0.8
@@ -213,7 +215,8 @@
       "rarity": "COMMON",
       "category": "GLOBAL_MOD",
       "maxStacks": 4,
-      "description": "所有元素反应的伤害倍率 +25%，作用半径 +15%",
+      "requires": "reaction",
+      "description": "你触发的元素反应伤害 +25%\n作用半径 +15%",
       "effects": {
         "reactionDamageBonus": 0.25,
         "reactionRadiusBonus": 0.15
@@ -225,7 +228,8 @@
       "rarity": "EPIC",
       "category": "GLOBAL_MOD",
       "maxStacks": 2,
-      "description": "触发任意元素反应时，所有法术当前冷却时间减少 0.3 秒",
+      "requires": "reaction",
+      "description": "每次触发元素反应\n所有法术的剩余冷却缩短 0.3 秒",
       "effects": {
         "cooldownReduceOnReaction": 0.3
       }
@@ -236,7 +240,7 @@
       "rarity": "COMMON",
       "category": "LANTERN_MOD",
       "maxStacks": 3,
-      "description": "放下灯后，灯圈半径 +25%，玩家在圈内施法速度 +20%",
+      "description": "你放下的灯圈半径 +25%\n你在灯圈内的施法速度 +20%",
       "effects": {
         "lanternRadiusBonus": 0.25,
         "insideCastSpeedBonus": 0.2
@@ -248,7 +252,8 @@
       "rarity": "EPIC",
       "category": "LANTERN_MOD",
       "maxStacks": 1,
-      "description": "站在灯圈外向灯射击时，法术打中灯后会向周围 4 个方向复制折射",
+      "requires": "projectile",
+      "description": "从圈外发射的弹体击中灯芯后\n向 4 个方向折射，各造成原伤害的 75%",
       "effects": {
         "enableLanternRefract": true,
         "refractDirections": 4,
@@ -261,7 +266,7 @@
       "rarity": "RARE",
       "category": "LANTERN_MOD",
       "maxStacks": 1,
-      "description": "按空格收灯瞬间，在原灯位引爆一次光波，击退周围敌人并附带 1.5 秒减速",
+      "description": "{recall}时，原灯位爆发光波\n击退周围敌人并减速 1.5 秒",
       "effects": {
         "enableRecallNova": true,
         "novaRadius": 4.0,

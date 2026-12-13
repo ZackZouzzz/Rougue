@@ -26,6 +26,9 @@ func _verify_drafts(run: Run, director: SpawnDirector) -> void:
 	var replay := Progression.new()
 	replay.set_run_seed(TEST_SEED)
 	var progress := run.progression
+	replay.set_starting_spell(progress.equipped_spells()[0])
+	for spell in progress.equipped_spells().slice(1):
+		replay.add_starting_spell(spell)
 	var cards := current_scene.get_node(CARDS)
 	replay.experience = 49
 	progress.drop_experience(Vector3.ZERO, 49)

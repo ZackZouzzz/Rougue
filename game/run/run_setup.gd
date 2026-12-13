@@ -4,10 +4,12 @@ const Heroes = preload("res://game/content/hero_catalog.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const WASTELAND := &"wasteland"
 const FERRY := &"ferry"
+const MINE := &"mine"
 const TRIAL := &"wasteland_trial"
 const PRACTICE := &"beacon_practice"
 const HOST_ID := 1
-const LEVEL_NAMES := {WASTELAND: "荒原灯站", FERRY: "断桥渡口", TRIAL: "三分钟试玩", PRACTICE: "末段充能练习"}
+const LEVEL_NAMES := {WASTELAND: "荒原灯站", FERRY: "断桥渡口", MINE: "熄风矿道",
+	TRIAL: "三分钟试玩", PRACTICE: "末段充能练习"}
 
 var level_id: StringName
 var seed: int
