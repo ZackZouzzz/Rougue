@@ -4,6 +4,7 @@ const Heroes = preload("res://game/content/hero_catalog.gd")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const Ferry = preload("res://game/world/ferry_arena.gd")
 const Mine = preload("res://game/world/mine_arena.gd")
+const Salt = preload("res://game/world/salt_arena.gd")
 
 var _lan_role := OS.get_environment("ROUGUE_LAN_ROLE")
 var _expected_peers := maxi(1, int(OS.get_environment("ROUGUE_LAN_PEERS")))
@@ -11,6 +12,7 @@ var _full := OS.get_environment("ROUGUE_LAN_FULL") == "1"
 var _disconnect := OS.get_environment("ROUGUE_LAN_DROP") == "1"
 var _ferry := OS.get_environment("ROUGUE_LAN_FERRY") == "1"
 var _mine := OS.get_environment("ROUGUE_LAN_MINE") == "1"
+var _salt := OS.get_environment("ROUGUE_LAN_SALT") == "1"
 var _rechallenge := OS.get_environment("ROUGUE_LAN_RETRY") == "1"
 var _thunder := OS.get_environment("ROUGUE_LAN_THUNDER") == "1"
 var _difficulty_check := OS.get_environment("ROUGUE_LAN_DIFFICULTY") == "1"
@@ -29,6 +31,8 @@ func _verify() -> void:
 		success = await _host_cards(app) if _lan_role == "host" else await _guest_cards(app)
 	elif _difficulty_check:
 		success = await _host_difficulty(app) if _lan_role == "host" else await _guest_difficulty(app)
+	elif _salt:
+		success = await _host_salt(app) if _lan_role == "host" else await _guest_salt(app)
 	elif _mine:
 		success = await _host_mine(app) if _lan_role == "host" else await _guest_mine(app)
 	elif _lan_role == "host":
@@ -91,6 +95,85 @@ func _guest_cards(app: Node) -> bool:
 		and run.progression.offer_options.has(&"upg_resonance"), "Ice guest gets personal refraction and team reactions")
 	await create_timer(0.35, true).timeout
 	return true
+
+
+func _host_salt(app: Node) -> bool:
+	app.lan._host("127.0.0.1")
+	if not await _until(func() -> bool: return app.lan.peer_selections.size() == _expected_peers):
+		return _check(false, "Salt guests joined")
+	app.lan._start_salt.pressed.emit()
+	var run := app.active_run as Run
+	run._director.enabled = false
+	var obj := run.objective
+	obj.guards_requested.disconnect(run._director.add_station_guards)
+	var north := obj.stations[Salt.NORTH]
+	for member in run.party.members.values():
+		member.actor.position = north.position
+	run.request_lamp_toggle()
+	if not await _until(func() -> bool: return north.charged_ticks >= 24):
+		return _check(false, "Start north lamp")
+	# Skip only the remaining calm time. Let the network carry real warning and flood ticks.
+	run.elapsed_ticks = run.salt.start_tick + 8 * Engine.physics_ticks_per_second
+	run._player.position = Vector3.ZERO
+	await create_timer(0.4).timeout
+	app._set_view(app.View.PAUSED)
+	await create_timer(0.45, true).timeout
+	app._resume()
+	run.progression.grant_experience(run.progression.experience_needed())
+	if not await _until(func() -> bool: return app._shown_offer > 0):
+		return _check(false, "Host opens the team upgrade during warning")
+	var frozen := run.salt.ticks_left
+	await create_timer(0.35, true).timeout
+	_check(run.salt.ticks_left == frozen, "Team selection freezes the warning on the host")
+	app._choose_upgrade(0)
+	if not await _until(func() -> bool: return north.submerged):
+		return _check(false, "Host sees flood")
+	var held := north.charged_ticks
+	if not await _until(func() -> bool: return not north.submerged):
+		return _check(false, "Host sees ebb")
+	for member in run.party.members.values():
+		var damage := 0 if member.actor == run._player else 24
+		_check(member.health.current_health == member.health.max_health - damage, "Only lowland guests take four pulses")
+	_check(north.charged_ticks > held and obj.charging, "Guests resume the shared lamp")
+	north.charged_ticks = obj.required_ticks() - 15
+	if not await _until(func() -> bool: return north.lit):
+		return _check(false, "Shared lamp lights")
+	await create_timer(0.6).timeout
+	return true
+
+
+func _guest_salt(app: Node) -> bool:
+	_join_as_nightwatch(app)
+	if not await _until(func() -> bool: return app.active_run != null):
+		return _check(false, "Guest starts salt")
+	var run := app.active_run as Run
+	if not _check(run.is_replica and run.salt != null, "Guest loads salt replica"):
+		return false
+	var north := run.objective.stations[Salt.NORTH]
+	if not await _until(func() -> bool: return paused and run.salt.phase == Salt.Phase.WARNING):
+		return _check(false, "Guest receives paused warning")
+	var frozen := run.salt.ticks_left
+	await create_timer(0.15, true).timeout
+	_check(run.salt.ticks_left == frozen and run.salt.side == Salt.NORTH, "Replica freezes the north warning")
+	if not await _until(func() -> bool: return app._shown_offer > 0):
+		return _check(false, "Guest sees a team upgrade")
+	frozen = run.salt.ticks_left
+	await create_timer(0.15, true).timeout
+	_check(run.salt.ticks_left == frozen and paused, "Guest card selection holds the same clock")
+	app._choose_upgrade(0)
+	var hz := Engine.physics_ticks_per_second
+	if not await _until(func() -> bool: return north.submerged):
+		return _check(false, "Guest sees flood")
+	var held := north.charged_ticks
+	for pulse in range(1, 5):
+		if not await _until(func() -> bool: return run.salt.ticks_left <= (5 - pulse) * hz):
+			return _check(false, "Guest sees pulse")
+		_check(run.health.current_health == run.health.max_health - 6 * pulse
+			and north.charged_ticks == held and not run.objective.charging
+			and run.salt.ticks_left == run.salt.start_tick + 15 * hz - run.elapsed_ticks,
+			"Guest HP, paused charge and host clock agree at pulse %d" % pulse)
+	return _check(await _until(func() -> bool: return north.lit and not north.submerged and run.salt.side == Salt.SOUTH),
+		"The guest sees the lamp light after ebb")
 
 
 func _host_mine(app: Node) -> bool:

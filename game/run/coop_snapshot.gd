@@ -75,6 +75,7 @@ static func capture(run: Run, id: int) -> Dictionary:
 		"refracted": objective.placement_refracted, "refractions": run.stats.refractions,
 		"pickups": run.stats.pickups, "hits": member.health.hits_taken,
 		"bridge_shield": run.ferry != null and run.ferry.bridge_shield.active,
+		"tide": run.salt.tide_origin() if run.salt != null else [],
 		"health": [member.health.current_health, member.health.max_health],
 		"build": [progress.level, progress.experience, progress.offer_id, progress.offer_options,
 			progress._spell_levels, progress.upgrade_stacks, progress.free_offer],
@@ -133,6 +134,8 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	if run.ferry != null:
 		run.ferry.sync_objective()
 		run.ferry.bridge_shield.set_active(state.bridge_shield)
+	if run.salt != null:
+		run.salt.sync_start(state.tide[0], state.tide[1], state.tide[2], run.elapsed_ticks)
 	_apply_players(run, id, state.players)
 	_apply_enemies(run, state.enemies)
 	_apply_bolts(run, state.bolts)

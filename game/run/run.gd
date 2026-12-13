@@ -21,6 +21,7 @@ const Heroes = preload("res://game/content/hero_catalog.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const FerryArena = preload("res://game/world/ferry_arena.gd")
 const MineArena = preload("res://game/world/mine_arena.gd")
+const SaltArena = preload("res://game/world/salt_arena.gd")
 
 const CAMERA_DISTANCE := 10.0
 const EDGE_MARGIN := 0.6
@@ -55,9 +56,10 @@ var simple_mode: bool:
 		return setup.difficulty_id == Config.EASY
 var full_level: bool:
 	get:
-		return level_id in [RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE]
+		return level_id in [RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT]
 var ferry: FerryArena
 var mine: MineArena
+var salt: SaltArena
 var setup: RunSetup
 var local_peer_id := RunSetup.HOST_ID
 var is_hosted := false
@@ -88,7 +90,13 @@ func _ready() -> void:
 	_director.full_level = full_level
 	_director.camera = _camera
 	mine = _arena as MineArena
-	_director.configure_difficulty(setup.difficulty_id, mine.spawn_rules(setup.difficulty_id) if mine != null else {})
+	salt = _arena as SaltArena
+	var level_rules := {}
+	if mine != null:
+		level_rules = mine.spawn_rules(setup.difficulty_id)
+	elif salt != null:
+		level_rules = salt.spawn_rules(setup.difficulty_id)
+	_director.configure_difficulty(setup.difficulty_id, level_rules)
 	progression.simple_mode = simple_mode
 	combat.simple_mode = simple_mode
 	progression.set_arena_bounds(_arena.half_size)
@@ -135,6 +143,10 @@ func _ready() -> void:
 		if not is_replica:
 			mine.populate(_director)
 			objective.station_lit.connect(_on_mine_station_lit)
+	if salt != null:
+		salt.bind_objective(objective)
+		if not is_replica:
+			objective.station_lit.connect(_on_salt_station_lit)
 	objective.advance(_player.position, false)
 	if is_hosted:
 		party = RunParty.new()
@@ -156,6 +168,16 @@ func _physics_process(delta: float) -> void:
 	if party != null:
 		party.move_remote(elapsed_ticks, delta)
 	_update_camera()
+	if salt != null:
+		salt.advance(elapsed_ticks)
+		if salt.damage_due():
+			if party == null:
+				if salt.threatens(_player.position):
+					_damage_actor(_player, SaltArena.TIDE_DAMAGE, &"tide")
+			else:
+				for actor in party.living_players():
+					if salt.threatens(actor.position):
+						_damage_actor(actor, SaltArena.TIDE_DAMAGE, &"tide")
 	var previous_lit_count := objective.lit_count
 	if party == null:
 		objective.set_radius_bonus(float(progression.modifiers.get("lanternRadiusBonus", 0.0)))
@@ -174,6 +196,8 @@ func _physics_process(delta: float) -> void:
 			spawn = objective.stations[FerryArena.TERMINAL].position + Vector3.RIGHT * 2.35
 		elif mine != null:
 			spawn = MineArena.BOSS_SPAWN
+		elif salt != null:
+			spawn = SaltArena.BOSS_SPAWN
 		boss = _director.add_boss(spawn)
 		_boss_id = boss.entity_id
 	if ferry != null and not boss_spawned:
@@ -269,6 +293,14 @@ func request_lamp_toggle() -> void:
 func _on_lamp_recalled(point: Vector3) -> void:
 	var caster := combat if party == null else party.members[party.carrier].combat
 	caster.elemental.recall(point, _director.get_children())
+
+
+func _on_salt_station_lit(_station: Node3D) -> void:
+	if party == null:
+		health.restore_health(SaltArena.HEAL)
+	else:
+		for member in party.members.values():
+			member.health.restore_health(SaltArena.HEAL)
 
 
 func _on_mine_station_lit(station: Node3D) -> void:

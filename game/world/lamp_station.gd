@@ -11,6 +11,7 @@ var charged_ticks := 0
 var guards_summoned := false
 var halfway_reached := false
 var locked := false
+var submerged := false
 var lit := false
 
 
@@ -22,6 +23,9 @@ func update_display(required: int) -> void:
 	elif lit:
 		_crystal.material_override = _crown.material_override
 		_label.text = "%s · 已点亮" % display_name
+	elif submerged:
+		_label.modulate = Color("#b5edff")
+		_label.text = "%s · 淹没 %d%%" % [display_name, floori(100.0 * charged_ticks / required)]
 	elif charged_ticks > 0:
 		_label.text = "%s %d%%" % [display_name, floori(100.0 * charged_ticks / required)]
 	else:

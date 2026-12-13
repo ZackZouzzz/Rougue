@@ -127,6 +127,21 @@ func _verify() -> void:
 		and retry.progression.equipped_spells() == [BattleConfig.FIRE] and controls.visible,
 		"Touch starts the same seed with the chosen hero and empty secondary")
 
+	_tap_control(app.return_button)
+	await process_frame
+	_tap_control(app.salt_button)
+	await process_frame
+	var salt_run := app.active_run as Run
+	if _check(salt_run != null and salt_run.salt != null, "Touch opens Salt Flats"):
+		salt_run._player.position = salt_run.objective.stations[0].position
+		await _wait_ticks(3)
+		_check(app.objective_hint.text.contains("点按") and not app.objective_hint.text.contains("空格"),
+			"Salt Flats uses the touch action label")
+		_touch(0, controls._lamp_center(), true)
+		_touch(0, controls._lamp_center(), false)
+		await _wait_ticks(3)
+		_check(salt_run.salt.demonstration and salt_run.objective.charging, "Touch starts the safe tide preview")
+
 	print("Android touch smoke finished with %d failure(s)." % _failures)
 	quit(1 if _failures else 0)
 

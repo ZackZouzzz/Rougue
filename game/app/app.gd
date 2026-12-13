@@ -4,13 +4,16 @@ const RUN_SCENE: PackedScene = preload("res://game/run/run.tscn")
 const FULL_RUN_SCENE: PackedScene = preload("res://game/run/full_run.tscn")
 const FERRY_RUN_SCENE: PackedScene = preload("res://game/run/ferry_run.tscn")
 const MINE_RUN_SCENE: PackedScene = preload("res://game/run/mine_run.tscn")
+const SALT_RUN_SCENE: PackedScene = preload("res://game/run/salt_run.tscn")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const LEVEL_SCENES := {
 	RunSetup.WASTELAND: FULL_RUN_SCENE,
 	RunSetup.FERRY: FERRY_RUN_SCENE,
 	RunSetup.MINE: MINE_RUN_SCENE,
+	RunSetup.SALT: SALT_RUN_SCENE,
 }
 const Run = preload("res://game/run/run.gd")
+const Salt = preload("res://game/world/salt_arena.gd")
 const Progression = preload("res://game/progression/run_progression.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const Heroes = preload("res://game/content/hero_catalog.gd")
@@ -38,6 +41,7 @@ enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP }
 @onready var full_button: Button = $UI/MainMenu/Center/Actions/FullLevel
 @onready var ferry_button: Button = $UI/MainMenu/Center/Actions/Routes/Ferry
 @onready var mine_button: Button = $UI/MainMenu/Center/Actions/Routes/Mine
+@onready var salt_button: Button = $UI/MainMenu/Center/Actions/Routes/Salt
 @onready var difficulty_menu: OptionButton = $UI/MainMenu/Center/Actions/Difficulty
 @onready var easy_gear: Label = $UI/MainMenu/Center/Actions/EasyGear
 @onready var menu_loadout: LoadoutPicker = $UI/MainMenu/Center/Actions/Loadout
@@ -109,6 +113,7 @@ func _ready() -> void:
 	full_button.pressed.connect(_start_local.bind(RunSetup.WASTELAND))
 	ferry_button.pressed.connect(_start_local.bind(RunSetup.FERRY))
 	mine_button.pressed.connect(_start_local.bind(RunSetup.MINE))
+	salt_button.pressed.connect(_start_local.bind(RunSetup.SALT))
 	return_button.pressed.connect(_return_to_menu)
 	pause_button.pressed.connect(_set_view.bind(View.PAUSED))
 	resume_button.pressed.connect(_resume)
@@ -516,7 +521,7 @@ func _on_finished(result: Run.Outcome) -> void:
 			overlay_summary.text += "\n元素反应  %d" % active_run.combat.reaction_count
 		if result == Run.Outcome.DEFEATED:
 			var sources := {&"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
-				&"ranged_projectile": "暗影射手弹体", &"bomber": "自爆灯蛾", &"elite": "精英·暗影重甲"}
+				&"ranged_projectile": "暗影射手弹体", &"bomber": "自爆灯蛾", &"elite": "精英·暗影重甲", &"tide": "盐场涨潮"}
 			overlay_summary.text += "\n致命伤害  %s" % sources.get(active_run.defeat_source, "怪物攻击")
 	var frost_unlocked := not active_run.practice and active_run.objective.lit_count > 0 and _profile.unlock_frost()
 	var hero_unlocked := result == Run.Outcome.WON and active_run.full_level and _profile.unlock_hero(Heroes.THUNDERCALLER)
@@ -541,6 +546,13 @@ func _update_objective() -> void:
 	station_report.visible = active_run.full_level and not boss_stage
 	if boss_stage:
 		objective_label.text = "决战   ·   %s" % time_left
+	elif active_run.salt != null:
+		objective_label.text = "潮汐盐场  %d / 3   ·   %s" % [objective.lit_count, time_left]
+		var salt_parts := PackedStringArray()
+		for altar in objective.stations:
+			var mark := _station_arrow(altar.global_position) if not altar.lit else ""
+			salt_parts.append("%s%s %d%%" % [mark, altar.display_name, floori(100.0 * altar.charged_ticks / required)])
+		station_report.text = "  ·  ".join(salt_parts)
 	elif active_run.ferry != null:
 		objective_label.text = "断桥渡口   ·   %s" % time_left
 		station_report.text = _ferry_route_status()
@@ -574,6 +586,9 @@ func _update_objective() -> void:
 		return
 	objective_bar.visible = not boss_stage
 	guide_arrow.hide()
+	if active_run.salt != null:
+		_update_salt_hud(percent, required)
+		return
 	if boss_stage:
 		objective_hint.text = "击败守门兽" if boss_hud.visible else "守门兽已击败"
 		ability_hint.visible = boss_hud.visible
@@ -617,6 +632,78 @@ func _update_objective() -> void:
 			"空格收灯", "点按「收灯」").replace("空格放灯", "点按「放灯」")
 		touch_controls.set_carrying(objective.carrying)
 	_update_ability_hint(required)
+
+
+func _update_salt_hud(percent: int, required: int) -> void:
+	var salt := active_run.salt
+	var actor := active_run._player
+	var objective := active_run.objective
+	var altar := objective.station
+	var boss := active_run.boss_spawned
+	var hz := Engine.physics_ticks_per_second
+	var seconds := ceili(float(salt.ticks_left) / hz)
+	var region := "北" if salt.side == Salt.NORTH else "南"
+	var retreat := "↓ 向下" if salt.side == Salt.NORTH else "↑ 向上"
+	var place := "点按「放灯」" if _use_touch else "按空格放灯"
+	var recall := "点按「收灯」" if _use_touch else "按空格收灯"
+	var danger := salt.threatens(actor.position)
+	var light := altar.display_name
+	var left := ceili(float(required - altar.charged_ticks) / hz)
+	touch_controls.set_carrying(objective.carrying)
+	ability_hint.visible = _view == View.PLAYING
+	objective_hint.visible = ability_hint.visible
+	if not ability_hint.visible:
+		return
+	if salt.phase == Salt.Phase.IDLE:
+		ability_hint.text = "先点西灯看演示 · 中央盐堤可避潮" if altar == objective.stations[Salt.WEST] else "低地交替涨潮 · 中央盐堤可避潮"
+	elif boss and actor.position.x >= Salt.EAST:
+		ability_hint.text = "东台避潮 · 侧移躲红线和落圈"
+	elif salt.demonstration:
+		ability_hint.text = "无伤演示 · 白色箭头指向高地"
+	elif salt.phase == Salt.Phase.CALM:
+		ability_hint.text = "平潮 · %d 秒后%s区预警" % [seconds, region]
+	elif salt.phase == Salt.Phase.WARNING:
+		ability_hint.text = "%s区 %d 秒后涨潮 · %s" % [region, seconds, "即将淹没" if danger else "当前安全"]
+	else:
+		ability_hint.text = "%s区淹没 · %d 秒后退潮" % [region, seconds]
+	if danger:
+		var escape_ticks := ceili((absf(actor.position.z) - Salt.BANK + 0.35) * hz / actor.move_speed)
+		var safe_time := (salt.phase == Salt.Phase.WARNING and objective.charging
+			and required - altar.charged_ticks + escape_ticks < salt.ticks_left)
+		if safe_time:
+			objective_hint.text = "还差 %d 秒 · 可先点亮再撤" % left
+		else:
+			objective_hint.text = "%s上高地 · %s" % [retreat, "每秒受伤 6 点" if salt.phase == Salt.Phase.FLOOD else "进度保留"]
+		var refuge := Vector3(actor.position.x, 0, signf(actor.position.z) * (Salt.BANK - 0.35))
+		_point_at(refuge, true, true)
+	elif boss:
+		objective_hint.text = "击败守门兽" if boss_hud.visible else "守门兽已击败"
+	elif not altar.lit and salt.threatens(altar.position) and (objective.carrying or objective.aligned):
+		if objective.carrying:
+			objective_hint.text = "%s有潮 · 退潮后再放灯" % light
+		elif altar.submerged:
+			objective_hint.text = "%s暂停在 %d%% · 留在高地" % [light, percent]
+		else:
+			objective_hint.text = "%s即将淹没 · 在高地等退潮" % light
+	elif objective.carrying:
+		if lan.in_match and _teammate_carries_lamp():
+			objective_hint.text = "队友持灯 · 一起前往%s" % light
+		elif objective.near_station:
+			objective_hint.text = "%s · %s" % [light, place]
+		else:
+			objective_hint.text = "前往%s · %s" % [light, place]
+			_point_at(altar.global_position, false)
+	elif not objective.aligned:
+		objective_hint.text = "未对准灯台 · %s" % recall
+	elif altar.lit:
+		objective_hint.text = "%s已亮 · %s" % [light, recall]
+	elif objective.charging:
+		objective_hint.text = "%s充能中 · 还差 %d 秒" % [light, left]
+	else:
+		objective_hint.text = "返回%s · 从 %d%% 续充" % [light, percent]
+		_point_at(objective.lamp.global_position, false)
+	if boss and objective_label.get_parent().size.x > 300:
+		objective_label.get_parent().reset_size()
 
 
 func _guided_trial() -> bool:
@@ -673,15 +760,16 @@ func _update_trial_guide(time_left: String, percent: int) -> void:
 		_point_at(target.global_position, not lamp_stage)
 
 
-func _point_at(point: Vector3, crystal: bool) -> void:
+func _point_at(point: Vector3, crystal: bool, directional: bool = false) -> void:
 	var camera := get_viewport().get_camera_3d()
 	var target := camera.unproject_position(point)
 	var origin := camera.unproject_position(active_run._player.global_position)
 	var arrow := target + Vector2.UP * (40.0 if crystal else 64.0)
 	var size := run_hud.size
 	var safe := Rect2(24, 90, size.x - 48, size.y - 174)
+	guide_arrow.show()
 	guide_arrow.rotation = 0.0
-	if not safe.has_point(arrow) or (arrow.x < 360 and arrow.y < 190) or (_use_touch and arrow.y > size.y - 200):
+	if directional or not safe.has_point(arrow) or (arrow.x < 360 and arrow.y < 190) or (_use_touch and arrow.y > size.y - 200):
 		var direction := origin.direction_to(target)
 		arrow = origin + direction * 64.0
 		guide_arrow.rotation = Vector2.DOWN.angle_to(direction)

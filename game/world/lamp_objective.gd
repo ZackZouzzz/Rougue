@@ -73,7 +73,7 @@ func advance(player_position: Vector3, toggle_lamp: bool, participants: Array[Ve
 	var occupied := _within(player_position, lamp.position, field_radius)
 	if shared_field:
 		occupied = participants.any(func(point: Vector3) -> bool: return _within(point, lamp.position, field_radius))
-	charging = aligned and not station.locked and not station.lit and occupied
+	charging = aligned and not station.locked and not station.submerged and not station.lit and occupied
 	if not charging:
 		if was_charging:
 			charge_interruptions += 1

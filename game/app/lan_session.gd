@@ -6,8 +6,8 @@ const Config = preload("res://game/content/combat_config.gd")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const PORT := 28721
 const DISCOVERY_PORT := 28722
-const DISCOVERY_TAG := "ROUGUE-LAN-13"
-const LEVELS := [RunSetup.TRIAL, RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE]
+const DISCOVERY_TAG := "ROUGUE-LAN-14"
+const LEVELS := [RunSetup.TRIAL, RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT]
 const SERVER_ID := RunSetup.HOST_ID
 const SNAPSHOT_INTERVAL := 1.0 / 15.0
 const CHOICE_SECONDS := 15.0
@@ -39,6 +39,7 @@ var _start_trial: Button
 var _start_full: Button
 var _start_ferry: Button
 var _start_mine: Button
+var _start_salt: Button
 var _discovery: PacketPeerUDP
 var _announcer: PacketPeerUDP
 var _detected_address := ""
@@ -97,8 +98,14 @@ func _build_lobby() -> void:
 	_difficulty_menu.item_selected.connect(func(_index: int) -> void: _update_easy_gear())
 	_start_trial = _button(content, "开始三分钟试玩", start_match.bind(RunSetup.TRIAL))
 	_start_full = _button(content, "开始荒原灯站", start_match.bind(RunSetup.WASTELAND))
-	_start_ferry = _button(content, "开始断桥渡口", start_match.bind(RunSetup.FERRY))
-	_start_mine = _button(content, "开始熄风矿道", start_match.bind(RunSetup.MINE))
+	var routes := HBoxContainer.new()
+	content.add_child(routes)
+	_start_ferry = _button(routes, "断桥渡口", start_match.bind(RunSetup.FERRY))
+	_start_mine = _button(routes, "熄风矿道", start_match.bind(RunSetup.MINE))
+	_start_salt = _button(routes, "潮汐盐场", start_match.bind(RunSetup.SALT))
+	for route in [_start_ferry, _start_mine, _start_salt]:
+		route.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		route.custom_minimum_size.y = 44.0
 	_button(content, "返回主菜单", leave)
 	_lobby.hide()
 
@@ -121,6 +128,7 @@ func _open() -> void:
 	_start_full.hide()
 	_start_ferry.hide()
 	_start_mine.hide()
+	_start_salt.hide()
 	_copy_address.hide()
 	_difficulty_menu.hide()
 	_easy_gear.hide()
@@ -234,10 +242,12 @@ func _room_status() -> void:
 	_start_full.show()
 	_start_ferry.show()
 	_start_mine.show()
+	_start_salt.show()
 	_start_trial.disabled = room_size < 2 or peer_selections.size() != room_size - 1
 	_start_full.disabled = _start_trial.disabled
 	_start_ferry.disabled = _start_trial.disabled
 	_start_mine.disabled = _start_trial.disabled
+	_start_salt.disabled = _start_trial.disabled
 
 
 func _update_easy_gear() -> void:

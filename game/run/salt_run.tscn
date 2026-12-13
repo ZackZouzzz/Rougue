@@ -1,0 +1,23 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="PackedScene" path="res://game/run/run.tscn" id="1_run"]
+[ext_resource type="Script" path="res://game/world/salt_arena.gd" id="2_salt"]
+
+[node name="Run" instance=ExtResource("1_run")]
+time_limit_seconds = 720
+level_id = &"salt"
+
+[node name="Arena" parent="." index="2"]
+script = ExtResource("2_salt")
+half_size = Vector2(11.2, 7.2)
+spawn_marker_position = Vector3(-8.5, 0, 0)
+
+[node name="Player" parent="." index="3"]
+position = Vector3(-8.5, 0, 0)
+
+[node name="LampObjective" parent="." index="8"]
+charge_seconds = 8.0
+station_positions = PackedVector3Array(-5.8, 0, 0, 1.1, 0, -4.7, 1.1, 0, 4.7)
+
+[node name="Camera3D" parent="." index="9"]
+size = 8.8
