@@ -2,6 +2,7 @@ extends RefCounted
 
 const Config = preload("res://game/content/combat_config.gd")
 const FrostBranch = preload("res://game/content/frost_branch.gd")
+const EmberShader = preload("res://game/combat/ember_field.gdshader")
 const Bolt = preload("res://game/combat/configured_bolt.gd")
 const Chaser = preload("res://game/world/chaser.gd")
 const Lamp = preload("res://game/world/lamp_objective.gd")
@@ -18,6 +19,9 @@ var frost_branch: StringName = &""
 var frost_rule: Dictionary = {}
 var frost_casts := 0
 var frost_hits := 0
+var fire_branch: StringName = &""
+var fire_hits := 0
+var ember_zones := 0
 var _owner: Node3D
 var _objective: Lamp
 var _progress: Progress
@@ -144,9 +148,21 @@ func _on_bolt_hit(bolt: Bolt, target: Chaser, point: Vector3) -> void:
 		var radius := float(rule.aoeRadius)
 		if empowered:
 			radius *= float(rule.lanternBuff.aoeRadiusMultiplier)
+		var direct := amount
+		if rule.id == Config.FIRE and fire_branch == &"core":
+			radius *= 0.75
+			direct *= 1.35
+		elif rule.id == Config.FIRE and fire_branch == &"ember":
+			direct *= 0.85
+			fire_hits += 1
+			if fire_hits % 3 == 0:
+				ember_zones += 1
+				_zones.append({"point": point, "radius": radius, "damage": amount * 0.25,
+					"time": 2.0, "next": 0.5, "interval": 0.5, "pull": 0.0,
+					"field": _ember_field(point, radius)})
 		_owner.show_combat_ring(point, radius, Color("#ff8542"))
 		for enemy: Chaser in _nearby(point, radius):
-			_apply_spell(rule, enemy, amount, empowered, false, mods, point)
+			_apply_spell(rule, enemy, direct if enemy == target else amount, empowered, false, mods, point)
 	else:
 		_apply_spell(rule, target, amount, empowered, false, mods, bolt.global_position - bolt._direction)
 	if bolt.may_split:
@@ -291,20 +307,44 @@ func _strike_storm(point: Vector3, radius: float, damage: float, count: int, hig
 		_owner._resolve_hit(target, maxi(1, roundi(damage)))
 
 
+func _ember_field(point: Vector3, radius: float) -> MeshInstance3D:
+	if DisplayServer.get_name() == "headless":
+		return null
+	var field := MeshInstance3D.new()
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * radius * 2.0
+	var material := ShaderMaterial.new()
+	material.shader = EmberShader
+	plane.material = material
+	field.mesh = plane
+	field.position = Vector3(point.x, 0.045, point.z)
+	field.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_owner.add_child(field)
+	return field
+
+
 func _advance_zones(delta: float) -> void:
 	for index in range(_zones.size() - 1, -1, -1):
 		var zone := _zones[index]
 		zone.time -= delta
 		zone.next -= delta
+		if zone.has("field"):
+			if is_instance_valid(zone.field):
+				zone.field.mesh.material.set_shader_parameter("age", 2.0 - float(zone.time))
+			if zone.next > 0.000001:
+				continue
 		var nearby := _nearby(zone.point, zone.radius)
-		for enemy: Chaser in nearby:
-			if enemy.damage_source != &"gatekeeper":
-				enemy.status.pull_velocity += _ground_direction(enemy.position, zone.point) * float(zone.pull)
+		if zone.pull > 0.0:
+			for enemy: Chaser in nearby:
+				if enemy.damage_source != &"gatekeeper":
+					enemy.status.pull_velocity += _ground_direction(enemy.position, zone.point) * float(zone.pull)
 		if zone.next <= 0.000001:
 			zone.next += zone.interval
 			for enemy: Chaser in nearby:
 				_owner._resolve_hit(enemy, maxi(1, roundi(float(zone.damage))))
 		if zone.time <= 0.000001:
+			if is_instance_valid(zone.get("field")):
+				zone.field.queue_free()
 			_zones.remove_at(index)
 
 

@@ -23,11 +23,19 @@ static func write(run: Run, profile_path: String) -> bool:
 		var spells := PackedStringArray([Heroes.definition(pick.hero_id).primary_spell])
 		if pick.secondary_spell != &"":
 			spells.append(pick.secondary_spell)
-		players.append({"hero_id": pick.hero_id, "starting_spells": spells})
+		players.append({"hero_id": pick.hero_id, "starting_spells": spells, "charm": pick.get("charm", &"")})
+	var wearers := []
+	if run.party != null:
+		for member in run.party.members.values():
+			wearers.append(_charm_record(member.health.charm))
+	else:
+		wearers.append(_charm_record(run.health.charm))
 	var outcome: String = "LEFT" if run.outcome == Run.Outcome.ACTIVE else Run.Outcome.keys()[run.outcome]
 	return file.store_line(JSON.stringify({
 		"level_id": run.setup.level_id,
-		"mode": "lone_lamp" if run.setup.lone_lamp else "standard",
+		"mode": "expedition" if run.setup.journey else ("lone_lamp" if run.setup.lone_lamp else "standard"),
+		"expedition": run.setup.expedition,
+		"ember_zones": run.combat.elemental.ember_zones,
 		"frost_branch": run.setup.frost_branch,
 		"challenge_casts": run.combat.elemental.frost_casts,
 		"challenge_hits": run.combat.elemental.frost_hits,
@@ -37,6 +45,9 @@ static func write(run: Run, profile_path: String) -> bool:
 		"seed": run.run_seed,
 		"rechallenge": run.setup.is_rechallenge,
 		"players": players,
+		"charms": wearers if run.level_id == run.RunSetup.WASTELAND or run.setup.journey else [],
+		"ferry_route": {"bridge_open": run.ferry.bridge_open, "tower_cleared": run.ferry.tower_cleared,
+			"shots": run.ferry.beam.shots, "interrupts": run.ferry.beam.interrupts} if run.ferry != null else {},
 		"first_station": run.objective.first_charge_station,
 		"first_crossing": run.ferry.first_crossing if run.ferry != null else &"",
 		"charge_interruptions": run.objective.charge_interruptions,
@@ -47,3 +58,7 @@ static func write(run: Run, profile_path: String) -> bool:
 		"combat": run.stats,
 		"config_fingerprint": Config.fingerprint(),
 	}))
+
+
+static func _charm_record(charm: RefCounted) -> Dictionary:
+	return {"id": charm.id, "uses": charm.uses, "total": charm.total, "stations": charm.stations}

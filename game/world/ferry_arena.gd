@@ -5,6 +5,7 @@ const LampStation = preload("res://game/world/lamp_station.gd")
 const SpawnDirector = preload("res://game/world/spawn_director.gd")
 const Shooter = preload("res://game/world/ranged_enemy.gd")
 const BridgeShield = preload("res://game/world/bridge_shield.gd")
+const FerryBeam = preload("res://game/world/ferry_beam.gd")
 const SHIELD_SCENE = preload("res://game/world/bridge_shield.tscn")
 const Config = preload("res://game/content/combat_config.gd")
 const BRIDGE := 0
@@ -25,6 +26,7 @@ const TOWER_SENTRY_POSITIONS := [Vector3(2.42, 0.0, 2.35), Vector3(2.93, 0.0, 4.
 const FORD_PATROL_POSITIONS := [Vector3(2.75, 0.0, 3.1), Vector3(3.45, 0.0, 4.3)]
 
 var bridge_open := false
+var beam := FerryBeam.new()
 var tower_cleared := false
 var first_crossing: StringName = &""
 var bridge_shield: BridgeShield
@@ -42,6 +44,7 @@ var _bridge_encounter_released := false
 
 func _ready() -> void:
 	super._ready()
+	add_child(beam)
 	var water := _stone_material(Color("#1b4c5e"))
 	water.roughness = 0.36
 	var current := _stone_material(Color("#337287"))

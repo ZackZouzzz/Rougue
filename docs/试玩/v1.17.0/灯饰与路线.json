@@ -1,0 +1,3745 @@
+{
+  "play": [
+    {
+      "boss_seconds": 7.92,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 781
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1885
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2816
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 9,
+        "gatekeeper": 13
+      },
+      "hp": 78,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 54.85,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 405,
+          "first_return": 486,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 483,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2920,
+          "first_return": -1,
+          "inside_ticks": 583,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.92,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 781
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1885
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2816
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 9,
+        "gatekeeper": 13
+      },
+      "hp": 78,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 54.85,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 405,
+          "first_return": 486,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 483,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2920,
+          "first_return": -1,
+          "inside_ticks": 583,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 5.92,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 907
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 2094
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3439
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 27,
+        "ranged_projectile": 22
+      },
+      "hp": 33,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "exit",
+      "seconds": 63.23,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 2,
+          "first_exit": 405,
+          "first_return": 492,
+          "inside_ticks": 480,
+          "returns": 2,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1646,
+          "first_return": 1833,
+          "inside_ticks": 481,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 2,
+          "first_exit": 2927,
+          "first_return": 3150,
+          "inside_ticks": 680,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.62,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 909
+        },
+        {
+          "charge_damage": 20,
+          "lit_tick": 2178
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3331
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 36,
+        "ranged_projectile": 22
+      },
+      "hp": 42,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 62.13,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 2,
+          "first_exit": 405,
+          "first_return": 492,
+          "inside_ticks": 483,
+          "returns": 2,
+          "total": 7,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 1777,
+          "first_return": 1965,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 9,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 2881,
+          "first_return": 3074,
+          "inside_ticks": 688,
+          "returns": 1,
+          "total": 14,
+          "uses": 1
+        }
+      ],
+      "total": 30,
+      "uses": 3
+    },
+    {
+      "boss_seconds": 8.72,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 27,
+          "lit_tick": 1658
+        }
+      ],
+      "crossing_hp": 78,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "elite": 18,
+        "ranged_projectile": 22
+      },
+      "hp": 24,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 36.35,
+      "seed": 96127,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 8.27,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 13,
+          "lit_tick": 2026
+        }
+      ],
+      "crossing_hp": 33,
+      "hits": {
+        "bomber": 36,
+        "charger": 13,
+        "chaser": 9,
+        "ranged_projectile": 33
+      },
+      "hp": 9,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "tower",
+      "seconds": 42.03,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 12.72,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 700
+        },
+        {
+          "charge_damage": 36,
+          "lit_tick": 1605
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2605
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 54,
+        "chaser": 18
+      },
+      "hp": 28,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 56.13,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2792,
+          "first_return": -1,
+          "inside_ticks": 666,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 12.72,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 700
+        },
+        {
+          "charge_damage": 28,
+          "lit_tick": 1605
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2605
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 46,
+        "chaser": 18
+      },
+      "hp": 36,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 56.13,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 8,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 2792,
+          "first_return": -1,
+          "inside_ticks": 666,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 8,
+      "uses": 1
+    },
+    {
+      "boss_seconds": 11.93,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 928
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1985
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3107
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 9,
+        "ranged_projectile": 11
+      },
+      "hp": 80,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "exit",
+      "seconds": 63.72,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 411,
+          "first_return": 639,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1421,
+          "first_return": 1671,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 2,
+          "first_exit": 2824,
+          "first_return": 2941,
+          "inside_ticks": 699,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.58,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 928
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1988
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3195
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 36,
+        "charger": 13
+      },
+      "hp": 51,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 59.83,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 411,
+          "first_return": 639,
+          "inside_ticks": 481,
+          "returns": 1,
+          "total": 13,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 1535,
+          "first_return": 1786,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 17,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 2864,
+          "first_return": 2997,
+          "inside_ticks": 875,
+          "returns": 1,
+          "total": 7,
+          "uses": 1
+        }
+      ],
+      "total": 37,
+      "uses": 3
+    },
+    {
+      "boss_seconds": 7.68,
+      "charge": [
+        {
+          "charge_damage": 22,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 1957
+        }
+      ],
+      "crossing_hp": 60,
+      "hits": {
+        "bomber": 18,
+        "chaser": 27,
+        "ranged_projectile": 22
+      },
+      "hp": 33,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 40.3,
+      "seed": 3202,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 2.22,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 29,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 1604
+        }
+      ],
+      "crossing_hp": 24,
+      "hits": {
+        "bomber": 72,
+        "charger": 6,
+        "ranged_projectile": 22
+      },
+      "hp": 0,
+      "interrupts": 0,
+      "result": "DEFEATED",
+      "route": "tower",
+      "seconds": 28.95,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 8.03,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 798
+        },
+        {
+          "charge_damage": 9,
+          "lit_tick": 1859
+        },
+        {
+          "charge_damage": 29,
+          "lit_tick": 3113
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "ranged_projectile": 44
+      },
+      "hp": 20,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 59.92,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 354,
+          "first_return": 452,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1620,
+          "first_return": 1635,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 3,
+          "first_exit": 2503,
+          "first_return": 2679,
+          "inside_ticks": 567,
+          "returns": 2,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 8.03,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 798
+        },
+        {
+          "charge_damage": 9,
+          "lit_tick": 1859
+        },
+        {
+          "charge_damage": 21,
+          "lit_tick": 3113
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 10,
+        "chaser": 18,
+        "ranged_projectile": 44
+      },
+      "hp": 28,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 59.92,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 354,
+          "first_return": 452,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1620,
+          "first_return": 1635,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 3,
+          "first_exit": 2503,
+          "first_return": 2679,
+          "inside_ticks": 567,
+          "returns": 2,
+          "total": 8,
+          "uses": 1
+        }
+      ],
+      "total": 8,
+      "uses": 1
+    },
+    {
+      "boss_seconds": 0.0,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 985
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2098
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 36,
+        "chaser": 9,
+        "elite": 54,
+        "ranged_projectile": 1
+      },
+      "hp": 0,
+      "interrupts": 0,
+      "result": "DEFEATED",
+      "route": "exit",
+      "seconds": 48.95,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 354,
+          "first_return": 639,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1605,
+          "first_return": 1824,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2715,
+          "first_return": -1,
+          "inside_ticks": 167,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 10.25,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 1013
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1950
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2950
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 36,
+        "ranged_projectile": 11
+      },
+      "hp": 35,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 59.42,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 2,
+          "first_exit": 354,
+          "first_return": 639,
+          "inside_ticks": 480,
+          "returns": 2,
+          "total": 7,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 1672,
+          "first_return": 1771,
+          "inside_ticks": 481,
+          "returns": 2,
+          "total": 11,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 3024,
+          "first_return": -1,
+          "inside_ticks": 553,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 18,
+      "uses": 2
+    },
+    {
+      "boss_seconds": 11.37,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 20,
+          "lit_tick": 1601
+        }
+      ],
+      "crossing_hp": 89,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "gatekeeper": 13,
+        "ranged_projectile": 22
+      },
+      "hp": 29,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 38.05,
+      "seed": 713,
+      "shots": 2,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 9.45,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1577
+        }
+      ],
+      "crossing_hp": 62,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "ranged_projectile": 11
+      },
+      "hp": 53,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "tower",
+      "seconds": 35.73,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.53,
+      "charge": [
+        {
+          "charge_damage": 13,
+          "lit_tick": 700
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1657
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2529
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 36,
+        "charger": 13
+      },
+      "hp": 51,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 48.68,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 481,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 482,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2828,
+          "first_return": -1,
+          "inside_ticks": 778,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.53,
+      "charge": [
+        {
+          "charge_damage": 5,
+          "lit_tick": 700
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1657
+        },
+        {
+          "charge_damage": 10,
+          "lit_tick": 2529
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 28,
+        "charger": 5
+      },
+      "hp": 67,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 48.68,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 481,
+          "returns": 0,
+          "total": 8,
+          "uses": 1
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 482,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2828,
+          "first_return": -1,
+          "inside_ticks": 778,
+          "returns": 0,
+          "total": 8,
+          "uses": 1
+        }
+      ],
+      "total": 16,
+      "uses": 2
+    },
+    {
+      "boss_seconds": 8.55,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 871
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1990
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 3044
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 36,
+        "ranged_projectile": 22
+      },
+      "hp": 42,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "exit",
+      "seconds": 59.28,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 469,
+          "first_return": 640,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1602,
+          "first_return": 1762,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 2,
+          "first_exit": 2652,
+          "first_return": 2815,
+          "inside_ticks": 563,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.93,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 871
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2072
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3067
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 36,
+        "charger": 13,
+        "chaser": 27,
+        "ranged_projectile": 11
+      },
+      "hp": 13,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 58.05,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 469,
+          "first_return": 640,
+          "inside_ticks": 481,
+          "returns": 1,
+          "total": 11,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 1546,
+          "first_return": 1576,
+          "inside_ticks": 483,
+          "returns": 2,
+          "total": 13,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 2663,
+          "first_return": 2833,
+          "inside_ticks": 572,
+          "returns": 1,
+          "total": 2,
+          "uses": 1
+        }
+      ],
+      "total": 26,
+      "uses": 3
+    },
+    {
+      "boss_seconds": 6.68,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 575
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 1394
+        }
+      ],
+      "crossing_hp": 100,
+      "hits": {
+        "chaser": 9,
+        "ranged_projectile": 11
+      },
+      "hp": 80,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 29.92,
+      "seed": 8042,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.08,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 9,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 1527
+        }
+      ],
+      "crossing_hp": 73,
+      "hits": {
+        "bomber": 18,
+        "chaser": 9,
+        "gatekeeper": 35,
+        "ranged_projectile": 11
+      },
+      "hp": 27,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "tower",
+      "seconds": 32.53,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.53,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 711
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1832
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2719
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 36
+      },
+      "hp": 46,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 52.85,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 511,
+          "first_return": 522,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2821,
+          "first_return": -1,
+          "inside_ticks": 581,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.53,
+      "charge": [
+        {
+          "charge_damage": 1,
+          "lit_tick": 711
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1832
+        },
+        {
+          "charge_damage": 10,
+          "lit_tick": 2719
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 10,
+        "chaser": 28
+      },
+      "hp": 62,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 52.85,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 511,
+          "first_return": 522,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 8,
+          "uses": 1
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2821,
+          "first_return": -1,
+          "inside_ticks": 581,
+          "returns": 0,
+          "total": 8,
+          "uses": 1
+        }
+      ],
+      "total": 16,
+      "uses": 2
+    },
+    {
+      "boss_seconds": 7.63,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 919
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1912
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3233
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "ranged_projectile": 44
+      },
+      "hp": 20,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "exit",
+      "seconds": 61.52,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 418,
+          "first_return": 637,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1520,
+          "first_return": 1684,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 2,
+          "first_exit": 2703,
+          "first_return": 2936,
+          "inside_ticks": 714,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.5,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 919
+        },
+        {
+          "charge_damage": 36,
+          "lit_tick": 1826
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2843
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 54,
+        "chaser": 9
+      },
+      "hp": 37,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 54.88,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 418,
+          "first_return": 637,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 11,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 1524,
+          "first_return": 1538,
+          "inside_ticks": 480,
+          "returns": 2,
+          "total": 15,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 2409,
+          "first_return": 2593,
+          "inside_ticks": 662,
+          "returns": 1,
+          "total": 11,
+          "uses": 1
+        }
+      ],
+      "total": 37,
+      "uses": 3
+    },
+    {
+      "boss_seconds": 12.63,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1396
+        }
+      ],
+      "crossing_hp": 78,
+      "hits": {
+        "chaser": 9,
+        "gatekeeper": 22,
+        "ranged_projectile": 22
+      },
+      "hp": 47,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 35.9,
+      "seed": 142,
+      "shots": 2,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 5.9,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 9,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1545
+        }
+      ],
+      "crossing_hp": 73,
+      "hits": {
+        "bomber": 18,
+        "chaser": 9
+      },
+      "hp": 73,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "tower",
+      "seconds": 31.65,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    }
+  ],
+  "bait": [
+    {
+      "boss_seconds": 8.62,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 764
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1796
+        }
+      ],
+      "crossing_hp": 89,
+      "hits": {
+        "bomber": 18,
+        "gatekeeper": 22,
+        "ranged_projectile": 11
+      },
+      "hp": 49,
+      "interrupts": 1,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 38.55,
+      "seed": 96127,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 1.0,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2106
+        }
+      ],
+      "crossing_hp": 20,
+      "hits": {
+        "charger": 26,
+        "chaser": 54,
+        "gatekeeper": 20
+      },
+      "hp": 0,
+      "interrupts": 0,
+      "result": "DEFEATED",
+      "route": "bridge",
+      "seconds": 36.1,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 8.82,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 616
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 1936
+        }
+      ],
+      "crossing_hp": 71,
+      "hits": {
+        "bomber": 18,
+        "chaser": 27,
+        "gatekeeper": 44,
+        "ranged_projectile": 11
+      },
+      "hp": 0,
+      "interrupts": 1,
+      "result": "DEFEATED",
+      "route": "bridge",
+      "seconds": 41.08,
+      "seed": 713,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.1,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 830
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 1850
+        }
+      ],
+      "crossing_hp": 100,
+      "hits": {
+        "bomber": 36,
+        "chaser": 9,
+        "gatekeeper": 22
+      },
+      "hp": 33,
+      "interrupts": 1,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 37.93,
+      "seed": 8042,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.25,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1447
+        }
+      ],
+      "crossing_hp": 78,
+      "hits": {
+        "bomber": 18,
+        "charger": 13,
+        "chaser": 9,
+        "ranged_projectile": 33
+      },
+      "hp": 27,
+      "interrupts": 1,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 31.37,
+      "seed": 142,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    }
+  ],
+  "lamplighter": [
+    {
+      "boss_seconds": 6.53,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 27,
+          "lit_tick": 1658
+        }
+      ],
+      "crossing_hp": 78,
+      "hits": {
+        "bomber": 18,
+        "chaser": 9,
+        "elite": 18,
+        "ranged_projectile": 22
+      },
+      "hp": 33,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 34.17,
+      "seed": 96127,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.73,
+      "charge": [
+        {
+          "charge_damage": 22,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 1957
+        }
+      ],
+      "crossing_hp": 60,
+      "hits": {
+        "bomber": 18,
+        "chaser": 27,
+        "ranged_projectile": 22
+      },
+      "hp": 33,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 40.35,
+      "seed": 3202,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 10.1,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 20,
+          "lit_tick": 1601
+        }
+      ],
+      "crossing_hp": 89,
+      "hits": {
+        "charger": 13,
+        "chaser": 18,
+        "gatekeeper": 22,
+        "ranged_projectile": 33
+      },
+      "hp": 14,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 36.78,
+      "seed": 713,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.42,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 575
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 1394
+        }
+      ],
+      "crossing_hp": 100,
+      "hits": {
+        "ranged_projectile": 33
+      },
+      "hp": 67,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 30.65,
+      "seed": 8042,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 9.0,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1396
+        }
+      ],
+      "crossing_hp": 78,
+      "hits": {
+        "bomber": 18,
+        "gatekeeper": 22,
+        "ranged_projectile": 22,
+        "tower_beam": 12
+      },
+      "hp": 26,
+      "interrupts": 1,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 32.27,
+      "seed": 142,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    }
+  ],
+  "late": [
+    {
+      "boss_seconds": 7.92,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 781
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1885
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2816
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 9,
+        "gatekeeper": 13
+      },
+      "hp": 78,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 54.85,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 405,
+          "first_return": 486,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 483,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2920,
+          "first_return": -1,
+          "inside_ticks": 583,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.92,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 781
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1885
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2816
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 9,
+        "gatekeeper": 13
+      },
+      "hp": 78,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 54.85,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 405,
+          "first_return": 486,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 483,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2920,
+          "first_return": -1,
+          "inside_ticks": 583,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 5.92,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 907
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 2094
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3439
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 27,
+        "ranged_projectile": 22
+      },
+      "hp": 33,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "exit",
+      "seconds": 63.23,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 2,
+          "first_exit": 405,
+          "first_return": 492,
+          "inside_ticks": 480,
+          "returns": 2,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1646,
+          "first_return": 1833,
+          "inside_ticks": 481,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 2,
+          "first_exit": 2927,
+          "first_return": 3150,
+          "inside_ticks": 680,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.62,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 909
+        },
+        {
+          "charge_damage": 20,
+          "lit_tick": 2178
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3331
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 36,
+        "ranged_projectile": 22
+      },
+      "hp": 42,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 62.13,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 2,
+          "first_exit": 405,
+          "first_return": 492,
+          "inside_ticks": 483,
+          "returns": 2,
+          "total": 7,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 1777,
+          "first_return": 1965,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 9,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 2881,
+          "first_return": 3074,
+          "inside_ticks": 688,
+          "returns": 1,
+          "total": 14,
+          "uses": 1
+        }
+      ],
+      "total": 30,
+      "uses": 3
+    },
+    {
+      "boss_seconds": 7.45,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 27,
+          "lit_tick": 1658
+        }
+      ],
+      "crossing_hp": 78,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "elite": 18,
+        "ranged_projectile": 22
+      },
+      "hp": 24,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 35.08,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 8.27,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 13,
+          "lit_tick": 2026
+        }
+      ],
+      "crossing_hp": 33,
+      "hits": {
+        "bomber": 36,
+        "charger": 13,
+        "chaser": 9,
+        "ranged_projectile": 33
+      },
+      "hp": 9,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "tower",
+      "seconds": 42.03,
+      "seed": 96127,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 12.72,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 700
+        },
+        {
+          "charge_damage": 36,
+          "lit_tick": 1605
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2605
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 54,
+        "chaser": 18
+      },
+      "hp": 28,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 56.13,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2792,
+          "first_return": -1,
+          "inside_ticks": 666,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 12.72,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 700
+        },
+        {
+          "charge_damage": 28,
+          "lit_tick": 1605
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2605
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 46,
+        "chaser": 18
+      },
+      "hp": 36,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 56.13,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 8,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 2792,
+          "first_return": -1,
+          "inside_ticks": 666,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 8,
+      "uses": 1
+    },
+    {
+      "boss_seconds": 11.93,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 928
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1985
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3107
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 9,
+        "ranged_projectile": 11
+      },
+      "hp": 80,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "exit",
+      "seconds": 63.72,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 411,
+          "first_return": 639,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1421,
+          "first_return": 1671,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 2,
+          "first_exit": 2824,
+          "first_return": 2941,
+          "inside_ticks": 699,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.58,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 928
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1988
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3195
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 36,
+        "charger": 13
+      },
+      "hp": 51,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 59.83,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 411,
+          "first_return": 639,
+          "inside_ticks": 481,
+          "returns": 1,
+          "total": 13,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 1535,
+          "first_return": 1786,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 17,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 2864,
+          "first_return": 2997,
+          "inside_ticks": 875,
+          "returns": 1,
+          "total": 7,
+          "uses": 1
+        }
+      ],
+      "total": 37,
+      "uses": 3
+    },
+    {
+      "boss_seconds": 8.85,
+      "charge": [
+        {
+          "charge_damage": 22,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 1957
+        }
+      ],
+      "crossing_hp": 60,
+      "hits": {
+        "bomber": 18,
+        "chaser": 27,
+        "ranged_projectile": 22
+      },
+      "hp": 33,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 41.47,
+      "seed": 3202,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 2.22,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 29,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 1604
+        }
+      ],
+      "crossing_hp": 24,
+      "hits": {
+        "bomber": 72,
+        "charger": 6,
+        "ranged_projectile": 22
+      },
+      "hp": 0,
+      "interrupts": 0,
+      "result": "DEFEATED",
+      "route": "tower",
+      "seconds": 28.95,
+      "seed": 3202,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 8.03,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 798
+        },
+        {
+          "charge_damage": 9,
+          "lit_tick": 1859
+        },
+        {
+          "charge_damage": 29,
+          "lit_tick": 3113
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "ranged_projectile": 44
+      },
+      "hp": 20,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 59.92,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 354,
+          "first_return": 452,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1620,
+          "first_return": 1635,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 3,
+          "first_exit": 2503,
+          "first_return": 2679,
+          "inside_ticks": 567,
+          "returns": 2,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 8.03,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 798
+        },
+        {
+          "charge_damage": 9,
+          "lit_tick": 1859
+        },
+        {
+          "charge_damage": 21,
+          "lit_tick": 3113
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 10,
+        "chaser": 18,
+        "ranged_projectile": 44
+      },
+      "hp": 28,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 59.92,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 354,
+          "first_return": 452,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1620,
+          "first_return": 1635,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 3,
+          "first_exit": 2503,
+          "first_return": 2679,
+          "inside_ticks": 567,
+          "returns": 2,
+          "total": 8,
+          "uses": 1
+        }
+      ],
+      "total": 8,
+      "uses": 1
+    },
+    {
+      "boss_seconds": 0.0,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 985
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2098
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 36,
+        "chaser": 9,
+        "elite": 54,
+        "ranged_projectile": 1
+      },
+      "hp": 0,
+      "interrupts": 0,
+      "result": "DEFEATED",
+      "route": "exit",
+      "seconds": 48.95,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 354,
+          "first_return": 639,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1605,
+          "first_return": 1824,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2715,
+          "first_return": -1,
+          "inside_ticks": 167,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 10.25,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 1013
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1950
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2950
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 36,
+        "ranged_projectile": 11
+      },
+      "hp": 35,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 59.42,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 2,
+          "first_exit": 354,
+          "first_return": 639,
+          "inside_ticks": 480,
+          "returns": 2,
+          "total": 7,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 1672,
+          "first_return": 1771,
+          "inside_ticks": 481,
+          "returns": 2,
+          "total": 11,
+          "uses": 1
+        },
+        {
+          "exits": 1,
+          "first_exit": 3024,
+          "first_return": -1,
+          "inside_ticks": 553,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 18,
+      "uses": 2
+    },
+    {
+      "boss_seconds": 10.03,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 20,
+          "lit_tick": 1601
+        }
+      ],
+      "crossing_hp": 89,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "ranged_projectile": 22
+      },
+      "hp": 42,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 36.72,
+      "seed": 713,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 9.45,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1577
+        }
+      ],
+      "crossing_hp": 62,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "ranged_projectile": 11
+      },
+      "hp": 53,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "tower",
+      "seconds": 35.73,
+      "seed": 713,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.53,
+      "charge": [
+        {
+          "charge_damage": 13,
+          "lit_tick": 700
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1657
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2529
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 36,
+        "charger": 13
+      },
+      "hp": 51,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 48.68,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 481,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 482,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2828,
+          "first_return": -1,
+          "inside_ticks": 778,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.53,
+      "charge": [
+        {
+          "charge_damage": 5,
+          "lit_tick": 700
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1657
+        },
+        {
+          "charge_damage": 10,
+          "lit_tick": 2529
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 28,
+        "charger": 5
+      },
+      "hp": 67,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 48.68,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 481,
+          "returns": 0,
+          "total": 8,
+          "uses": 1
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 482,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2828,
+          "first_return": -1,
+          "inside_ticks": 778,
+          "returns": 0,
+          "total": 8,
+          "uses": 1
+        }
+      ],
+      "total": 16,
+      "uses": 2
+    },
+    {
+      "boss_seconds": 8.55,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 871
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1990
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 3044
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "chaser": 36,
+        "ranged_projectile": 22
+      },
+      "hp": 42,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "exit",
+      "seconds": 59.28,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 469,
+          "first_return": 640,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1602,
+          "first_return": 1762,
+          "inside_ticks": 482,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 2,
+          "first_exit": 2652,
+          "first_return": 2815,
+          "inside_ticks": 563,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 6.93,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 871
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2072
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3067
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 36,
+        "charger": 13,
+        "chaser": 27,
+        "ranged_projectile": 11
+      },
+      "hp": 13,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 58.05,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 469,
+          "first_return": 640,
+          "inside_ticks": 481,
+          "returns": 1,
+          "total": 11,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 1546,
+          "first_return": 1576,
+          "inside_ticks": 483,
+          "returns": 2,
+          "total": 13,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 2663,
+          "first_return": 2833,
+          "inside_ticks": 572,
+          "returns": 1,
+          "total": 2,
+          "uses": 1
+        }
+      ],
+      "total": 26,
+      "uses": 3
+    },
+    {
+      "boss_seconds": 6.68,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 575
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 1394
+        }
+      ],
+      "crossing_hp": 100,
+      "hits": {
+        "chaser": 9,
+        "gatekeeper": 13,
+        "ranged_projectile": 11
+      },
+      "hp": 67,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 29.92,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.08,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 9,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 11,
+          "lit_tick": 1527
+        }
+      ],
+      "crossing_hp": 73,
+      "hits": {
+        "bomber": 18,
+        "chaser": 9,
+        "gatekeeper": 35,
+        "ranged_projectile": 11
+      },
+      "hp": 27,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "tower",
+      "seconds": 32.53,
+      "seed": 8042,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.53,
+      "charge": [
+        {
+          "charge_damage": 9,
+          "lit_tick": 711
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1832
+        },
+        {
+          "charge_damage": 18,
+          "lit_tick": 2719
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 36
+      },
+      "hp": 46,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "hold",
+      "seconds": 52.85,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 511,
+          "first_return": 522,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2821,
+          "first_return": -1,
+          "inside_ticks": 581,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.53,
+      "charge": [
+        {
+          "charge_damage": 1,
+          "lit_tick": 711
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1832
+        },
+        {
+          "charge_damage": 10,
+          "lit_tick": 2719
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 10,
+        "chaser": 28
+      },
+      "hp": 62,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "copper",
+      "seconds": 52.85,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 511,
+          "first_return": 522,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 8,
+          "uses": 1
+        },
+        {
+          "exits": 0,
+          "first_exit": -1,
+          "first_return": -1,
+          "inside_ticks": 480,
+          "returns": 0,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 2821,
+          "first_return": -1,
+          "inside_ticks": 581,
+          "returns": 0,
+          "total": 8,
+          "uses": 1
+        }
+      ],
+      "total": 16,
+      "uses": 2
+    },
+    {
+      "boss_seconds": 7.63,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 919
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1912
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 3233
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 18,
+        "chaser": 18,
+        "ranged_projectile": 44
+      },
+      "hp": 20,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "exit",
+      "seconds": 61.52,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 418,
+          "first_return": 637,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 1,
+          "first_exit": 1520,
+          "first_return": 1684,
+          "inside_ticks": 480,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        },
+        {
+          "exits": 2,
+          "first_exit": 2703,
+          "first_return": 2936,
+          "inside_ticks": 714,
+          "returns": 1,
+          "total": 0,
+          "uses": 0
+        }
+      ],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 7.5,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": 919
+        },
+        {
+          "charge_damage": 36,
+          "lit_tick": 1826
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 2843
+        }
+      ],
+      "crossing_hp": -1,
+      "hits": {
+        "bomber": 54,
+        "chaser": 9
+      },
+      "hp": 37,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "knot",
+      "seconds": 54.88,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        0,
+        1,
+        2
+      ],
+      "timing": [
+        {
+          "exits": 1,
+          "first_exit": 418,
+          "first_return": 637,
+          "inside_ticks": 483,
+          "returns": 1,
+          "total": 11,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 1524,
+          "first_return": 1538,
+          "inside_ticks": 480,
+          "returns": 2,
+          "total": 15,
+          "uses": 1
+        },
+        {
+          "exits": 2,
+          "first_exit": 2409,
+          "first_return": 2593,
+          "inside_ticks": 662,
+          "returns": 1,
+          "total": 11,
+          "uses": 1
+        }
+      ],
+      "total": 37,
+      "uses": 3
+    },
+    {
+      "boss_seconds": 11.15,
+      "charge": [
+        {
+          "charge_damage": 11,
+          "lit_tick": 572
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1396
+        }
+      ],
+      "crossing_hp": 78,
+      "hits": {
+        "chaser": 9,
+        "gatekeeper": 22,
+        "ranged_projectile": 22
+      },
+      "hp": 47,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "bridge",
+      "seconds": 34.42,
+      "seed": 142,
+      "shots": 1,
+      "station_order": [
+        0,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    },
+    {
+      "boss_seconds": 5.9,
+      "charge": [
+        {
+          "charge_damage": 0,
+          "lit_tick": -1
+        },
+        {
+          "charge_damage": 9,
+          "lit_tick": 576
+        },
+        {
+          "charge_damage": 0,
+          "lit_tick": 1545
+        }
+      ],
+      "crossing_hp": 73,
+      "hits": {
+        "bomber": 18,
+        "chaser": 9
+      },
+      "hp": 73,
+      "interrupts": 0,
+      "result": "WON",
+      "route": "tower",
+      "seconds": 31.65,
+      "seed": 142,
+      "shots": 0,
+      "station_order": [
+        1,
+        2
+      ],
+      "timing": [],
+      "total": 0,
+      "uses": 0
+    }
+  ]
+}

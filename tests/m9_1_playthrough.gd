@@ -95,13 +95,20 @@ func _orbit(run: Run, pos: Vector3) -> Vector3:
 	var goal := pos
 	var enemies := run._director.get_children()
 	var shots := run.combat.hostile_bolts.get_children()
-	# Compare reachable steps in the eastern chamber, prioritizing red circles and locked lanes.
+	# Compare reachable steps, prioritizing red circles and locked lanes.
+	var edge := run._arena.half_size - Vector2.ONE * 0.38
 	for i in 12:
 		var step := Vector3.RIGHT.rotated(Vector3.UP, TAU * i / 12)
 		var next := pos + step * 1.05
-		next.x = clampf(next.x, 5.36, 10.84)
-		next.z = clampf(next.z, -6.82, 6.82)
+		if run.mine != null:
+			next.x = clampf(next.x, 5.36, 10.84)
+			next.z = clampf(next.z, -6.82, 6.82)
+		else:
+			next.x = clampf(next.x, 1.9 if run.ferry != null else -edge.x, edge.x)
+			next.z = clampf(next.z, -edge.y, edge.y)
 		var score := -next.distance_to(orbit)
+		if run.ferry != null and run.ferry.beam.remaining > 0 and run.ferry.beam.covers(next, 0.35):
+			score -= 7.0
 		if boss._circle.visible:
 			score -= maxf(0.0, boss.slam_radius + 0.45 - next.distance_to(boss._circle.global_position)) * 9.0
 		for enemy in enemies:

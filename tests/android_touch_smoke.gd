@@ -168,9 +168,70 @@ func _verify() -> void:
 
 	_tap_control(app.return_button)
 	await process_frame
+	await _touch_charms(app)
+	await _touch_expedition(app)
 	await _touch_lone_lamp(app)
 	print("Android touch smoke finished with %d failure(s)." % _failures)
 	quit(1 if _failures else 0)
+
+
+func _touch_expedition(app: Node) -> void:
+	app._profile.unlock_expedition()
+	_tap_control(app.expedition_button)
+	await process_frame
+	var panel = app.itinerary
+	if not await _choose_option(panel.hero, 1):
+		return
+	_tap_control(panel.cards[1])
+	_tap_control(panel.confirm)
+	await _wait_ticks(3)
+	var run := app.active_run as Run
+	_check(run.setup.journey and run.ferry != null and run._player.hero_id == &"nightwatch", "Touch starts Ferry expedition")
+	run._finish(Run.Outcome.WON)
+	await process_frame
+	_tap_control(panel.cards[1])
+	_tap_control(panel.confirm)
+	await process_frame
+	_tap_control(panel.cancel)
+	await process_frame
+	_tap_control(app.expedition_button)
+	await process_frame
+	_check(panel.mode == "ready" and root.get_visible_rect().encloses(panel.confirm.get_global_rect()), "Touch reopens claimed camp")
+	_tap_control(panel.confirm)
+	await _wait_ticks(3)
+	run = app.active_run
+	_check(run.salt != null and run.combat.elemental.frost_branch == &"hail" and run.health.charm.id == &"copper",
+		"Touch restores Hail and Copper before entering Salt")
+	run._finish(Run.Outcome.DEFEATED)
+	await process_frame
+	_tap_control(app.overlay_return)
+	await process_frame
+
+
+func _touch_charms(app: Node) -> void:
+	app.select_difficulty(BattleConfig.NORMAL)
+	await process_frame
+	if not await _choose_option(app.charm_menu, 1):
+		return
+	_tap_control(app.full_button)
+	await _wait_ticks(3)
+	var run := app.active_run as Run
+	_check(run.health.charm.id == &"copper" and app.station_report.text.contains("铜漏"),
+		"Touch starts Wasteland with Copper")
+	var original := run.run_seed
+	run._finish(Run.Outcome.DEFEATED)
+	await process_frame
+	_tap_control(app.retry_button)
+	await process_frame
+	_check(root.get_visible_rect().encloses(app.confirm_retry_button.get_global_rect()), "Charm retry fits on screen")
+	if not await _choose_option(app.retry_charm, 2):
+		return
+	_tap_control(app.confirm_retry_button)
+	await _wait_ticks(3)
+	run = app.active_run
+	_check(run.run_seed == original and run.health.charm.id == &"return_knot", "Touch changes charm on the same seed")
+	_tap_control(app.return_button)
+	await process_frame
 
 
 func _touch_lone_lamp(app: Node) -> void:

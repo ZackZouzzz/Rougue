@@ -6,7 +6,8 @@ const Config = preload("res://game/content/combat_config.gd")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const PORT := 28721
 const DISCOVERY_PORT := 28722
-const DISCOVERY_TAG := "ROUGUE-LAN-15"
+const DISCOVERY_TAG := "ROUGUE-LAN-16"
+var _charm_menu := OptionButton.new()
 const LEVELS := [RunSetup.TRIAL, RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT, RunSetup.CITY]
 const SERVER_ID := RunSetup.HOST_ID
 const SNAPSHOT_INTERVAL := 1.0 / 15.0
@@ -83,6 +84,9 @@ func _build_lobby() -> void:
 	_address = LineEdit.new()
 	_address.placeholder_text = "房主 IP 或域名"
 	_connection_controls.add_child(_address)
+	_connection_controls.add_child(_charm_menu)
+	app.configure_charm_menu(_charm_menu)
+	_charm_menu.item_selected.connect(func(index: int) -> void: app._choose_charm(index, app.charm_menu))
 	_button(_connection_controls, "创建房间", _host)
 	_button(_connection_controls, "加入房间", _join)
 	_copy_address = _button(content, "复制房主地址", _copy_local_address)
@@ -124,6 +128,7 @@ func _button(parent: Control, title: String, action: Callable) -> Button:
 
 func _open() -> void:
 	app.main_menu.hide()
+	app._choose_charm(app.charm_menu.selected, _charm_menu)
 	_lobby.show()
 	_status.text = "联机合作 · 2–4 人"
 	_connection_controls.show()
@@ -185,18 +190,19 @@ func _join() -> void:
 func _connected() -> void:
 	_status.text = "已加入 · 等待房主开始"
 	var pick: Dictionary = app.selected_player()
-	_submit_loadout.rpc_id(SERVER_ID, DISCOVERY_TAG + ":" + Config.fingerprint(), pick.hero_id, pick.secondary_spell)
+	_charm_menu.disabled = true
+	_submit_loadout.rpc_id(SERVER_ID, DISCOVERY_TAG + ":" + Config.fingerprint(), pick.hero_id, pick.secondary_spell, pick.get("charm", &""))
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _submit_loadout(fingerprint: String, hero_id: StringName, secondary_spell: StringName) -> void:
+func _submit_loadout(fingerprint: String, hero_id: StringName, secondary_spell: StringName, charm: StringName) -> void:
 	if not hosting or in_match:
 		return
 	var peer := multiplayer.get_remote_sender_id()
 	if fingerprint != DISCOVERY_TAG + ":" + Config.fingerprint():
 		_network.disconnect_peer(peer)
 		return
-	peer_selections[peer] = RunSetup.player_pick(hero_id, secondary_spell)
+	peer_selections[peer] = RunSetup.player_pick(hero_id, secondary_spell, charm)
 	_room_status()
 
 
@@ -293,20 +299,20 @@ func start_match(level_id: StringName) -> void:
 
 func confirm_rechallenge(pick: Dictionary) -> void:
 	if guest:
-		_receive_rechallenge.rpc_id(SERVER_ID, _epoch, pick.hero_id, pick.secondary_spell)
+		_receive_rechallenge.rpc_id(SERVER_ID, _epoch, pick.hero_id, pick.secondary_spell, pick.get("charm", &""))
 	elif hosting and in_match:
 		_retry_picks[SERVER_ID] = pick
 		_start_rechallenge_if_ready()
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func _receive_rechallenge(epoch: int, hero: StringName, secondary: StringName) -> void:
+func _receive_rechallenge(epoch: int, hero: StringName, secondary: StringName, charm: StringName) -> void:
 	if not hosting or not in_match or epoch != _epoch:
 		return
 	var run := app.active_run as Run
 	var id := multiplayer.get_remote_sender_id()
 	if run != null and run.outcome != Run.Outcome.ACTIVE and run.party.members.has(id):
-		_retry_picks[id] = RunSetup.player_pick(hero, secondary)
+		_retry_picks[id] = RunSetup.player_pick(hero, secondary, charm)
 		_start_rechallenge_if_ready()
 
 
@@ -378,6 +384,7 @@ func leave() -> void:
 
 
 func _close_network() -> void:
+	_charm_menu.disabled = false
 	in_match = false
 	hosting = false
 	guest = false

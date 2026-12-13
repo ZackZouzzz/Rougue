@@ -29,7 +29,11 @@ func _verify() -> void:
 	var app := current_scene
 	app.lan._open()
 	var success := false
-	if _cards_check:
+	if OS.get_environment("ROUGUE_LAN_CHARMS") == "1":
+		success = await _charms(app, _lan_role == "host")
+	elif OS.get_environment("ROUGUE_LAN_TOWER") == "1":
+		success = await _tower(app, _lan_role == "host")
+	elif _cards_check:
 		success = await _host_cards(app) if _lan_role == "host" else await _guest_cards(app)
 	elif _difficulty_check:
 		success = await _host_difficulty(app) if _lan_role == "host" else await _guest_difficulty(app)
@@ -46,6 +50,92 @@ func _verify() -> void:
 	print("LAN %s finished with %d failure(s)." % [_lan_role, _failures])
 	app.lan.leave()
 	quit(0 if success and _failures == 0 else 1)
+
+
+func _charms(app: Node, host: bool) -> bool:
+	app.lan._charm_menu.item_selected.emit(1 if host else 2)
+	if host:
+		app.lan._host("127.0.0.1")
+		if not await _until(func() -> bool: return app.lan.peer_selections.size() == _expected_peers):
+			return _check(false, "Join Wasteland gear test")
+		app.lan.start_match(RunSetup.WASTELAND)
+	else:
+		_join_as_nightwatch(app)
+		if not await _until(func() -> bool: return app.active_run != null):
+			return _check(false, "Receive Wasteland")
+	var run := app.active_run as Run
+	var original := run.run_seed
+	_check(run.health.charm.id == (&"copper" if host else &"return_knot"), "Each player owns one charm")
+	if host:
+		run._director.enabled = false
+		run.request_lamp_toggle()
+		if not await _until(func() -> bool: return run.health.charm.ready):
+			return _check(false, "Copper arms in host field")
+		for member in run.party.members.values():
+			member.health.take_damage(12)
+			_check(member.health.current_health == member.health.max_health - (4 if member.health == run.health else 12),
+				"Copper does not protect teammates")
+		app._set_view(app.View.PAUSED)
+		await create_timer(5.6 if _long_pause else 0.45, true).timeout
+		_check(run.health.charm.cooldown == 480, "Host charm cooldown frozen")
+		app._resume()
+		run._finish(Run.Outcome.DEFEATED)
+	else:
+		if not await _until(func() -> bool: return paused and run.health.hits_taken == 1):
+			return _check(false, "Guest health snapshot")
+		await create_timer(5.1 if _long_pause else 0.15, true).timeout
+		_check(paused and run.health.charm.uses == 0 and run.health.current_health == run.health.max_health - 12,
+			"Guest has its own charm state")
+		if not await _until(func() -> bool: return run.outcome == Run.Outcome.DEFEATED):
+			return _check(false, "Receive Wasteland result")
+	app._open_retry()
+	app.retry_charm.item_selected.emit(2 if host else 1)
+	app._confirm_retry()
+	if not await _until(func() -> bool: return app.active_run != null and app.active_run != run):
+		return _check(false, "Everyone chose another charm")
+	var retry := app.active_run as Run
+	_check(retry.run_seed == original and retry.health.charm.id == (&"return_knot" if host else &"copper")
+		and retry.health.charm.cooldown == 0, "New personal charm on the same seed")
+	await create_timer(0.6 if host else 0.3).timeout
+	return true
+
+
+func _tower(app: Node, host: bool) -> bool:
+	if host:
+		app.lan._host("127.0.0.1")
+		if not await _until(func() -> bool: return app.lan.peer_selections.size() == _expected_peers):
+			return _check(false, "Join tower test")
+		app.lan.start_match(RunSetup.FERRY)
+	else:
+		_join_as_nightwatch(app)
+		if not await _until(func() -> bool: return app.active_run != null):
+			return _check(false, "Join bridge fight")
+	var run := app.active_run as Run
+	var beam := run.ferry.beam
+	if host:
+		run._director.enabled = false
+		for member in run.party.members.values():
+			member.actor.position = run.objective.stations[Ferry.TERMINAL].position
+		run.objective.stations[Ferry.BRIDGE].lit = true
+		run.objective.stations[Ferry.TERMINAL].lit = true
+		run.ferry.sync_objective()
+		await create_timer(0.35).timeout
+		if not await _until(func() -> bool: return beam.remaining > 0):
+			return _check(false, "Warning starts")
+		app._set_view(app.View.PAUSED)
+	elif not await _until(func() -> bool: return paused and beam.remaining > 0):
+		return _check(false, "Guest receives warning")
+	var frozen := beam.remaining
+	var target := beam.end
+	await create_timer((5.6 if host else 5.1) if _long_pause else (0.5 if host else 0.15), true).timeout
+	_check(paused and beam.visible and frozen == beam.remaining and beam.end == target and run.ferry.bridge_open
+		and not run.ferry.tower_cleared, "Same paused route, lane and deadline")
+	if host:
+		app._resume()
+	if not await _until(func() -> bool: return beam.shots == 1):
+		return _check(false, "Receive tower strike")
+	await create_timer(0.4 if host else 0.15).timeout
+	return _check(beam.shots == 1, "One authoritative strike")
 
 
 func _host_cards(app: Node) -> bool:

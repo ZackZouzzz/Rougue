@@ -23,6 +23,7 @@ const FerryArena = preload("res://game/world/ferry_arena.gd")
 const MineArena = preload("res://game/world/mine_arena.gd")
 const SaltArena = preload("res://game/world/salt_arena.gd")
 const CityArena = preload("res://game/world/city_arena.gd")
+const Charm = preload("res://game/combat/lamp_charm.gd")
 
 const CAMERA_DISTANCE := 10.0
 const EDGE_MARGIN := 0.6
@@ -71,6 +72,11 @@ var replica_lamp_carrier := RunParty.HOST_ID
 var touch_movement := Vector2.ZERO
 var boss: Chaser
 var boss_spawned := false
+var expedition_elites: Array[int] = []
+var elite_wave_started := false
+var short_leg: bool:
+	get:
+		return setup.journey and setup.expedition.stage < 2
 var _boss_id := 0
 var _boss_defeated := false
 var _lamp_toggle_requested := false
@@ -120,7 +126,10 @@ func _ready() -> void:
 	setup.seed = run_seed
 	_director.set_run_seed(run_seed)
 	progression.set_run_seed(run_seed)
-	combat.configure(objective, progression, run_seed, _player.hero_id)
+	var combat_seed := int(setup.expedition.seeds[int(setup.expedition.stage)].combat) if setup.journey else run_seed
+	combat.configure(objective, progression, combat_seed, _player.hero_id)
+	if setup.journey:
+		_restore_expedition()
 	if setup.lone_lamp:
 		combat.elemental.set_frost_branch(setup.frost_branch)
 	combat.enemy_died.connect(_record_enemy_death)
@@ -164,9 +173,91 @@ func _ready() -> void:
 	if is_hosted:
 		party = RunParty.new()
 		party.configure(self, PackedInt32Array(setup.selections.keys()))
+	if setup.journey:
+		health.charm.configure(StringName(setup.expedition.charm), objective.stations.size())
+		if mine != null:
+			_lock_station(MineArena.TERMINAL, true)
+			_lock_station(MineArena.JUNCTION, true)
+		elif salt != null:
+			_lock_station(SaltArena.NORTH, true)
+			_lock_station(SaltArena.SOUTH, true)
+	elif level_id == RunSetup.WASTELAND and not simple_mode:
+		if party != null:
+			for id in party.members:
+				var member := party.members[id]
+				_setup_charm(id, member.health, member.actor)
+		else:
+			_setup_charm(local_peer_id, health, _player)
 	if is_replica:
 		set_physics_process(false)
 	_update_camera()
+
+
+func _restore_expedition() -> void:
+	var trip := setup.expedition
+	var seeds: Dictionary = trip.seeds[int(trip.stage)]
+	progression.set_run_seed(int(seeds.upgrade))
+	health.protection_ticks = Engine.physics_ticks_per_second
+	var build: Dictionary = trip.build
+	if build.is_empty():
+		return
+	health.max_health = int(build.max_hp)
+	health.current_health = int(build.hp)
+	_player.move_speed = float(build.speed)
+	progression.pickup_radius = float(build.pickup)
+	progression.level = int(build.level)
+	progression.experience = int(build.xp)
+	progression.free_upgrades = int(build.free)
+	for spell in build.spells:
+		progression._spell_levels[StringName(spell)] = int(build.spells[spell])
+	for id in build.upgrades:
+		for stack in int(build.upgrades[id]):
+			progression.grant_upgrade(StringName(id))
+	if trip.branch in ["ice_shuttle", "hail"]:
+		combat.elemental.set_frost_branch(StringName(trip.branch))
+	elif trip.branch in ["core", "ember"]:
+		combat.elemental.fire_branch = StringName(trip.branch)
+		combat.elemental.fire_hits = int(build.fire_hits)
+
+
+func _lock_station(index: int, locked: bool) -> void:
+	objective.stations[index].locked = locked
+	objective.stations[index].update_display(objective.required_ticks())
+
+
+func _advance_leg() -> void:
+	if elite_wave_started:
+		return
+	if objective.lit_count == 1:
+		if mine != null:
+			_lock_station(MineArena.JUNCTION, false)
+		elif salt != null:
+			_lock_station(SaltArena.NORTH, false)
+			_lock_station(SaltArena.SOUTH, false)
+	if not (ferry.terminal_lit() if ferry != null else objective.lit_count >= 2):
+		return
+	elite_wave_started = true
+	_director.enabled = false
+	for i in objective.stations.size():
+		if not objective.stations[i].lit:
+			_lock_station(i, true)
+	var points := [Vector3(0, 0, -3.6), Vector3(0, 0, 3.6)]
+	if ferry != null:
+		points = [Vector3(5.8, 0, -1.85), Vector3(5.8, 0, 3.1)]
+	elif salt != null:
+		points = [Vector3(-1.1, 0, 0), Vector3(4.0, 0, 0)]
+	for point: Vector3 in points:
+		var elite := _director.add_enemy(Config.ELITE, point)
+		expedition_elites.append(elite.entity_id)
+		var mark := Label3D.new()
+		mark.text = "◆ 守关精英"
+		mark.modulate = Color("#ffdc89")
+		mark.outline_size = 8
+		mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		mark.position.y = 1.12
+		mark.pixel_size = 0.0048
+		elite.add_child(mark)
+		combat.show_combat_ring(point, 0.8, Color("#ffc15e"), 0.8)
 
 
 func _physics_process(delta: float) -> void:
@@ -198,9 +289,17 @@ func _physics_process(delta: float) -> void:
 	else:
 		party.advance_lamp(_lamp_toggle_requested)
 	_lamp_toggle_requested = false
+	if not health.charm.stations.is_empty():
+		if party == null:
+			_advance_charm(health, _player)
+		else:
+			for member in party.members.values():
+				_advance_charm(member.health, member.actor)
 	if objective.lit_count > previous_lit_count:
 		_shake()
-	if full_level and not boss_spawned and _boss_ready():
+		if short_leg:
+			_advance_leg()
+	if full_level and not short_leg and not boss_spawned and _boss_ready():
 		boss_spawned = true
 		stats.boss_tick = elapsed_ticks
 		_director.enabled = false
@@ -217,7 +316,9 @@ func _physics_process(delta: float) -> void:
 		_boss_id = boss.entity_id
 	if city != null:
 		city.advance(self)
-	if ferry != null and not boss_spawned:
+	if ferry != null and boss_spawned:
+		ferry.beam.advance(self)
+	if ferry != null and not boss_spawned and not elite_wave_started:
 		var living: Array[Vector3] = []
 		if party != null:
 			living = party.living_positions()
@@ -264,7 +365,9 @@ func _physics_process(delta: float) -> void:
 	_player.set_hurt_flash(health.current_health > 0 and health.protection_ticks % 10 > 4)
 	if party != null:
 		party.advance_revives()
-	if _boss_defeated or (objective.lit and not full_level):
+	if setup.journey and health.current_health <= 0:
+		_finish(Outcome.DEFEATED)
+	elif _boss_defeated or (objective.lit and not full_level) or (elite_wave_started and expedition_elites.is_empty()):
 		_finish(Outcome.WON)
 	elif (health.current_health == 0 if party == null else party.living_positions().is_empty()):
 		_finish(Outcome.DEFEATED)
@@ -280,6 +383,19 @@ func _physics_process(delta: float) -> void:
 			if stats.first_card_tick < 0:
 				stats.first_card_tick = elapsed_ticks
 			upgrade_offered.emit()
+
+
+func _setup_charm(id: int, life: PlayerHealth, actor: PlayerBody) -> void:
+	life.charm.configure(setup.selection_for(id).get("charm", &""), objective.stations.size())
+	life.blocked.connect(func(amount: int) -> void:
+		combat.show_combat_ring(actor.position, 0.6, Color("#ffd788"), 0.4, "铜漏 · 抵挡 %d" % amount))
+
+
+func _advance_charm(life: PlayerHealth, actor: PlayerBody) -> void:
+	if life.charm.advance(actor, objective, life.current_health > 0, elapsed_ticks):
+		var xp := progression.collect_near(actor.position, Charm.RANGE - progression.pickup_radius, true)
+		life.charm.trigger(xp)
+		combat.show_combat_ring(actor.position, Charm.RANGE, Color("#69ebcb"), 0.45, "归途结 · 经验 +%d" % xp)
 
 
 func _record_light(station: Node3D) -> void:
@@ -461,6 +577,8 @@ func enemy_count() -> int:
 
 
 func _record_enemy_death(entity_id: int, ground_position: Vector3) -> void:
+	if elite_wave_started:
+		expedition_elites.erase(entity_id)
 	if boss_spawned and entity_id == _boss_id:
 		_boss_defeated = true
 	defeated_count += 1

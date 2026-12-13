@@ -75,9 +75,11 @@ static func capture(run: Run, id: int) -> Dictionary:
 		"refracted": objective.placement_refracted, "refractions": run.stats.refractions,
 		"pickups": run.stats.pickups, "hits": member.health.hits_taken,
 		"bridge_shield": run.ferry != null and run.ferry.bridge_shield.active,
+		"tower": run.ferry.beam.snapshot() if run.ferry != null else [],
 		"tide": run.salt.tide_origin() if run.salt != null else [],
 		"city": run.city.snapshot(id) if run.city != null else [],
 		"health": [member.health.current_health, member.health.max_health],
+		"charm": member.health.charm.snapshot(),
 		"build": [progress.level, progress.experience, progress.offer_id, progress.offer_options,
 			progress._spell_levels, progress.upgrade_stacks, progress.free_offer],
 		"waiting": run.party.waiting_for_choices(), "paused": run.get_tree().paused,
@@ -103,6 +105,7 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	run.health.current_health = state.health[0]
 	run.health.max_health = state.health[1]
 	run.health.hits_taken = state.hits
+	run.health.charm.sync(state.charm)
 	run.stats.pickups = state.pickups
 	run.stats.refractions = state.refractions
 	var build: Array = state.build
@@ -134,6 +137,7 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 		station.update_display(objective.required_ticks())
 	if run.ferry != null:
 		run.ferry.sync_objective()
+		run.ferry.beam.sync(state.tower)
 		run.ferry.bridge_shield.set_active(state.bridge_shield)
 	if run.salt != null:
 		run.salt.sync_start(state.tide[0], state.tide[1], state.tide[2], run.elapsed_ticks)

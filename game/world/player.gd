@@ -20,6 +20,7 @@ var _cooldown_ticks := 0
 var _downed := false
 var hero_id := Heroes.LAMPLIGHTER
 var impulse := Vector3.ZERO
+var walked_out := false
 
 
 func _ready() -> void:
@@ -38,6 +39,8 @@ func apply_movement(direction: Vector2, objective: LampObjective, tick: int, del
 	var is_pushed := not impulse.is_zero_approx()
 	velocity = intended_velocity + impulse
 	move_and_slide()
+	walked_out = not heading.is_zero_approx() and objective.contains(before) and not objective.contains(position) and (
+		not is_pushed or not objective.contains(before + intended_velocity * delta))
 	if is_pushed:
 		impulse = impulse.move_toward(Vector3.ZERO, 22.0 * delta)
 	if not heading.is_zero_approx():

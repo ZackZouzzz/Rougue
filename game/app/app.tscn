@@ -204,12 +204,21 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 22
 text = "三分钟试玩"
 
-[node name="FullLevel" type="Button" parent="UI/MainMenu/Center/Actions"]
+[node name="Wasteland" type="HBoxContainer" parent="UI/MainMenu/Center/Actions"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="FullLevel" type="Button" parent="UI/MainMenu/Center/Actions/Wasteland"]
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
+size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 21
 text = "荒原灯站"
+
+[node name="Charm" type="OptionButton" parent="UI/MainMenu/Center/Actions/Wasteland"]
+layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="Routes" type="HBoxContainer" parent="UI/MainMenu/Center/Actions"]
 layout_mode = 2
@@ -267,7 +276,15 @@ layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(0.62, 0.92, 0.99, 1)
-text = "矿道孤灯 · 普通挑战"
+text = "矿道孤灯"
+
+[node name="Expedition" type="Button" parent="UI/MainMenu/Center/Actions/Extras"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.83, 0.53, 1)
+text = "三段远征"
 
 [node name="RunHUD" type="Control" parent="UI"]
 visible = false
@@ -524,6 +541,10 @@ layout_mode = 2
 horizontal_alignment = 1
 
 [node name="RetryLoadout" parent="UI/RunOverlay/Center/Panel/Actions" instance=ExtResource("3_loadout")]
+visible = false
+layout_mode = 2
+
+[node name="RetryCharm" type="OptionButton" parent="UI/RunOverlay/Center/Panel/Actions"]
 visible = false
 layout_mode = 2
 

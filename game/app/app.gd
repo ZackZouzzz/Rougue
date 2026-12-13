@@ -37,8 +37,15 @@ const PlaytestLog = preload("res://game/run/playtest_log.gd")
 const CombatCues = preload("res://game/app/combat_cues.gd")
 const LoneLampPicker = preload("res://game/app/lone_lamp_picker.gd")
 const Branch = preload("res://game/content/frost_branch.gd")
+const Charm = preload("res://game/combat/lamp_charm.gd")
 
-enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP, CHALLENGE }
+const Trip = preload("res://game/progression/expedition.gd")
+const TripPicker = preload("res://game/app/expedition_picker.gd")
+enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP, CHALLENGE, EXPEDITION }
+
+@onready var expedition_button: Button = $UI/MainMenu/Center/Actions/Extras/Expedition
+var expedition: Trip
+var itinerary := TripPicker.new()
 
 @onready var run_container: Node3D = $RunContainer
 @onready var main_menu: Control = $UI/MainMenu
@@ -46,7 +53,9 @@ enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP, CHALLENGE }
 @onready var practice_button: Button = $UI/MainMenu/Center/Actions/Practice
 @onready var challenge_button: Button = $UI/MainMenu/Center/Actions/Extras/LoneLamp
 var challenge_picker := LoneLampPicker.new()
-@onready var full_button: Button = $UI/MainMenu/Center/Actions/FullLevel
+@onready var full_button: Button = $UI/MainMenu/Center/Actions/Wasteland/FullLevel
+@onready var charm_menu: OptionButton = $UI/MainMenu/Center/Actions/Wasteland/Charm
+@onready var retry_charm: OptionButton = $UI/RunOverlay/Center/Panel/Actions/RetryCharm
 @onready var ferry_button: Button = $UI/MainMenu/Center/Actions/Routes/Ferry
 @onready var mine_button: Button = $UI/MainMenu/Center/Actions/Routes/Mine
 @onready var salt_button: Button = $UI/MainMenu/Center/Actions/Routes/Salt
@@ -113,7 +122,18 @@ var cues := CombatCues.new()
 func _ready() -> void:
 	add_child(cues)
 	_profile = PlayerProfile.new(profile_path)
+	expedition = Trip.new(profile_path)
+	$UI.add_child(itinerary)
+	itinerary.theme = main_menu.theme
+	itinerary.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	itinerary.depart.connect(_depart)
+	itinerary.claim.connect(_claim_supply)
+	itinerary.back.connect(_close_itinerary)
+	itinerary.abandon.connect(_abandon_trip)
+	expedition_button.pressed.connect(_open_expedition)
 	configure_difficulty_menu(difficulty_menu)
+	configure_charm_menu(charm_menu)
+	configure_charm_menu(retry_charm)
 	menu_loadout.show_choices(_profile, _profile.selected_hero, _profile.secondary_spell)
 	_update_menu_difficulty()
 	menu_loadout.selection_changed.connect(_save_loadout)
@@ -130,7 +150,11 @@ func _ready() -> void:
 	mine_button.pressed.connect(_start_local.bind(RunSetup.MINE))
 	salt_button.pressed.connect(_start_local.bind(RunSetup.SALT))
 	city_button.pressed.connect(_start_local.bind(RunSetup.CITY))
-	return_button.pressed.connect(_return_to_menu)
+	return_button.pressed.connect(func() -> void:
+		if active_run != null and active_run.setup.journey:
+			_set_view(View.PAUSED)
+		else:
+			_return_to_menu())
 	pause_button.pressed.connect(_set_view.bind(View.PAUSED))
 	resume_button.pressed.connect(_resume)
 	restart_button.pressed.connect(_restart_run)
@@ -155,6 +179,27 @@ func _ready() -> void:
 	lan.name = "LanSession"
 	lan.app = self
 	add_child(lan)
+
+
+func configure_charm_menu(menu: OptionButton) -> void:
+	menu.fit_to_longest_item = false
+	menu.custom_minimum_size.y = 44.0
+	menu.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	menu.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	menu.add_theme_color_override("font_color", Color("#f6d69b"))
+	var options := ["不佩戴 · 保持原有玩法", "铜漏 · 守圈 2 秒，下次减伤 8，离阵清空，冷却 8 秒",
+		"归途结 · 离阵 1 秒后返回，吸取 3 米内经验，冷却 6 秒"]
+	for item in options:
+		menu.add_item(item)
+	menu.get_popup().add_theme_constant_override("v_separation", 20)
+	menu.item_selected.connect(_choose_charm.bind(menu))
+	_choose_charm(0, menu)
+
+
+func _choose_charm(index: int, menu: OptionButton) -> void:
+	menu.select(index)
+	menu.text = "荒原灯饰 · " + Charm.NAMES[index]
+	menu.tooltip_text = menu.get_item_text(index)
 
 
 func _save_loadout(pick: Dictionary) -> void:
@@ -194,13 +239,14 @@ func _update_menu_difficulty() -> void:
 	sync_difficulty_menu(difficulty_menu)
 	var easy := selected_difficulty() == Config.EASY
 	menu_loadout.visible = not easy
+	charm_menu.visible = not easy
 	easy_gear.visible = easy
 
 
 func selected_player() -> Dictionary:
 	var pick := menu_loadout.selection()
 	_save_loadout(pick)
-	return pick
+	return RunSetup.player_pick(pick.hero_id, pick.secondary_spell, Charm.IDS[charm_menu.selected])
 
 
 func _process(_delta: float) -> void:
@@ -227,6 +273,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _view == View.EXPEDITION and event.is_action_pressed(&"pause"):
+		get_viewport().set_input_as_handled()
+		_close_itinerary()
+		return
 	if _view == View.CHALLENGE and event.is_action_pressed(&"pause"):
 		get_viewport().set_input_as_handled()
 		_close_challenge()
@@ -261,6 +311,66 @@ func _toggle_lamp() -> void:
 			lan.request_lamp()
 		else:
 			active_run.request_lamp_toggle()
+
+
+func _open_expedition() -> void:
+	_set_view(View.EXPEDITION)
+	if expedition.restore():
+		itinerary.camp(expedition)
+	elif not expedition.error.is_empty():
+		itinerary.message("无法继续远征", expedition.error)
+	elif not _profile.expedition_unlocked:
+		itinerary.message("三段远征  ·  尚未解锁", "普通或更高难度通关任一正式关卡后开放\n推荐从熄风矿道或断桥渡口开始")
+	else:
+		var pick := menu_loadout.selection()
+		var diff := selected_difficulty()
+		itinerary.routes(_profile, randi(), Config.NORMAL if diff == Config.EASY else diff, pick.hero_id, pick.secondary_spell)
+
+
+func _trip_retry(same_seed: bool) -> void:
+	var d := active_run.setup.expedition
+	_set_view(View.EXPEDITION)
+	itinerary.routes(_profile, int(d.seed) if same_seed else randi(), d.difficulty, d.hero, d.secondary)
+	itinerary.cancel.text = "返回结算" if active_run.outcome != Run.Outcome.ACTIVE else "返回暂停"
+	itinerary._select(Trip.ROUTES.find(d.route))
+
+
+func _depart() -> void:
+	if _view != View.EXPEDITION:
+		return
+	if itinerary.mode == "route":
+		expedition.clear()
+		expedition.begin(itinerary.seed_value, Trip.ROUTES[itinerary.selected], Heroes.initial_heroes()[itinerary.hero.selected],
+			itinerary.secondary.get_selected_metadata(), itinerary.difficulty)
+	elif itinerary.mode != "ready" or not expedition.data.ready:
+		return
+	var next := expedition.setup()
+	next.is_rechallenge = active_run != null and active_run.setup.journey and itinerary.mode == "route" and active_run.setup.expedition.seed == itinerary.seed_value
+	_unload_run()
+	_start_run(next)
+
+
+func _claim_supply(choice: String) -> void:
+	if _view == View.EXPEDITION and itinerary.mode == "claim":
+		expedition.claim(choice)
+		itinerary.camp(expedition)
+
+
+func _close_itinerary() -> void:
+	if itinerary.mode == "abandon":
+		itinerary.camp(expedition)
+	elif itinerary.mode == "route" and active_run != null:
+		_set_view(View.PAUSED if active_run.outcome == Run.Outcome.ACTIVE else View.RESULTS)
+	elif itinerary.mode in ["claim", "ready"] and not expedition.save():
+		itinerary.hint.text = expedition.error
+	else:
+		_return_to_menu()
+
+
+func _abandon_trip() -> void:
+	if _view == View.EXPEDITION and itinerary.mode == "abandon":
+		expedition.clear()
+		_return_to_menu()
 
 
 func _open_challenge() -> void:
@@ -408,6 +518,9 @@ func _return_to_menu() -> void:
 
 func _restart_run() -> void:
 	var setup := active_run.setup
+	if setup.journey:
+		_trip_retry(false)
+		return
 	if lan.hosting and lan.in_match:
 		lan.start_match(setup.level_id)
 		return
@@ -421,12 +534,16 @@ func _restart_run() -> void:
 func _open_retry() -> void:
 	if _view != View.RESULTS or active_run.practice:
 		return
+	if active_run.setup.journey:
+		_trip_retry(true)
+		return
 	if active_run.setup.lone_lamp:
 		_open_challenge()
 		return
 	if active_run.setup.difficulty_id != Config.EASY:
 		var pick := active_run.setup.selection_for(active_run.local_peer_id)
 		retry_loadout.show_choices(_profile, pick.hero_id, pick.secondary_spell)
+		_choose_charm(Charm.IDS.find(pick.get("charm", &"")), retry_charm)
 	_retry_waiting = false
 	_set_view(View.RETRY_SETUP)
 
@@ -443,6 +560,9 @@ func _confirm_retry() -> void:
 	var pick := active_run.setup.selection_for(active_run.local_peer_id)
 	if difficulty != Config.EASY:
 		pick = retry_loadout.selection()
+		if active_run.level_id == RunSetup.WASTELAND:
+			_choose_charm(retry_charm.selected, charm_menu)
+			pick = RunSetup.player_pick(pick.hero_id, pick.secondary_spell, Charm.IDS[retry_charm.selected])
 		_save_loadout(pick)
 		menu_loadout.show_choices(_profile, pick.hero_id, pick.secondary_spell)
 	if lan.in_match:
@@ -485,8 +605,12 @@ func _set_view(view: View) -> void:
 	var editing_retry := view == View.RETRY_SETUP
 	var easy := active_run != null and active_run.setup.difficulty_id == Config.EASY
 	var show_overlay := view in [View.PAUSED, View.RESULTS, View.RETRY_SETUP]
-	get_tree().paused = show_overlay or view in [View.UPGRADING, View.CHALLENGE]
-	main_menu.visible = view in [View.MENU, View.CHALLENGE]
+	get_tree().paused = show_overlay or view in [View.UPGRADING, View.CHALLENGE, View.EXPEDITION]
+	main_menu.visible = view in [View.MENU, View.CHALLENGE, View.EXPEDITION]
+	itinerary.visible = view == View.EXPEDITION
+	if view == View.MENU:
+		var saved := FileAccess.file_exists(expedition.path) or FileAccess.file_exists(expedition.path + ".bak")
+		expedition_button.text = "继续远征" if saved else ("三段远征" if _profile.expedition_unlocked else "远征 · 未解锁")
 	$UI/MainMenu/Center.visible = view == View.MENU
 	challenge_picker.visible = view == View.CHALLENGE
 	run_hud.visible = not main_menu.visible
@@ -499,11 +623,13 @@ func _set_view(view: View) -> void:
 	resume_button.visible = view == View.PAUSED and not guest
 	restart_button.visible = not guest and view in [View.PAUSED, View.RESULTS]
 	restart_button.text = "重新开始 · 新种子" if view == View.RESULTS and not active_run.practice else "重新开始"
-	overlay_summary.visible = view == View.RESULTS
+	overlay_summary.visible = view == View.RESULTS or (view == View.PAUSED and active_run.setup.journey)
 	retry_button.visible = view == View.RESULTS and not active_run.practice
 	retry_button.text = "同种子换分支" if active_run != null and active_run.setup.lone_lamp else "同种子再挑战"
 	retry_details.visible = retry_button.visible or editing_retry
 	retry_loadout.visible = editing_retry and not easy
+	retry_charm.visible = editing_retry and not easy and active_run.level_id == RunSetup.WASTELAND
+	retry_charm.disabled = _retry_waiting
 	retry_loadout.set_editable(not _retry_waiting)
 	confirm_retry_button.visible = editing_retry
 	confirm_retry_button.disabled = _retry_waiting
@@ -515,10 +641,21 @@ func _set_view(view: View) -> void:
 	cancel_retry_button.visible = editing_retry and not _retry_waiting
 	overlay_return.visible = not editing_retry or _retry_waiting
 	overlay_return.text = "退出房间" if lan != null and lan.in_match else "返回菜单"
+	if active_run != null and active_run.setup.journey:
+		restart_button.text = "重开远征 · 新种子"
+		return_button.text = "远征菜单"
+		if view == View.PAUSED:
+			overlay_summary.text = "中途退出只保留上一个补给站" if active_run.setup.expedition.stage > 0 else "第一段尚未到达补给站"
+			overlay_return.text = "退出至段间存档" if active_run.setup.expedition.stage > 0 else "退出 · 不保存首段"
+	else:
+		return_button.text = "返回菜单"
 	if retry_details.visible:
 		var level_name: String = RunSetup.LEVEL_NAMES[active_run.setup.level_id]
 		var difficulty_name: String = Config.DIFFICULTY_NAMES[active_run.setup.difficulty_id]
 		retry_details.text = "%s  ·  %s  ·  种子 %d" % [level_name, difficulty_name, active_run.run_seed]
+		if active_run.setup.journey:
+			var d := active_run.setup.expedition
+			retry_details.text = "第 %d 段  ·  %s  ·  种子 %d" % [d.stage + 1, level_name, d.seed]
 		if editing_retry and easy:
 			retry_details.text += "\n守灯人 · 小火球"
 	match view:
@@ -550,6 +687,16 @@ func _set_view(view: View) -> void:
 
 func _on_finished(result: Run.Outcome) -> void:
 	_save_playtest()
+	if active_run.setup.journey:
+		if active_run.short_leg and result == Run.Outcome.WON:
+			expedition.finish_leg(active_run)
+			_set_view(View.EXPEDITION)
+			itinerary.camp(expedition)
+			return
+		_end_expedition(result)
+		return
+	if result == Run.Outcome.WON and active_run.full_level and not active_run.simple_mode:
+		_profile.unlock_expedition()
 	var seconds := floori(float(active_run.elapsed_ticks) / Engine.physics_ticks_per_second)
 	var elapsed := _format_time(seconds)
 	var boss_name := "长夜司灯官" if active_run.city != null else "守门兽"
@@ -577,18 +724,26 @@ func _on_finished(result: Run.Outcome) -> void:
 			overlay_summary.text += "\n长夜灯城 · " + route
 		elif active_run.ferry != null:
 			overlay_summary.text += "\n断桥渡口 · %s" % _ferry_route_status()
+			if active_run.ferry.beam.shots > 0:
+				overlay_summary.text += "\n塔楼射线 %d 次 · 打断冲锋 %d 次" % [
+					active_run.ferry.beam.shots, active_run.ferry.beam.interrupts]
 		else:
 			overlay_summary.text += "\n点亮灯台  %d / %d" % [
 				active_run.objective.lit_count, active_run.objective.stations.size()]
+		var charm := active_run.health.charm
+		if charm.id != &"":
+			overlay_summary.text += ("\n铜漏 %d 次 · 抵挡 %d 伤害" if charm.id == Charm.COPPER
+				else "\n归途结 %d 次 · 吸取 %d 经验") % [charm.uses, charm.total]
 		overlay_summary.text += "\n" + _spell_summary()
 		if active_run.setup.lone_lamp:
 			var boss_time := "%.1f 秒" % active_run.boss_seconds() if active_run.boss_spawned else "未进入"
 			overlay_summary.text += "\n命中 %d 次 · 首领战 %s · 生命 %d" % [
 				active_run.combat.elemental.frost_hits, boss_time, active_run.health.current_health]
 		elif not active_run.simple_mode:
-			overlay_summary.text += "\n元素反应  %d" % active_run.combat.reaction_count
+			var compact := charm.id != &"" or (active_run.ferry != null and active_run.ferry.beam.shots > 0)
+			overlay_summary.text += (" · 反应 %d" if compact else "\n元素反应  %d") % active_run.combat.reaction_count
 		if result == Run.Outcome.DEFEATED:
-			var sources := {&"city": "长夜司灯官与城区机关", &"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
+			var sources := {&"tower_beam": "塔楼射线", &"city": "长夜司灯官与城区机关", &"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
 				&"ranged_projectile": "暗影射手弹体", &"bomber": "自爆灯蛾", &"elite": "精英·暗影重甲", &"tide": "盐场涨潮"}
 			overlay_summary.text += "\n致命伤害  %s" % sources.get(active_run.defeat_source, "怪物攻击")
 	var frost_unlocked := not active_run.practice and active_run.objective.lit_count > 0 and _profile.unlock_frost()
@@ -604,7 +759,65 @@ func _on_finished(result: Run.Outcome) -> void:
 	_set_view(View.RESULTS)
 
 
+func _end_expedition(result: Run.Outcome) -> void:
+	var d := active_run.setup.expedition
+	var ticks := active_run.elapsed_ticks
+	var kills := active_run.defeated_count
+	for record in d.history:
+		ticks += int(record.ticks)
+		kills += int(record.kills)
+	_result_title = "远征胜利" if result == Run.Outcome.WON else ("远征超时" if result == Run.Outcome.TIMED_OUT else "远征战败")
+	overlay_summary.text = "%s → 潮汐盐场 → 长夜灯城\n总用时 %s   击败 %d   等级 %d\n%s" % [
+		RunSetup.LEVEL_NAMES[StringName(d.route)], _format_time(ticks / Engine.physics_ticks_per_second),
+		kills, active_run.progression.level, _spell_summary()]
+	expedition.clear()
+	_set_view(View.RESULTS)
+
+
 func _update_objective() -> void:
+	_update_level_hud()
+	if not active_run.setup.journey:
+		return
+	var d := active_run.setup.expedition
+	var obj := active_run.objective
+	var label: String = RunSetup.LEVEL_NAMES[active_run.level_id]
+	objective_label.text = "远征 %d/3  ·  %s  %s" % [d.stage + 1, label, _format_time(active_run.remaining_seconds())]
+	if active_run.health.charm.id != &"":
+		station_report.visible = true
+		station_report.text = ("" if active_run.boss_spawned or active_run.salt != null else station_report.text + "\n") + active_run.health.charm.hint()
+	if active_run.city != null and not active_run.boss_spawned:
+		objective_label.get_parent().position.y = 138
+	if not active_run.short_leg:
+		return
+	if active_run.elite_wave_started:
+		objective_bar.hide()
+		guide_arrow.hide()
+		objective_hint.text = "击败守关精英  ·  剩余 %d" % active_run.expedition_elites.size()
+		if active_run.salt == null:
+			ability_hint.text = "清除两名精英后前往补给站"
+			station_report.hide()
+		elif active_run.salt.threatens(active_run._player.position):
+			objective_hint.text = "先上中央盐堤 · 再击败精英"
+			_point_at(Vector3(active_run._player.position.x, 0, 0), true, true)
+		if not active_run.expedition_elites.is_empty():
+			var target := active_run._director.enemy_at(active_run.expedition_elites[0])
+			if is_instance_valid(target) and (active_run.salt == null or not active_run.salt.threatens(active_run._player.position)):
+				_point_at(target.position, false)
+	elif active_run.mine != null:
+		station_report.text = "长廊灯 → 岔路灯 → 守关精英"
+		if obj.station.locked:
+			objective_hint.text = "先点亮长廊灯" if obj.lit_count == 0 else "前往中央岔路灯"
+		if obj.lit_count > 0:
+			ability_hint.text = "在岔路灯阵外让弹体穿过灯芯"
+	elif active_run.ferry != null:
+		ability_hint.text = "点亮末台后，击败东岸两名精英"
+	elif active_run.salt != null:
+		station_report.text = "西灯 → 南北任选一灯 → 精英\n" + active_run.health.charm.hint()
+		if obj.station.locked:
+			objective_hint.text = "先点亮西灯"
+
+
+func _update_level_hud() -> void:
 	var objective := active_run.objective
 	var guided := _guided_trial()
 	var required := objective.required_ticks()
@@ -639,6 +852,9 @@ func _update_objective() -> void:
 		station_report.text = "  ·  ".join(parts)
 	elif not guided:
 		objective_label.text = "灯台 %d%%   ·   %s" % [percent, time_left]
+	if active_run.health.charm.id != &"" and not active_run.setup.journey:
+		station_report.visible = true
+		station_report.text = ("" if boss_stage else station_report.text + "\n") + active_run.health.charm.hint()
 	objective_bar.max_value = required
 	objective_bar.value = objective.charged_ticks
 	var boss := active_run.boss
@@ -668,6 +884,17 @@ func _update_objective() -> void:
 		objective_hint.text = "击败守门兽" if boss_hud.visible else "守门兽已击败"
 		ability_hint.visible = boss_hud.visible
 		ability_hint.text = "侧移躲红线 · 远离落圈"
+		if active_run.ferry != null and not active_run.simple_mode:
+			var beam := active_run.ferry.beam
+			if active_run.ferry.tower_cleared:
+				objective_hint.text = "塔楼已撤防 · 击败守门兽"
+			elif beam.remaining > 0:
+				objective_hint.text = "橙线锁定 · %.1f 秒后发射" % (ceilf(10.0 * beam.remaining / Engine.physics_ticks_per_second) / 10.0)
+				ability_hint.text = "侧移出橙线 · 引冲锋进线"
+			elif beam.shots == 0:
+				ability_hint.text = "首发在 2.5 秒 · 引冲锋进橙线"
+			else:
+				ability_hint.text = "塔楼每 8 秒射击 · 可打断冲锋"
 		if _use_touch:
 			touch_controls.set_carrying(objective.carrying)
 		# The standalone VBox retains the width of the previous three-station list.
@@ -975,6 +1202,9 @@ func _update_ability_hint(required: int) -> void:
 			and actor.position.distance_squared_to(ferry.bridge_shield.position) < 18.0):
 		ability_hint.text = "绕到挡板侧后方，或引冲锋沿红线撞碎挡板"
 		return
+	if ferry != null:
+		ability_hint.text = "塔下灯已亮 · 决战无射线" if ferry.tower_cleared else "留塔可借射线断冲锋 · 点塔下灯可撤防"
+		return
 	var tick := active_run.elapsed_ticks
 	if actor.hero_id == Heroes.LAMPLIGHTER:
 		ability_hint.text = "阵灯推波 · 在圈内等充能过半" if active_run.objective.charged_ticks * 2 < required else "阵灯推波 · 本台已过半"
@@ -1097,6 +1327,11 @@ func _update_spells() -> void:
 
 
 func _spell_summary() -> String:
+	if active_run.setup.journey:
+		var d := active_run.setup.expedition
+		var main: String = Config.spell(Heroes.definition(active_run._player.hero_id).primary_spell).name
+		var secondary := "" if d.secondary == "" else " + " + String(Config.spell(d.secondary).name)
+		return main + (" · " + Trip.NAMES[d.branch] if d.branch != "stock" else "") + secondary + ("  /  " + Trip.NAMES[d.charm] if d.charm != "" else "")
 	if active_run.setup.lone_lamp:
 		return "孤灯  ·  巡夜人  ·  霜针 / " + Branch.NAMES[active_run.setup.frost_branch]
 	if active_run.setup.difficulty_id == Config.EASY:

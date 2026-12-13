@@ -108,11 +108,13 @@ static func create_drop(point: Vector3, value: int, relic: bool) -> ExperienceDr
 	return drop
 
 
-func collect_near(player_position: Vector3, radius_bonus: float = 0.0) -> void:
+func collect_near(player_position: Vector3, radius_bonus: float = 0.0, xp_only := false) -> int:
 	var collected := 0
 	var relic_count := 0
 	var radius := pickup_radius + radius_bonus
 	for drop in _experience_field.nearby(player_position, radius):
+		if xp_only and drop.relic:
+			continue
 		collected += drop.value
 		relic_count += int(drop.relic)
 		remove_child(drop)
@@ -121,6 +123,7 @@ func collect_near(player_position: Vector3, radius_bonus: float = 0.0) -> void:
 		grant_experience(collected)
 	if relic_count > 0:
 		grant_relics(relic_count)
+	return collected
 
 
 func grant_experience(amount: int) -> void:

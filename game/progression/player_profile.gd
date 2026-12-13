@@ -6,6 +6,7 @@ const DEFAULT_PATH := "user://player_profile.json"
 const SCHEMA_VERSION := 2
 
 var frost_unlocked := false
+var expedition_unlocked := false
 var unlocked_heroes := Heroes.initial_heroes()
 var selected_hero := Heroes.LAMPLIGHTER
 var secondary_spell := Heroes.DEFAULT_SECONDARY
@@ -20,6 +21,9 @@ func _init(path: String = DEFAULT_PATH) -> void:
 	if primary.is_empty() and backup.is_empty():
 		return
 	var data := primary if not primary.is_empty() else backup
+	expedition_unlocked = data.get("expedition_unlocked", false) == true or backup.get("expedition_unlocked", false) == true
+	if not data.has("expedition_unlocked") and not expedition_unlocked:
+		expedition_unlocked = _prior_clear()
 	frost_unlocked = bool(data.frost_unlocked) or bool(backup.get("frost_unlocked", false))
 	for saved in [data, backup]:
 		for saved_id in saved.get("unlocked_heroes", []):
@@ -34,6 +38,28 @@ func _init(path: String = DEFAULT_PATH) -> void:
 	if difficulty is String and Config.DIFFICULTY_NAMES.has(StringName(difficulty)):
 		selected_difficulty = StringName(difficulty)
 	if primary.is_empty() or primary != _data() or backup.is_empty():
+		_save()
+
+
+func _prior_clear() -> bool:
+	var folder := "user://playtest_runs" if _path == DEFAULT_PATH else _path.get_basename() + "-runs"
+	if not DirAccess.dir_exists_absolute(folder):
+		return false
+	for file in DirAccess.get_files_at(folder):
+		if file.get_extension() != "json":
+			continue
+		var parser := JSON.new()
+		if parser.parse(FileAccess.get_file_as_string(folder.path_join(file))) != OK:
+			continue
+		var row = parser.data
+		if row is Dictionary and row.get("outcome") == "WON" and row.get("difficulty_id") in ["normal", "hard", "nightmare"] and row.get("level_id") in ["wasteland", "ferry", "mine", "salt", "city"]:
+			return true
+	return false
+
+
+func unlock_expedition() -> void:
+	if not expedition_unlocked:
+		expedition_unlocked = true
 		_save()
 
 
@@ -82,6 +108,7 @@ func select_difficulty(difficulty: StringName) -> void:
 
 func _data() -> Dictionary:
 	return {"schema_version": SCHEMA_VERSION, "frost_unlocked": frost_unlocked,
+		"expedition_unlocked": expedition_unlocked,
 		"unlocked_heroes": Array(unlocked_heroes).map(func(id: StringName) -> String: return String(id)),
 		"selected_hero": String(selected_hero), "secondary_spell": String(secondary_spell),
 		"selected_difficulty": String(selected_difficulty)}

@@ -2,6 +2,10 @@ extends Node
 
 signal health_changed(current: int, maximum: int)
 signal damaged(amount: int, source: StringName)
+signal blocked(amount: int)
+
+const Charm = preload("res://game/combat/lamp_charm.gd")
+var charm := Charm.new()
 
 @export var max_health: int = 100
 @export var protection_seconds: float = 0.6
@@ -38,6 +42,14 @@ func take_damage(amount: int, source: StringName = &"unknown") -> void:
 	if current_health == 0 or protection_ticks > 0 or amount <= 0:
 		return
 
+	if charm.ready:
+		var reduction := mini(Charm.BLOCK, amount)
+		amount -= reduction
+		charm.trigger(reduction)
+		blocked.emit(reduction)
+		if amount == 0:
+			protection_ticks = ceili(protection_seconds * Engine.physics_ticks_per_second)
+			return
 	var lost := mini(current_health, amount)
 	current_health -= lost
 	hits_taken += 1
