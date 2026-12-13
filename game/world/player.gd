@@ -9,9 +9,13 @@ const HeroRig = preload("res://game/world/heroes/hero_rig.gd")
 
 @onready var rig: HeroRig = $Mage
 @onready var _boost_glow: MeshInstance3D = $BoostGlow
+@onready var _guard_ring: MeshInstance3D = $Protection
 
 var boost_until_tick := 0
 var boost_ready_tick := 0
+var sprint_until_tick := 0
+var sprint_ready_tick := 0
+var _sprint_factor := 1.0
 var _boost_factor := 1.0
 var _boost_ticks := 0
 var _cooldown_ticks := 0
@@ -30,7 +34,10 @@ func _ready() -> void:
 
 func apply_movement(direction: Vector2, objective: LampObjective, tick: int, delta: float) -> void:
 	var heading := direction.limit_length()
-	var speed := move_speed * (_boost_factor if tick < boost_until_tick else 1.0)
+	var factor := _boost_factor if tick < boost_until_tick else 1.0
+	if tick < sprint_until_tick:
+		factor = maxf(factor, _sprint_factor)
+	var speed := move_speed * factor
 	var intended_velocity := Vector3(heading.x, 0.0, heading.y) * speed
 	var can_cross := (hero_id == Heroes.NIGHTWATCH and tick >= boost_ready_tick
 		and not objective.carrying and not heading.is_zero_approx())
@@ -57,8 +64,20 @@ func apply_movement(direction: Vector2, objective: LampObjective, tick: int, del
 	update_boost_glow(tick)
 
 
+func start_emergency_sprint(tick: int) -> void:
+	if _downed or tick < sprint_ready_tick:
+		return
+	var rule := Config.emergency_sprint()
+	var hz := Engine.physics_ticks_per_second
+	_sprint_factor = float(rule.moveSpeedMultiplier)
+	# Damage resolves after movement, so the first boosted step is on the next tick.
+	sprint_until_tick = tick + 1 + roundi(float(rule.durationSeconds) * hz)
+	sprint_ready_tick = tick + roundi(float(rule.cooldownSeconds) * hz)
+	update_boost_glow(tick)
+
+
 func update_boost_glow(tick: int) -> void:
-	var glowing := tick < boost_until_tick and not _downed
+	var glowing := tick < maxi(boost_until_tick, sprint_until_tick) and not _downed
 	rig.boosted = glowing
 	if _boost_glow.visible != glowing:
 		_boost_glow.visible = glowing
@@ -90,11 +109,15 @@ func set_hero(id: StringName) -> void:
 		_cooldown_ticks = maxi(_boost_ticks + 1, ceili(float(ability.get("cooldownSeconds", 5.0))
 			* Engine.physics_ticks_per_second))
 	rig.equip(id)
-	set_hurt_flash(false)
+	set_protection(0)
 
 
-func set_hurt_flash(visible_flash: bool) -> void:
-	rig.hurt(visible_flash)
+func set_protection(ticks: int) -> void:
+	rig.hurt(ticks % 10 > 4)
+	_guard_ring.visible = ticks > 0
+	if ticks > 0:
+		var seconds := minf(1.2, float(ticks) / Engine.physics_ticks_per_second)
+		_guard_ring.scale = Vector3.ONE * (1.12 + 0.28 * seconds)
 
 
 func set_downed(downed: bool) -> void:
@@ -103,5 +126,6 @@ func set_downed(downed: bool) -> void:
 	_downed = downed
 	rig.downed = downed
 	if downed:
+		sprint_until_tick = 0
 		rig.boosted = false
 		_boost_glow.hide()

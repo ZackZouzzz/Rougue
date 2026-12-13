@@ -4,6 +4,9 @@ const Setup = preload("res://game/run/run_setup.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const Heroes = preload("res://game/content/hero_catalog.gd")
 const VERSION := 1
+# Only this exact balance-only update preserves the previous build and card schema.
+const CONTENT_1200 := "e73e6ec6aace20b86f3e838fa9cb5bd98a03e77ff2c3fd46299f7d31cf32f2e6"
+const CONTENT_1201 := "18184c33a68e9c69fb5f793ed25cbf42619ceed97ca8dfc9c5c2edd538d3c750"
 const ROUTES := ["mine", "ferry"]
 const NAMES := {"stock": "原装", "ice_shuttle": "冰梭", "hail": "霰雨", "core": "炭核", "ember": "火种",
 	"copper": "铜漏", "return_knot": "归途结", "heal": "恢复 25 生命", "swap": "换灯饰", "switch": "换分支"}
@@ -152,6 +155,8 @@ func restore() -> bool:
 		var saved = parser.data
 		if not saved is Dictionary:
 			continue
+		if saved.get("content") == CONTENT_1200 and Config.fingerprint() == CONTENT_1201:
+			saved.content = CONTENT_1201
 		if saved.get("version") != VERSION or saved.get("content") != Config.fingerprint():
 			error = "继续点与当前版本或配置不一致，原档已保留"
 			return false

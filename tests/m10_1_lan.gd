@@ -49,6 +49,9 @@ func _trial(app: Node) -> bool:
 		run.party.request_lamp(run.party.carrier)
 		await _wait_ticks(2)
 		for member in run.party.members.values():
+			member.health.protection_ticks = 0
+			member.actor.sprint_ready_tick = 0
+			member.health.take_damage(1)
 			member.health.shield = 9
 			member.health.shield_until = run.elapsed_ticks + 180
 		app._set_view(app.View.PAUSED)
@@ -61,6 +64,8 @@ func _trial(app: Node) -> bool:
 		_check(shell_seen and run.combat.elemental.wake.hits > 0, "Shell and local frost hit counters replicated")
 		if DisplayServer.get_name() != "headless":
 			_check(not app.lan._snapshot._ice_meshes.is_empty(), "Ice geometry replicated")
+	_check(run._player.sprint_until_tick > run.elapsed_ticks and run.health.protection_ticks > 0,
+		"Personal sprint and protection reach each peer")
 	var tick := run.elapsed_ticks
 	await create_timer(5.8 if host else 5.1, true).timeout
 	_check(tick == run.elapsed_ticks and run.health.shield == 9, "Pause holds shield over five seconds")
@@ -73,7 +78,7 @@ func _trial(app: Node) -> bool:
 	if not await _until(func(): return app.active_run != null and app.active_run != run):
 		return _check(false, "All retry together")
 	var retry := app.active_run as Run
-	_check(retry.run_seed == seed_value and retry.tide_trial and retry.health.shield == 0 and retry.combat.elemental.wake.tracks.is_empty(), "Retry clears trail and guard")
+	_check(retry.run_seed == seed_value and retry.tide_trial and retry.health.shield == 0 and retry._player.sprint_until_tick == 0 and retry.combat.elemental.wake.tracks.is_empty(), "Retry clears trail and guard")
 	if host:
 		await create_timer(0.55, true).timeout
 	return true

@@ -51,9 +51,17 @@ func _verify() -> void:
 	var center: Vector2 = controls._move_center()
 
 	_touch(0, center, true)
-	_drag(0, center + Vector2.RIGHT * 57.0)
-	await _wait_ticks(6)
-	_check(run.touch_movement.x > 0.7, "Joystick drives continuous movement")
+	_drag(0, center + Vector2.RIGHT * 7.0)
+	_check(run.touch_movement.is_zero_approx(), "Small touches stay inside the dead zone")
+	_drag(0, center + Vector2.RIGHT * 26.0)
+	_check(run.touch_movement.x > 0.4 and run.touch_movement.x < 0.6, "Partial tilt retains fine control")
+	for heading in [Vector2.RIGHT, Vector2(1, -1).normalized(), Vector2.LEFT]:
+		for distance in [48.0, 57.0, 81.0]:
+			_drag(0, center + heading * distance)
+			await _wait_ticks(2)
+			_check(run.touch_movement.is_equal_approx(heading)
+				and is_equal_approx(run._player.velocity.length(), run._player.move_speed),
+				"Joystick reaches full actual speed at %.0f px in direction %s" % [distance, heading])
 
 	run.progression.grant_experience(8)
 	await _wait_ticks(3)
@@ -66,7 +74,7 @@ func _verify() -> void:
 	_choose_card_with_touch(app)
 	await _wait_ticks(6)
 	_check(not paused and run.progression.level == 3, "Overflow offers resume after the final card")
-	_check(run.touch_movement.y > 0.7 and run._player.position.z > stopped.z, "Held joystick resumes in its updated direction")
+	_check(run.touch_movement.is_equal_approx(Vector2.DOWN) and run._player.position.z > stopped.z, "Held joystick resumes in its updated direction")
 
 	run.progression.grant_experience(7)
 	await _wait_ticks(3)

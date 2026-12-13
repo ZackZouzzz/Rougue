@@ -189,7 +189,9 @@ func _enemy_rule(id: StringName) -> Dictionary:
 		return _enemy_rules[id]
 	var base := Config.boss(id) if id == Config.GATEKEEPER else Config.enemy(id)
 	var rule := base.duplicate(true)
+	# Cap pursuit after map modifiers. Slower local speeds and telegraphed dashes stay intact.
 	rule.moveSpeed *= float(_settings.enemyMoveSpeedMultiplier)
+	rule.moveSpeed = minf(rule.moveSpeed, float(_settings.walkSpeedCaps.get(String(id), INF)))
 	rule.xpValue = roundi(float(rule.get("xpValue", 1)) * float(_settings.enemyXpMultiplier))
 	var attack_settings := _settings.merged(_settings.bossAttackModifiers, true) if id == Config.GATEKEEPER else _settings
 	_scale_attack(rule, attack_settings)

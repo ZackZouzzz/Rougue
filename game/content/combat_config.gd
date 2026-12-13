@@ -24,6 +24,8 @@ const NIGHTMARE := &"nightmare"
 const DIFFICULTY_NAMES := {EASY: "简单", NORMAL: "普通", HARD: "困难", NIGHTMARE: "噩梦"}
 const DIFFICULTY_DEFAULTS := {
 	"enemyMoveSpeedMultiplier": 1.0,
+	"walkSpeedCaps": {},
+	"protectionSeconds": 1.0,
 	"enemyHealthMultiplier": 1.0,
 	"bossHealthMultiplier": 1.0,
 	"enemyDamageMultiplier": 1.0,
@@ -102,6 +104,11 @@ static func upgrade_ids() -> Array[StringName]:
 static func reaction(first: StringName, second: StringName) -> Dictionary:
 	load_data()
 	return _reactions.get(_pair(first, second), {})
+
+
+static func emergency_sprint() -> Dictionary:
+	load_data()
+	return _data.emergencySprint
 
 
 static func lantern() -> Dictionary:

@@ -154,7 +154,7 @@ func _ready() -> void:
 		stats.stations.append({"lit_tick": -1, "charge_damage": 0})
 	objective.station_lit.connect(_record_light)
 	objective.refracted.connect(_record_refraction)
-	health.damaged.connect(_record_damage)
+	configure_survival(health, _player)
 	progression.experience_gained.connect(_record_pickup)
 	progression.relics_gained.connect(_record_pickup)
 	ferry = _arena as FerryArena
@@ -208,6 +208,17 @@ func _ready() -> void:
 	if is_replica:
 		set_physics_process(false)
 	_update_camera()
+
+
+func configure_survival(life: PlayerHealth, actor: PlayerBody) -> void:
+	life.protection_seconds = float(Config.difficulty(setup.difficulty_id).protectionSeconds)
+	life.damaged.connect(_record_damage)
+	life.damaged.connect(_try_sprint.bind(life, actor))
+
+
+func _try_sprint(_lost: int, _source: StringName, life: PlayerHealth, actor: PlayerBody) -> void:
+	if life.current_health > 0:
+		actor.start_emergency_sprint(elapsed_ticks)
 
 
 func _restore_expedition(trip: Dictionary, life: PlayerHealth, actor: PlayerBody, progress: Node, spells: Node) -> void:
@@ -395,7 +406,7 @@ func _physics_process(delta: float) -> void:
 	for enemy in touching:
 		if enemy.health > 0:
 			_damage_actor(touching[enemy], enemy.contact_damage, enemy.damage_source)
-	_player.set_hurt_flash(health.current_health > 0 and health.protection_ticks % 10 > 4)
+	_player.set_protection(health.protection_ticks if health.current_health > 0 else 0)
 	if party != null:
 		party.advance_revives()
 	if setup.journey and (health.current_health <= 0 if party == null else party.living_positions().is_empty()):

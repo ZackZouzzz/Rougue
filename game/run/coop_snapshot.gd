@@ -47,7 +47,7 @@ static func capture(run: Run, id: int) -> Dictionary:
 				trails.append([peer, track])
 		_collect_bolts(bolt_data, other.combat.bolts, false)
 		var rig := other.actor.rig
-		player_data[-1].append_array([rig.cast_id, rig.last_element, other.health.protection_ticks])
+		player_data[-1].append_array([rig.cast_id, rig.last_element, other.health.protection_ticks, other.actor.sprint_until_tick])
 		if run.setup.journey:
 			for zone in other.combat.elemental._zones:
 				if zone.has("field"):
@@ -266,15 +266,18 @@ func _apply_players(run: Run, id: int, rows: Array) -> void:
 		actor.set_downed(row[3] == 0)
 		actor.boost_until_tick = row[5]
 		actor.boost_ready_tick = row[6]
-		actor.update_boost_glow(run.elapsed_ticks)
 		if run.tide_trial:
 			actor.show_shield(row[7] > 0)
 		var start := 8 if run.tide_trial else 7
-		if row.size() >= start + 3:
+		if row.size() >= start + 4:
+			actor.sprint_until_tick = row[start + 3]
+			actor.update_boost_glow(run.elapsed_ticks)
 			if row[start] != actor.rig.cast_id:
 				actor.rig.cast_spell(row[start + 1])
 				actor.rig.cast_id = row[start]
-			actor.set_hurt_flash(row[3] > 0 and row[start + 2] % 10 > 4)
+			actor.set_protection(row[start + 2] if row[3] > 0 else 0)
+			if peer == id:
+				run.health.protection_ticks = row[start + 2]
 	_remove_absent(_players, alive)
 
 

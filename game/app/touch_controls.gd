@@ -4,6 +4,8 @@ signal movement_changed(direction: Vector2)
 signal lamp_pressed
 
 const JOYSTICK_RADIUS := 59.0
+const DEAD_ZONE := 0.13
+const FULL_SPEED := 0.80
 const LAMP_RADIUS := 46.0
 const INSET := 32.0
 const PANEL := Color(0.045, 0.076, 0.087, 0.82)
@@ -81,7 +83,7 @@ func _handle_touch(event: InputEventScreenTouch) -> bool:
 
 func _move_at(point: Vector2) -> void:
 	var offset := (point - _move_center()) / JOYSTICK_RADIUS
-	var strength := clampf((offset.length() - 0.13) / 0.87, 0.0, 1.0)
+	var strength := clampf(inverse_lerp(DEAD_ZONE, FULL_SPEED, offset.length()), 0.0, 1.0)
 	_set_direction(offset.normalized() * strength)
 
 

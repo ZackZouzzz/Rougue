@@ -86,6 +86,12 @@ func _verify() -> void:
 		_check(trip.restore() and trip.recovered and trip.data.seed == 96127, "Read the backup after a truncated write")
 		var envelope: Dictionary = JSON.parse_string(backup)
 		var other: Dictionary = JSON.parse_string(envelope.payload)
+		other.content = trip.CONTENT_1200
+		envelope.payload = JSON.stringify(other)
+		envelope.digest = envelope.payload.sha256_text()
+		_write(trip.path, JSON.stringify(envelope))
+		_check(trip.restore() and trip.data.content == Config.fingerprint()
+			and trip.data.seed == 96127, "1.20.0 camp retains the seed across the survival balance update")
 		other.content = "other-version"
 		envelope.payload = JSON.stringify(other)
 		envelope.digest = envelope.payload.sha256_text()

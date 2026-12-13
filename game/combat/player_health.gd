@@ -8,7 +8,7 @@ const Charm = preload("res://game/combat/lamp_charm.gd")
 var charm := Charm.new()
 
 @export var max_health: int = 100
-@export var protection_seconds: float = 0.6
+var protection_seconds := 1.0
 
 @onready var current_health: int = max_health
 

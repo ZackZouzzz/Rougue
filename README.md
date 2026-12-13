@@ -1,6 +1,14 @@
 # 守灯人
 
-当前版本是 Windows 和 Android 的 2.5D 俯视角试玩版 v1.20.0，提供单人和 2–4 人局域网合作。房主和队友请使用同一版本。
+当前版本是 Windows 和 Android 的 2.5D 俯视角试玩版 v1.20.1，提供单人和 2–4 人局域网合作。房主和队友请使用同一版本。
+
+## 受伤后怎样脱身
+
+困难荒原中，初始角色每秒移动 2 米，普通追兵最多移动 1.76 米。追兵贴身时向空地直跑，再绕回灯阵。接近八成摇杆半径就能全速移动，轻推仍可微调。冲锋怪的突进和自爆灯蛾仍然能追上你，看到灯蛾向阵灯聚拢时，提前离开灯芯附近。
+
+实际掉血后，脚下金圈表示短暂无敌。青色光圈表示正在加速。「危急疾行」自动提升 25% 移速，持续 1.2 秒，每 5 秒最多一次。巡夜人跨圈时取两种加速中的较高值。没有新增按键。
+
+[四档参数、固定种子对照及复测方法](./docs/试玩/v1.20.1/README.md)
 
 ## 盐场听潮试用
 
@@ -164,6 +172,7 @@ $godot = 'C:\path\to\Godot_v4.8-stable_win64_console.exe'
 & $godot --headless --path . --fixed-fps 60 --script res://tests/m9_4_smoke.gd
 & $godot --headless --path . --fixed-fps 60 --script res://tests/m10_1_smoke.gd
 & $godot --headless --path . --fixed-fps 60 --script res://tests/m10_1_playthrough.gd
+& $godot --headless --path . --fixed-fps 60 --script res://tests/m10_1_1_smoke.gd
 
 @('first','claim','last') | ForEach-Object {
     $env:ROUGUE_CAMP_ID = "$PID"

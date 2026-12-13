@@ -1,0 +1,191 @@
+p0
+PASS | easy walk enemy_chaser
+PASS | easy walk enemy_charger
+PASS | easy walk enemy_shooter
+PASS | easy walk enemy_bomber
+PASS | easy walk enemy_elite_brute
+PASS | easy invulnerability duration
+PASS | Last protected frame blocks damage
+PASS | Damage resumes on time
+PASS | normal walk enemy_chaser
+PASS | normal walk enemy_charger
+PASS | normal walk enemy_shooter
+PASS | normal walk enemy_bomber
+PASS | normal walk enemy_elite_brute
+PASS | normal invulnerability duration
+PASS | Last protected frame blocks damage
+PASS | Damage resumes on time
+PASS | hard walk enemy_chaser
+PASS | hard walk enemy_charger
+PASS | hard walk enemy_shooter
+PASS | hard walk enemy_bomber
+PASS | hard walk enemy_elite_brute
+PASS | hard invulnerability duration
+PASS | Last protected frame blocks damage
+PASS | Damage resumes on time
+PASS | Hard scales contact, projectile and explosion damage once
+PASS | nightmare walk enemy_chaser
+PASS | nightmare walk enemy_charger
+PASS | nightmare walk enemy_shooter
+PASS | nightmare walk enemy_bomber
+PASS | nightmare walk enemy_elite_brute
+PASS | nightmare invulnerability duration
+PASS | Last protected frame blocks damage
+PASS | Damage resumes on time
+PASS | Fully shielded hits do not sprint
+PASS | First contact grants 72 accelerated steps and a five-second cooldown
+PASS | Speed and gold protection ring
+PASS | Pause preserves both clocks
+PASS | Last sprint frame outlasts protection
+PASS | Base speed restored at step 73
+PASS | Unupgraded runner escapes contact, gap 2.12 m
+PASS | Cooldown does not refresh on another hit
+PASS | Partial absorption triggers sprint when cooldown expires
+PASS | New run clears sprint timers
+PASS | Crossing boost wins without multiplication
+PASS | Shorter hero boost leaves unexpired sprint intact
+M10.1.1 smoke finished with 0 failure(s).
+tide-1
+PASS | Everybody tries the same fixed equipment
+PASS | Teammate recall cancels guard
+PASS | Personal sprint and protection reach each peer
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide host finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Personal sprint and protection reach each peer
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+tide-3
+PASS | Everybody tries the same fixed equipment
+PASS | Teammate recall cancels guard
+PASS | Personal sprint and protection reach each peer
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide host finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Personal sprint and protection reach each peer
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Personal sprint and protection reach each peer
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Personal sprint and protection reach each peer
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+tide-play
+PASS | Enter salt flats with tidekeeper
+PASS | Walk to safety before the first real wave
+PASS | Auto-caster can select an upgrade
+PASS | Auto-caster can select an upgrade
+TIDE_RUN {"banked":302,"boss_slows":6,"casts":65,"freezes":18,"hits":56,"hp":74,"level":3,"radius":3.75,"result":"WON","returned":true,"seed":8042,"shells":4,"shields":1,"ticks":5537}
+PASS | Movement hits and freezes real enemies
+PASS | Walking back grants a shield
+PASS | Return after ebb, charge all lamps and defeat the eastern Gatekeeper
+PASS | Enter salt flats with tidekeeper
+PASS | Walk to safety before the first real wave
+PASS | Auto-caster can select an upgrade
+PASS | Auto-caster can select an upgrade
+TIDE_RUN {"banked":323,"boss_slows":5,"casts":71,"freezes":17,"hits":54,"hp":66,"level":3,"radius":3.75,"result":"WON","returned":true,"seed":96127,"shells":4,"shields":1,"ticks":5920}
+PASS | Movement hits and freezes real enemies
+PASS | Walking back grants a shield
+PASS | Return after ebb, charge all lamps and defeat the eastern Gatekeeper
+PASS | Enter salt flats with tidekeeper
+PASS | Auto-caster can select an upgrade
+PASS | Walk to safety before the first real wave
+PASS | Auto-caster can select an upgrade
+TIDE_RUN {"banked":330,"boss_slows":5,"casts":64,"freezes":16,"hits":45,"hp":47,"level":3,"radius":3.75,"result":"WON","returned":true,"seed":713,"shells":4,"shields":1,"ticks":5266}
+PASS | Movement hits and freezes real enemies
+PASS | Walking back grants a shield
+PASS | Return after ebb, charge all lamps and defeat the eastern Gatekeeper
+M10.1 playthrough finished with 0 failure(s).
+touch-1-1200x540
+PASS | Touch shows just the circling goal
+PASS | The held stick resumes and the goal changes to the lamp
+PASS | Joystick reaches full actual speed at 48 px in direction (1.0, 0.0)
+PASS | Joystick reaches full actual speed at 57 px in direction (1.0, 0.0)
+PASS | Joystick reaches full actual speed at 81 px in direction (1.0, 0.0)
+PASS | Joystick reaches full actual speed at 48 px in direction (0.707107, -0.707107)
+PASS | Joystick reaches full actual speed at 57 px in direction (0.707107, -0.707107)
+PASS | Joystick reaches full actual speed at 81 px in direction (0.707107, -0.707107)
+PASS | Joystick reaches full actual speed at 48 px in direction (-1.0, 0.0)
+PASS | Joystick reaches full actual speed at 57 px in direction (-1.0, 0.0)
+PASS | Joystick reaches full actual speed at 81 px in direction (-1.0, 0.0)
+PASS | Upgrade holds movement and hides the joystick
+PASS | Held joystick resumes in its updated direction
+PASS | Hail and held joystick survive upgrade
+Android touch smoke finished with 0 failure(s).
+touch-2-960x540
+PASS | Touch shows just the circling goal
+PASS | The held stick resumes and the goal changes to the lamp
+PASS | Joystick reaches full actual speed at 48 px in direction (1.0, 0.0)
+PASS | Joystick reaches full actual speed at 57 px in direction (1.0, 0.0)
+PASS | Joystick reaches full actual speed at 81 px in direction (1.0, 0.0)
+PASS | Joystick reaches full actual speed at 48 px in direction (0.707107, -0.707107)
+PASS | Joystick reaches full actual speed at 57 px in direction (0.707107, -0.707107)
+PASS | Joystick reaches full actual speed at 81 px in direction (0.707107, -0.707107)
+PASS | Joystick reaches full actual speed at 48 px in direction (-1.0, 0.0)
+PASS | Joystick reaches full actual speed at 57 px in direction (-1.0, 0.0)
+PASS | Joystick reaches full actual speed at 81 px in direction (-1.0, 0.0)
+PASS | Upgrade holds movement and hides the joystick
+PASS | Held joystick resumes in its updated direction
+PASS | Hail and held joystick survive upgrade
+Android touch smoke finished with 0 failure(s).
+touch-3-1200x540
+PASS | Touch shows just the circling goal
+PASS | The held stick resumes and the goal changes to the lamp
+PASS | Joystick reaches full actual speed at 48 px in direction (1.0, 0.0)
+PASS | Joystick reaches full actual speed at 57 px in direction (1.0, 0.0)
+PASS | Joystick reaches full actual speed at 81 px in direction (1.0, 0.0)
+PASS | Joystick reaches full actual speed at 48 px in direction (0.707107, -0.707107)
+PASS | Joystick reaches full actual speed at 57 px in direction (0.707107, -0.707107)
+PASS | Joystick reaches full actual speed at 81 px in direction (0.707107, -0.707107)
+PASS | Joystick reaches full actual speed at 48 px in direction (-1.0, 0.0)
+PASS | Joystick reaches full actual speed at 57 px in direction (-1.0, 0.0)
+PASS | Joystick reaches full actual speed at 81 px in direction (-1.0, 0.0)
+PASS | Upgrade holds movement and hides the joystick
+PASS | Held joystick resumes in its updated direction
+PASS | Hail and held joystick survive upgrade
+Android touch smoke finished with 0 failure(s).
+packed-0
+PASS Easy small fireball
+PASS Hard chaser damage and speed
+PASS Sprint and protection
+PASS Escape and restore speed
+packed-1
+PASS Easy small fireball
+PASS Hard chaser damage and speed
+PASS Sprint and protection
+PASS Escape and restore speed
+mixed
+PASS Everybody tries the same fixed equipment
+PASS Teammate recall cancels guard
+PASS Personal sprint and protection reach each peer
+PASS Pause holds shield over five seconds
+PASS Retry clears trail and guard
+LAN tide host finished with 0 failure(s).
+Game process exit code = 0
+PASS Everybody tries the same fixed equipment
+PASS Shell and local frost hit counters replicated
+PASS Ice geometry replicated
+PASS Personal sprint and protection reach each peer
+PASS Pause holds shield over five seconds
+PASS Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0

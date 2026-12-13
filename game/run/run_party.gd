@@ -46,7 +46,7 @@ func configure(run: Node, ids: PackedInt32Array) -> void:
 		guest.actor.set_hero(pick.hero_id)
 		guest.health = Health.new()
 		run.add_child(guest.health)
-		guest.health.damaged.connect(run._record_damage)
+		run.configure_survival(guest.health, guest.actor)
 		guest.progress = Progress.new()
 		guest.progress.simple_mode = run.simple_mode
 		guest.progress.set_starting_spell(Heroes.definition(pick.hero_id).primary_spell)
@@ -99,7 +99,6 @@ func move_remote(tick: int, delta: float) -> void:
 		if member.health.current_health > 0:
 			var fresh := tick - member.updated_at < 30
 			member.actor.apply_movement(member.movement if fresh else Vector2.ZERO, _run.objective, tick, delta)
-		member.actor.set_hurt_flash(member.health.current_health > 0 and member.health.protection_ticks % 10 > 4)
 
 
 func living_positions() -> Array[Vector3]:
@@ -180,6 +179,7 @@ func advance_spells(delta: float, enemies: Array[Node]) -> void:
 func advance_revives() -> void:
 	for id in members:
 		var member := members[id]
+		member.actor.set_protection(member.health.protection_ticks if member.health.current_health > 0 else 0)
 		if member.health.current_health > 0:
 			member.actor.set_downed(false)
 			continue

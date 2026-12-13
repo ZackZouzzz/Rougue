@@ -82,12 +82,13 @@ func _verify_contact_damage(run: Run, health_bar: ProgressBar) -> void:
 	if not _check(run.health.current_health == 100 - damage and health_bar.value == 100 - damage,
 			"First contact deducts the configured health and updates HUD"):
 		return
-	await _wait_ticks(35)
+	var ticks := Engine.physics_ticks_per_second
+	await _wait_ticks(ticks - 1)
 	_check(run.health.current_health == 100 - damage, "Repeated contact does no damage during protection")
 	await physics_frame
 	_check(run.health.current_health == 100 - 2 * damage and health_bar.value == 100 - 2 * damage,
-		"Damage resumes after 36 ticks (0.6 seconds)")
-	await _wait_ticks(36 * ceili(100.0 / damage))
+		"Normal contact damage resumes at exactly one second")
+	await _wait_ticks(ticks * ceili(100.0 / damage))
 	_check(run.health.current_health == 0 and health_bar.value == 0,
 		"Continuous contact reaches zero without going below it")
 
