@@ -9,8 +9,14 @@ func _verify() -> void:
 	change_scene_to_file("res://game/app/app.tscn")
 	await scene_changed
 	await process_frame
-	for mode in [BattleConfig.HARD, BattleConfig.NORMAL, BattleConfig.NIGHTMARE, BattleConfig.EASY]:
-		for seed_id in SEEDS:
+	var modes := [BattleConfig.HARD, BattleConfig.NORMAL, BattleConfig.NIGHTMARE, BattleConfig.EASY]
+	var seeds := SEEDS
+	if "--high" in OS.get_cmdline_user_args():
+		modes = [BattleConfig.HARD, BattleConfig.NIGHTMARE]
+	if "--validation" in OS.get_cmdline_user_args():
+		seeds = range(20001, 20011)
+	for mode in modes:
+		for seed_id in seeds:
 			await _measure(mode, seed_id)
 			current_scene._return_to_menu()
 			await process_frame
@@ -28,6 +34,15 @@ func _measure(mode: StringName, seed_id: int) -> void:
 	var damage := {}
 	var choices := []
 	var first_hit := []
+	var trace := []
+	if "--trace" in OS.get_cmdline_user_args():
+		objective.guards_requested.connect(func(_point: Vector3, number: int):
+			trace.append([run.elapsed_ticks, "charge", number, run.health.current_health]))
+		objective.station_lit.connect(func(station: Node3D):
+			trace.append([run.elapsed_ticks, "lit", objective.stations.find(station) + 1, run.health.current_health]))
+		run.health.damaged.connect(func(amount: int, source: StringName):
+			var phase := "boss" if run.boss_spawned else ("charge" if objective.charging else "travel")
+			trace.append([run.elapsed_ticks, phase, source, amount, run.health.current_health]))
 	run.health.damaged.connect(func(amount: int, source: StringName):
 		if first_hit.is_empty():
 			first_hit.append(run.elapsed_ticks)
@@ -79,6 +94,9 @@ func _measure(mode: StringName, seed_id: int) -> void:
 		await _hold_keys(keys, 12)
 	if run.outcome == Run.Outcome.ACTIVE:
 		_failures += 1
+	if not trace.is_empty():
+		print("TRACE ", JSON.stringify({"seed": seed_id, "mode": mode, "events": trace,
+			"boss": run.stats.boss_tick, "interruptions": objective.charge_interruptions}))
 	print("BALANCE ", JSON.stringify({"avoid_bombs":avoid_bombs, "mode":mode, "seed":run.run_seed, "config":BattleConfig.fingerprint(),
 		"result":Run.Outcome.keys()[run.outcome], "ticks":run.elapsed_ticks, "lit":objective.lit_count,
 		"hp":run.health.current_health, "level":run.progression.level, "hits":run.health.hits_taken,

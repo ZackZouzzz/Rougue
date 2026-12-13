@@ -1,8 +1,9 @@
-[gd_scene load_steps=17 format=3]
+[gd_scene load_steps=18 format=3]
 
 [ext_resource type="Script" path="res://game/app/app.gd" id="1_app"]
 [ext_resource type="Script" path="res://game/app/touch_controls.gd" id="2_touch"]
 [ext_resource type="PackedScene" path="res://game/app/loadout_picker.tscn" id="3_loadout"]
+[ext_resource type="Script" path="res://game/ui/objective_hud.gd" id="4_goal"]
 
 [sub_resource type="Gradient" id="Gradient_menu"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -321,6 +322,38 @@ mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 0.83, 0.53, 1)
 text = "三段远征"
 
+[node name="EchoTrial" type="MenuButton" parent="UI/MainMenu/Center/Actions/Extras"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(1, 0.64, 0.47, 1)
+flat = false
+text = "回声试用"
+
+[node name="ArrivalTitle" type="Label" parent="UI"]
+visible = false
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -186.0
+offset_top = -83.0
+offset_right = 186.0
+offset_bottom = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.897, 0.67, 1)
+theme_override_colors/font_outline_color = Color(0.059, 0.047, 0.094, 0.85)
+theme_override_colors/font_shadow_color = Color(0.03, 0.026, 0.045, 0.8)
+theme_override_constants/outline_size = 6
+theme_override_constants/shadow_offset_y = 3
+theme_override_font_sizes/font_size = 30
+horizontal_alignment = 1
+vertical_alignment = 1
+
 [node name="RunHUD" type="Control" parent="UI"]
 visible = false
 layout_mode = 3
@@ -423,7 +456,51 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "返回菜单"
 
+[node name="ObjectiveSummary" type="Button" parent="UI/RunHUD"]
+offset_left = 18.0
+offset_top = 80.0
+offset_right = 314.0
+offset_bottom = 124.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+toggle_mode = true
+script = ExtResource("4_goal")
+
+[node name="Action" type="Label" parent="UI/RunHUD/ObjectiveSummary"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 13.0
+offset_right = -83.0
+theme_override_font_sizes/font_size = 16
+vertical_alignment = 1
+text_overrun_behavior = 3
+clip_text = true
+
+[node name="Time" type="Label" parent="UI/RunHUD/ObjectiveSummary"]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -82.0
+offset_right = -33.0
+theme_override_colors/font_color = Color(1, 0.85, 0.55, 1)
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Warning" type="Label" parent="UI/RunHUD/ObjectiveSummary"]
+visible = false
+layout_mode = 1
+anchor_right = 1.0
+offset_top = 47.0
+theme_override_colors/font_color = Color(1, 0.79, 0.47, 1)
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_hint")
+autowrap_mode = 3
+
 [node name="Objective" type="VBoxContainer" parent="UI/RunHUD"]
+visible = false
 offset_left = 18.0
 offset_top = 80.0
 custom_minimum_size = Vector2(236, 0)

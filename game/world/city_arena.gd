@@ -24,9 +24,9 @@ var _smith_label := Label3D.new()
 func spawn_rules(difficulty: StringName) -> Dictionary:
 	var rules := Config.difficulty(difficulty)
 	var pools: Dictionary = rules.beaconPools.duplicate(true)
-	pools["4"] = [Config.CHASER, Config.CHASER, Config.CHARGER] if difficulty != Config.EASY else [Config.CHASER]
+	pools["4"] = pools["1"]
 	var reduce := func(n: float) -> int: return maxi(1, int(n) - 2)
-	return {"beaconPools": pools, "roamingInterval": 4.8, "chargingInterval": 3.9,
+	return {"beaconPools": pools, "roamingInterval": 4.8, "chargingInterval": 3.9, "surgeChasers": 0,
 		"roamingBatchSize": rules.roamingBatchSize.map(reduce),
 		"chargingBatchSize": rules.chargingBatchSize.map(reduce), "guaranteedElite": false,
 		"enemyMoveSpeedMultiplier": float(rules.enemyMoveSpeedMultiplier) * 0.75,

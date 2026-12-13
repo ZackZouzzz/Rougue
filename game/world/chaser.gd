@@ -119,7 +119,8 @@ func update_status_marks() -> void:
 		_chill_mark.scale = Vector3.ONE * 2.2
 	elif _chill_mark.scale.x > 2.0:
 		_chill_mark.scale = Vector3.ONE
-	_burn_mark.visible = status.burn_ticks > 0
+	if rig.crowd == null:
+		_burn_mark.visible = status.burn_ticks > 0
 
 
 func blocks_spell_from(source: Vector3) -> bool:

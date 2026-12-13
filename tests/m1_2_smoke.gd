@@ -44,7 +44,7 @@ func _verify() -> void:
 	_check(first.health == damage and other.health == other.max_health,
 		"One projectile hits the nearest enemy, with lower ID winning an equal-distance tie")
 	await _wait_ticks(35)
-	_check(first.health == damage and deaths.is_empty(), "No second shot during the 1.2-second cooldown")
+	_check(first.health == damage - 1 and deaths.is_empty(), "One burn tick and no second shot during the 1.2-second cooldown")
 	await _wait_ticks(38)
 	_check(not is_instance_valid(first) and deaths == [nearest_id] and defeated_label.text == "击败  1",
 		"Second hit removes the enemy and updates the kill count once")

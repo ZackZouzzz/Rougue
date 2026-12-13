@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://game/run/run.tscn" id="1_run"]
 [ext_resource type="Script" path="res://game/world/mine_arena.gd" id="2_mine"]
+[ext_resource type="AudioStreamOggVorbis" path="res://game/audio/mine.ogg" id="3_music"]
 
 [node name="Run" instance=ExtResource("1_run")]
 time_limit_seconds = 720
@@ -21,3 +22,8 @@ station_positions = PackedVector3Array(-5.35, 0, 0, 0, 0, 0, 7.35, 0, 0)
 
 [node name="Camera3D" parent="." index="9"]
 size = 8.6
+
+[node name="MapMusic" type="AudioStreamPlayer" parent="." index="10"]
+stream = ExtResource("3_music")
+volume_db = -9.0
+autoplay = true

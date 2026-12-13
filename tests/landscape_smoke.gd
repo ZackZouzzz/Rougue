@@ -50,7 +50,18 @@ func _verify() -> void:
 			run.objective.station_lit.emit(run.objective.stations[0])
 			_check(run.city._floor.get_shader_parameter("links") == Vector4(0,1,1,1),
 				"Only the cut district loses its inlay")
+		var music := run.get_node_or_null("CityMusic") as AudioStreamPlayer
+		var playback: WeakRef
+		if music and music.playing:
+			playback = weakref(music.get_stream_playback())
 		run.free()
 		await process_frame
+		if playback:
+			# The audio thread drains in real time, even when fixed-fps simulation runs faster.
+			var deadline := Time.get_ticks_msec() + 1000
+			while playback.get_ref() and Time.get_ticks_msec() < deadline:
+				OS.delay_msec(5)
+				await process_frame
+			_check(playback.get_ref() == null, "City music released on arena exit")
 	print("Landscape smoke finished with %d failure(s)." % failures)
 	quit(1 if failures else 0)

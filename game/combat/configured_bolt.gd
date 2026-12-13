@@ -12,6 +12,7 @@ var rule: Dictionary
 var modifiers: Dictionary
 var hit_damage: float
 var empowered := false
+var batched_fire := false
 var may_refract := false
 var may_split := true
 var returning := false

@@ -13,6 +13,10 @@ const LEVEL_SCENES := {
 	RunSetup.MINE: MINE_RUN_SCENE,
 	RunSetup.SALT: SALT_RUN_SCENE,
 	RunSetup.SALT_LAB: SALT_RUN_SCENE,
+	RunSetup.ECHO_FIELD: FULL_RUN_SCENE,
+	RunSetup.ECHO_FIELD_ICE: FULL_RUN_SCENE,
+	RunSetup.ECHO_MINE: MINE_RUN_SCENE,
+	RunSetup.ECHO_MINE_ICE: MINE_RUN_SCENE,
 	RunSetup.CITY: CITY_RUN_SCENE,
 	RunSetup.CAVERN: preload("res://game/run/cavern_run.tscn"),
 }
@@ -47,6 +51,7 @@ enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP, CHALLENGE, E
 
 const StampBook = preload("res://game/app/stamp_book.gd")
 var book := StampBook.new()
+@onready var echo_button: MenuButton = $UI/MainMenu/Center/Actions/Extras/EchoTrial
 @onready var tide_button: Button = $UI/MainMenu/Center/Actions/Title/TideTrial
 @onready var stamp_button: Button = $UI/MainMenu/Center/Actions/Title/Stamps
 @onready var expedition_button: Button = $UI/MainMenu/Center/Actions/Extras/Expedition
@@ -70,6 +75,7 @@ var challenge_picker := LoneLampPicker.new()
 @onready var easy_gear: Label = $UI/MainMenu/Center/Actions/EasyGear
 @onready var menu_loadout: LoadoutPicker = $UI/MainMenu/Center/Actions/Loadout
 @onready var run_hud: Control = $UI/RunHUD
+@onready var arrival_title: Label = $UI/ArrivalTitle
 @onready var guide_arrow: Polygon2D = $UI/RunHUD/GuideArrow
 @onready var arrow_tip: Polygon2D = $UI/RunHUD/GuideArrow/Tip
 @onready var controls_hint: Label = $UI/RunHUD/Margin/Row/ControlsHint
@@ -111,6 +117,7 @@ var challenge_picker := LoneLampPicker.new()
 ]
 
 var active_run: Run
+var _arrivals_seen := {}
 var _view := View.MENU
 var _shown_offer := 0
 var _result_title := ""
@@ -151,6 +158,7 @@ func _ready() -> void:
 	menu_loadout.show_choices(_profile, _profile.selected_hero, _profile.secondary_spell)
 	_update_menu_difficulty()
 	menu_loadout.selection_changed.connect(_save_loadout)
+	configure_echo_menu(echo_button, _start_local)
 	tide_button.pressed.connect(_start_local.bind(RunSetup.SALT_LAB))
 	start_button.pressed.connect(_start_local.bind(RunSetup.TRIAL))
 	practice_button.pressed.connect(_start_local.bind(RunSetup.PRACTICE))
@@ -195,6 +203,17 @@ func _ready() -> void:
 	lan.name = "LanSession"
 	lan.app = self
 	add_child(lan)
+
+
+func configure_echo_menu(button: MenuButton, launch: Callable) -> void:
+	var popup := button.get_popup()
+	popup.add_theme_constant_override("v_separation", 24)
+	popup.add_separator("回声术士 · 普通 · 不计入档案")
+	for level in RunSetup.ECHO_LEVELS:
+		var effect := "留薪" if level in [RunSetup.ECHO_FIELD, RunSetup.ECHO_MINE] else "蒸汽"
+		popup.add_item("  %s   ·   %s  " % [RunSetup.LEVEL_NAMES[level], effect])
+		popup.set_item_metadata(popup.item_count - 1, level)
+	popup.id_pressed.connect(func(id: int) -> void: launch.call(popup.get_item_metadata(popup.get_item_index(id))))
 
 
 func configure_charm_menu(menu: OptionButton) -> void:
@@ -267,6 +286,14 @@ func selected_player() -> Dictionary:
 
 func _process(_delta: float) -> void:
 	if active_run != null and run_hud.visible:
+		var opening := active_run.arrival
+		if opening != null and _view == View.PLAYING:
+			run_hud.modulate.a = smoothstep(.84, 1.18, opening.elapsed)
+			arrival_title.modulate.a = 1.0 - smoothstep(.61, .96, opening.elapsed)
+			arrival_title.show()
+		elif arrival_title.visible:
+			arrival_title.hide()
+			run_hud.modulate.a = 1.0
 		cues.update_events(active_run.elapsed_ticks, active_run.stats.pickups, active_run.health.hits_taken,
 			active_run.stats.refractions, active_run.objective.lit_count)
 		_update_objective()
@@ -450,6 +477,10 @@ func _start_challenge(branch: StringName) -> void:
 func _start_local(level_id: StringName) -> void:
 	var difficulty := selected_difficulty()
 	var picks := {}
+	if level_id in RunSetup.ECHO_LEVELS:
+		# Reopen either pairing on the same map seed for a direct comparison.
+		_start_run(RunSetup.new(level_id, 10204))
+		return
 	if level_id not in [RunSetup.PRACTICE, RunSetup.SALT_LAB] and difficulty != Config.EASY:
 		picks[RunSetup.HOST_ID] = selected_player()
 	_start_run(RunSetup.new(level_id, -1, picks, difficulty))
@@ -467,6 +498,15 @@ func _start_run(setup: RunSetup) -> void:
 		active_run.is_replica = lan.guest
 		active_run.is_hosted = lan.hosting
 	run_container.add_child(active_run)
+	# Only once per map in this session. Replicas and hosts start on the same tick.
+	if (not lan.in_match and setup.level_id in Run.Arrival.SHOTS
+			and not _arrivals_seen.has(setup.level_id) and DisplayServer.get_name() != "headless"):
+		active_run.arrival = Run.Arrival.new(active_run._camera, setup.level_id)
+		_arrivals_seen[setup.level_id] = true
+		run_hud.modulate.a = 0.0
+		arrival_title.text = " ·  " + RunSetup.LEVEL_NAMES[setup.level_id] + "  · "
+		arrival_title.modulate.a = 1.0
+		arrival_title.show()
 	objective_label.get_parent().position = Vector2(18, 80)
 	# Keep the guardian's eyes visible above the altar during the final fight.
 	var cavern_stage := active_run.cavern != null
@@ -546,7 +586,10 @@ func _describe_upgrade(option: StringName) -> String:
 		var stacks := int(active_run.progression.upgrade_stacks.get(option, 0))
 		var recall := "点按「收灯」" if _use_touch else "按空格收灯"
 		var description := String(rule.description).replace("{recall}", recall)
-		return "%s · %s　%d/%d\n%s" % [RARITY_LABELS[rule.rarity], rule.name,
+		var title: String = rule.name
+		if active_run.setup.echo_trial and option in [&"upg_multicast", &"upg_split", &"upg_boomerang", &"upg_refract"]:
+			title += "（副法术）"
+		return "%s · %s　%d/%d\n%s" % [RARITY_LABELS[rule.rarity], title,
 			stacks + 1, int(rule.maxStacks), description]
 	match option:
 		Progression.VITALITY:
@@ -595,7 +638,7 @@ func _open_retry() -> void:
 	if active_run.setup.lone_lamp:
 		_open_challenge()
 		return
-	if active_run.setup.difficulty_id != Config.EASY and not active_run.tide_trial:
+	if active_run.setup.difficulty_id != Config.EASY and not active_run.setup.fixed_trial:
 		var pick := active_run.setup.selection_for(active_run.local_peer_id)
 		retry_loadout.show_choices(_profile, pick.hero_id, pick.secondary_spell)
 		_choose_charm(Charm.IDS.find(pick.get("charm", &"")), retry_charm)
@@ -613,7 +656,7 @@ func _confirm_retry() -> void:
 		return
 	var difficulty := active_run.setup.difficulty_id
 	var pick := active_run.setup.selection_for(active_run.local_peer_id)
-	if difficulty != Config.EASY and not active_run.tide_trial:
+	if difficulty != Config.EASY and not active_run.setup.fixed_trial:
 		pick = retry_loadout.selection()
 		if active_run.level_id == RunSetup.WASTELAND:
 			_choose_charm(retry_charm.selected, charm_menu)
@@ -638,6 +681,8 @@ func _unload_run() -> void:
 	cues.reset()
 	touch_controls.clear_touches()
 	run_container.remove_child(active_run)
+	arrival_title.hide()
+	run_hud.modulate.a = 1.0
 	active_run.queue_free()
 	active_run = null
 	_shown_offer = 0
@@ -684,8 +729,8 @@ func _set_view(view: View) -> void:
 	retry_button.visible = view == View.RESULTS and not active_run.practice
 	retry_button.text = "同种子换分支" if active_run != null and active_run.setup.lone_lamp else "同种子再挑战"
 	retry_details.visible = retry_button.visible or editing_retry
-	retry_loadout.visible = editing_retry and not easy and not active_run.tide_trial
-	retry_charm.visible = editing_retry and not easy and active_run.level_id == RunSetup.WASTELAND
+	retry_loadout.visible = editing_retry and not easy and not active_run.setup.fixed_trial
+	retry_charm.visible = editing_retry and not easy and not active_run.setup.fixed_trial and active_run.level_id == RunSetup.WASTELAND
 	retry_charm.disabled = _retry_waiting
 	retry_loadout.set_editable(not _retry_waiting)
 	confirm_retry_button.visible = editing_retry
@@ -742,7 +787,7 @@ func _set_view(view: View) -> void:
 			overlay_title.text = "同种子再挑战"
 			if _retry_waiting:
 				overlay_return.grab_focus()
-			elif easy or active_run.tide_trial:
+			elif easy or active_run.setup.fixed_trial:
 				confirm_retry_button.grab_focus()
 			else:
 				retry_loadout.hero_menu.grab_focus()
@@ -761,7 +806,7 @@ func _on_finished(result: Run.Outcome) -> void:
 			return
 		_end_expedition(result)
 		return
-	if result == Run.Outcome.WON and active_run.full_level and not active_run.simple_mode and not active_run.tide_trial:
+	if result == Run.Outcome.WON and active_run.full_level and not active_run.simple_mode and not active_run.setup.fixed_trial:
 		_profile.unlock_expedition()
 	var seconds := floori(float(active_run.elapsed_ticks) / Engine.physics_ticks_per_second)
 	var elapsed := _format_time(seconds)
@@ -805,6 +850,10 @@ func _on_finished(result: Run.Outcome) -> void:
 			var boss_time := "%.1f 秒" % active_run.boss_seconds() if active_run.boss_spawned else "未进入"
 			overlay_summary.text += "\n命中 %d 次 · 首领战 %s · 生命 %d" % [
 				active_run.combat.elemental.frost_hits, boss_time, active_run.health.current_health]
+		elif active_run.setup.echo_trial:
+			var fuse := active_run.combat.elemental.fuse
+			var pair := "留薪 %d" % fuse.pairs if active_run.progression.spell_level(Config.FIRE) > 0 else "反应 %d" % active_run.combat.reaction_count
+			overlay_summary.text += "\n火线命中 %d · 回响 %d 次命中 %d · %s" % [fuse.hits, fuse.echoes, fuse.echo_hits, pair]
 		elif not active_run.simple_mode:
 			var compact := charm.id != &"" or (active_run.ferry != null and active_run.ferry.beam.shots > 0)
 			overlay_summary.text += (" · 反应 %d" if compact else "\n元素反应  %d") % active_run.combat.reaction_count
@@ -812,6 +861,9 @@ func _on_finished(result: Run.Outcome) -> void:
 			var sources := {&"tower_beam": "塔楼射线", &"city": "长夜司灯官与城区机关", &"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
 				&"ranged_projectile": "暗影射手弹体", &"bomber": "自爆灯蛾", &"elite": "精英·暗影重甲", &"tide_shell": "潮壳兵", &"tide": "盐场涨潮"}
 			overlay_summary.text += "\n致命伤害  %s" % sources.get(active_run.defeat_source, "怪物攻击")
+	if active_run.setup.echo_trial:
+		_set_view(View.RESULTS)
+		return
 	if active_run.tide_trial:
 		var trail := active_run.combat.elemental.wake
 		overlay_summary.text += "\n冰痕命中 %d · 凝霜 %d · 返阵护盾 %d" % [
@@ -860,6 +912,8 @@ func _end_expedition(result: Run.Outcome) -> void:
 
 func _update_objective() -> void:
 	_update_level_hud()
+	if active_run.setup.echo_trial:
+		_update_spells()
 	if not active_run.setup.journey:
 		return
 	var d := active_run.setup.expedition
@@ -1307,7 +1361,27 @@ func _update_ability_hint(required: int) -> void:
 	if ferry != null:
 		ability_hint.text = "塔下灯已亮 · 决战无射线" if ferry.tower_cleared else "留塔可借射线断冲锋 · 点塔下灯可撤防"
 		return
+	var relief := active_run.station_relief
+	if not relief.is_empty() and active_run.objective.charging and active_run.objective.charged_ticks * 4 >= required * 3:
+		var final_station := active_run.objective.lit_count + 1 == active_run.objective.stations.size()
+		if active_run.health.current_health * 2 <= active_run.health.max_health:
+			var bonus := "并护身" if final_station else ""
+			ability_hint.text = "半血及以下 · 圈内点亮回血 %d%s" % [int(relief.heal), bonus]
+			return
+		if final_station:
+			ability_hint.text = "末灯点亮时留在圈内 · 获得短暂护身"
+			return
 	var tick := active_run.elapsed_ticks
+	var trail := active_run.fire_trail
+	if (trail and trail.first_field_tick >= 0 and tick - trail.first_field_tick < 3 * Engine.physics_ticks_per_second
+			and active_run.objective.carrying and not active_run.boss_spawned and not trail.fields.is_empty()):
+		ability_hint.text = "引怪踩余焰 · 燃烧怪倒下可传火"
+		return
+	var pulse_start := active_run.combat.elemental.first_pulse_tick
+	if (pulse_start >= 0 and tick - pulse_start < 3 * Engine.physics_ticks_per_second
+			and active_run.objective.carrying and not active_run.boss_spawned):
+		ability_hint.text = "持续电击 · 绕圈让追兵靠近电圈边缘"
+		return
 	if actor.hero_id == Heroes.LAMPLIGHTER:
 		ability_hint.text = "阵灯推波 · 在圈内等充能过半" if active_run.objective.charged_ticks * 2 < required else "阵灯推波 · 本台已过半"
 	elif actor.hero_id == Heroes.THUNDERCALLER:
@@ -1425,6 +1499,11 @@ func _update_experience() -> void:
 
 
 func _update_spells() -> void:
+	if active_run.setup.echo_trial:
+		var secondary := "火矢" if active_run.progression.spell_level(Config.FIRE) > 0 else "霜针"
+		active_run.combat.elemental.fuse.update_preview()
+		spells_label.text = "引火索＋%s · %s" % [secondary, active_run.combat.elemental.fuse.hint()]
+		return
 	spells_label.text = _spell_summary()
 	if active_run.combat.reaction_count > 0:
 		spells_label.text += "   反应 %d" % active_run.combat.reaction_count

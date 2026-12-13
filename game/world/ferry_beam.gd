@@ -1,6 +1,7 @@
 extends Node3D
 ## Orange rails mark the exact lane for one strike. Only the host resolves hits.
 const Charger = preload("res://game/world/charger.gd")
+const Fx = preload("res://game/world/heroes/hero_fx.gd")
 const PERIOD := 8.0
 const FIRST_SHOT := 2.5
 const WARNING := 1.4
@@ -16,6 +17,7 @@ var shots := 0
 var interrupts := 0
 var _fill := StandardMaterial3D.new()
 var _front: MeshInstance3D
+var _source: MeshInstance3D
 
 
 func _ready() -> void:
@@ -30,6 +32,8 @@ func _ready() -> void:
 		_strip(side * HALF_WIDTH, 0.035, 1.0, rail)
 	_front = _strip(0.0, HALF_WIDTH * 2, 0.015, rail)
 	_front.position.y = 0.014
+	_source = Fx.glow(self, 1.52, Color("#ff8034"), true)
+	_source.position.y = .45
 
 
 func _strip(x: float, width: float, length: float, material: Material) -> MeshInstance3D:
@@ -118,6 +122,7 @@ func _draw_lane() -> void:
 	rotation.y = atan2(end.x - origin.x, end.z - origin.z)
 	scale.z = maxf(0.001, origin.distance_to(end))
 	var progress := 1.0 - remaining / (WARNING * Engine.physics_ticks_per_second)
+	_source.material_override.set_shader_parameter("power", .36 + .85 * progress)
 	_front.visible = remaining > 0
 	_front.position.z = progress
 	_fill.albedo_color = Color("#fff4bb") if flash else Color(1.0, 0.26, 0.04, 0.16 + 0.38 * progress)

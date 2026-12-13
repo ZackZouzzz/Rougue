@@ -9,15 +9,28 @@ const FERRY := &"ferry"
 const MINE := &"mine"
 const SALT := &"salt"
 const SALT_LAB := &"salt_lab"
+const ECHO_FIELD := &"echo_field"
+const ECHO_MINE := &"echo_mine"
+const ECHO_FIELD_ICE := &"echo_field_ice"
+const ECHO_MINE_ICE := &"echo_mine_ice"
+const ECHO_LEVELS := [ECHO_FIELD, ECHO_MINE, ECHO_FIELD_ICE, ECHO_MINE_ICE]
 const CITY := &"city"
 const CAVERN := &"cavern"
 const TRIAL := &"wasteland_trial"
 const PRACTICE := &"beacon_practice"
 const HOST_ID := 1
 const LEVEL_NAMES := {WASTELAND: "荒原灯站", FERRY: "断桥渡口", MINE: "熄风矿道",
+	ECHO_FIELD: "荒原 · 引火索＋火矢", ECHO_MINE: "矿道 · 引火索＋火矢",
+	ECHO_FIELD_ICE: "荒原 · 引火索＋霜针", ECHO_MINE_ICE: "矿道 · 引火索＋霜针",
 	SALT: "潮汐盐场", SALT_LAB: "听潮试用", CITY: "长夜灯城", CAVERN: "烬火幽窟", TRIAL: "三分钟试玩", PRACTICE: "末段充能练习"}
 
 var level_id: StringName
+var echo_trial: bool:
+	get:
+		return level_id in ECHO_LEVELS
+var fixed_trial: bool:
+	get:
+		return echo_trial or level_id == SALT_LAB
 var seed: int
 var difficulty_id: StringName
 var selections: Dictionary[int, Dictionary] = {}
@@ -38,6 +51,12 @@ func _init(level: StringName = TRIAL, run_seed: int = -1, players: Dictionary = 
 	level_id = level
 	seed = run_seed
 	difficulty_id = Config.NORMAL if level == PRACTICE else Config.normalize_difficulty(difficulty)
+	if echo_trial:
+		difficulty_id = Config.NORMAL
+		var secondary := Config.FIRE if level in [ECHO_FIELD, ECHO_MINE] else Config.ICE
+		for id in players.keys() + [HOST_ID]:
+			selections[int(id)] = {"hero_id": Heroes.ECHO, "secondary_spell": secondary}
+		return
 	if level == SALT_LAB:
 		difficulty_id = Config.NORMAL
 		for id in players.keys() + [HOST_ID]:

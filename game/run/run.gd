@@ -12,6 +12,7 @@ const PlayerBody = preload("res://game/world/player.gd")
 const Chaser = preload("res://game/world/chaser.gd")
 const SpawnDirector = preload("res://game/world/spawn_director.gd")
 const PlayerHealth = preload("res://game/combat/player_health.gd")
+const FireTrail = preload("res://game/combat/fire_trail.gd")
 const SpellCombat = preload("res://game/combat/spell_combat.gd")
 const Progression = preload("res://game/progression/run_progression.gd")
 const LampObjective = preload("res://game/world/lamp_objective.gd")
@@ -31,6 +32,7 @@ const CavernArena = preload("res://game/world/cavern/cavern_arena.gd")
 const Charm = preload("res://game/combat/lamp_charm.gd")
 
 const CAMERA_DISTANCE := 10.0
+const Arrival = preload("res://game/run/arrival.gd")
 const EDGE_MARGIN := 0.6
 const Landscape = preload("res://game/world/landscapes/landscape.gd")
 const PRACTICE_SEED := 3202
@@ -48,6 +50,9 @@ const PRACTICE_SEED := 3202
 @onready var progression: Progression = $Experience
 @onready var objective: LampObjective = $LampObjective
 
+var fire_trail: FireTrail
+var arrival: Arrival
+var station_relief: Dictionary = {}
 var elapsed_ticks := 0
 var defeated_count := 0
 var outcome := Outcome.ACTIVE
@@ -117,6 +122,8 @@ func _ready() -> void:
 		level_rules = city.spawn_rules(setup.difficulty_id)
 		_director.boss_scene = CityArena.BOSS_SCENE
 	_director.configure_difficulty(setup.difficulty_id, level_rules)
+	if level_id == RunSetup.WASTELAND and not setup.journey:
+		station_relief = Config.difficulty(setup.difficulty_id).get("wastelandRelief", {})
 	progression.simple_mode = simple_mode
 	if full_level:
 		progression.early_bonus = Config.difficulty(setup.difficulty_id).earlyPickupBonus
@@ -138,6 +145,8 @@ func _ready() -> void:
 	progression.set_run_seed(run_seed)
 	var combat_seed := int(setup.expedition.seeds[int(setup.expedition.stage)].combat) if setup.journey else run_seed
 	combat.configure(objective, progression, combat_seed, _player.hero_id)
+	if not simple_mode and not is_replica:
+		fire_trail = FireTrail.new(combat_seed)
 	combat.spell_cast.connect(_player.rig.cast_spell)
 	objective.set_holder(_player.rig)
 	if setup.journey:
@@ -315,9 +324,14 @@ func _physics_process(delta: float) -> void:
 	if outcome != Outcome.ACTIVE or progression.offer_id != 0 or (party != null and party.waiting_for_choices()):
 		return
 
+	var direction := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
+	if arrival != null:
+		var skip := _lamp_toggle_requested or not direction.is_zero_approx() or not touch_movement.is_zero_approx()
+		if not arrival.advance(delta, skip):
+			return
+		arrival = null
 	elapsed_ticks += 1
 	health.advance_tick()
-	var direction := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
 	if health.current_health > 0:
 		_player.apply_movement(direction + touch_movement, objective, elapsed_ticks, delta)
 	if party != null:
@@ -390,7 +404,11 @@ func _physics_process(delta: float) -> void:
 						break
 	var tide_danger := salt != null and salt.phase in [SaltArena.Phase.WARNING, SaltArena.Phase.FLOOD]
 	_director.update_wave(elapsed_ticks, objective.lit_count > previous_lit_count, tide_danger)
-	_director.advance(delta, _camera, objective)
+	var track_trail := full_level and not simple_mode
+	var rear := Vector3.ZERO
+	if track_trail and level_id == RunSetup.WASTELAND and party == null and _player.velocity.length_squared() > 0.25:
+		rear = _player.position - _player.velocity.normalized() * 8.0
+	_director.advance(delta, _camera, objective, rear)
 	var enemies := _director.get_children()
 	if tide_trial:
 		for enemy in enemies:
@@ -413,12 +431,18 @@ func _physics_process(delta: float) -> void:
 				enemy.navigation_waypoint = mine.waypoint(enemy.position, destination)
 			elif cavern != null:
 				enemy.navigation_waypoint = cavern.waypoint(enemy.position, destination)
+			elif track_trail and enemy.config_id in [Config.CHASER, Config.HEAVY]:
+				# Close pursuit and contact always use the real player position.
+				var follow := enemy.position.distance_squared_to(destination) > 2.25
+				enemy.navigation_waypoint = target.trail_position if follow else Vector3.INF
 			if enemy.chase(destination, delta):
 				touching[enemy] = target
 	if party != null:
 		combat.auto_cast = health.current_health > 0
 		party.advance_spells(delta, enemies)
 	combat.advance(delta, _player.position, enemies)
+	if fire_trail:
+		fire_trail.advance(elapsed_ticks, enemies, combat)
 	_advance_shake(delta)
 	var hostile_hits := combat.advance_hostile(delta)
 	for target in hostile_hits:
@@ -492,7 +516,34 @@ func _advance_charm(life: PlayerHealth, actor: PlayerBody) -> void:
 
 
 func _record_light(station: Node3D) -> void:
-	stats.stations[objective.stations.find(station)].lit_tick = elapsed_ticks
+	var record: Dictionary = stats.stations[objective.stations.find(station)]
+	if record.lit_tick >= 0:
+		return
+	record.lit_tick = elapsed_ticks
+	if is_replica or station_relief.is_empty():
+		return
+	if party == null:
+		_grant_station_relief(_player, health)
+	else:
+		for member in party.members.values():
+			_grant_station_relief(member.actor, member.health)
+
+
+func _grant_station_relief(actor: PlayerBody, life: PlayerHealth) -> void:
+	if life.current_health <= 0 or not objective.contains(actor.position):
+		return
+	var before := life.current_health
+	if before * 2 <= life.max_health:
+		life.restore_health(int(station_relief.heal))
+	var gained := life.current_health - before
+	var title := "生命 +%d" % gained
+	if objective.lit:
+		var duration := float(station_relief.protectionSeconds)
+		life.protection_ticks = maxi(life.protection_ticks, roundi(duration * Engine.physics_ticks_per_second))
+		title = "灯台护身" if gained == 0 else "护身 · " + title
+	elif gained == 0:
+		return
+	combat.show_combat_ring(actor.position, 0.8, Color("#68f5c3"), 0.55, title)
 
 
 func _record_damage(amount: int, source: StringName) -> void:
@@ -678,6 +729,8 @@ func _record_enemy_death(entity_id: int, ground_position: Vector3) -> void:
 		_boss_defeated = true
 	defeated_count += 1
 	var enemy := _director.enemy_at(entity_id)
+	if fire_trail and is_instance_valid(enemy):
+		fire_trail.on_death(enemy)
 	progression.drop_experience(ground_position, enemy.xp_value if is_instance_valid(enemy) else 1)
 	if is_instance_valid(enemy) and enemy.drops_relic:
 		var side := -1.0 if ground_position.x > 0.0 else 1.0

@@ -1,9 +1,9 @@
 extends Node3D
 ## Pose the articulated GLBs on the render clock. Only the actor owns combat and movement.
+const ChaserBatch = preload("res://game/world/bestiary/chaser_batch.gd")
 const Fx = preload("res://game/world/heroes/hero_fx.gd")
 const ENAMEL = preload("res://game/world/bestiary/enamel.gdshader")
 const MODELS := {
-	&"chaser": preload("res://game/world/bestiary/chaser.glb"),
 	&"charger": preload("res://game/world/bestiary/charger.glb"),
 	&"shooter": preload("res://game/world/bestiary/shooter.glb"),
 	&"moth": preload("res://game/world/bestiary/moth.glb"),
@@ -20,6 +20,8 @@ const VIOLET := Color("#bc66ff")
 const SALT := Color("#80f8ff")
 
 @export var species: StringName = &"chaser"
+var crowd: ChaserBatch
+var pose := Vector4.ZERO
 var _actor: Node3D
 var _model: Node3D
 var _paint: ShaderMaterial
@@ -88,6 +90,8 @@ func _ready() -> void:
 		set_process(false)
 		return
 	_time = fmod(_actor.entity_id * 2.39, TAU)
+	if species == &"chaser":
+		return
 	_model = MODELS[species].instantiate()
 	_paint = Fx.material(ENAMEL)
 	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
@@ -135,14 +139,16 @@ func _process(delta: float) -> void:
 		_hurt = 1.0
 	_last_hp = hp
 	if _hurt > 0.0:
-		_paint.set_shader_parameter("hurt", _hurt * 0.83)
+		if _paint:
+			_paint.set_shader_parameter("hurt", _hurt * 0.83)
 		_hurt = maxf(0.0, _hurt - delta * 10.0)
-		if _hurt == 0.0:
+		if _paint and _hurt == 0.0:
 			_paint.set_shader_parameter("hurt", 0.0)
 	var frozen: bool = _actor.status.freeze_ticks > 0
 	if _frozen != frozen:
 		_frozen = frozen
-		_paint.set_shader_parameter("frost", 1.0 if frozen else 0.0)
+		if _paint:
+			_paint.set_shader_parameter("frost", 1.0 if frozen else 0.0)
 		if _trail != null:
 			_trail.emitting = false
 	if frozen:
@@ -155,6 +161,9 @@ func _process(delta: float) -> void:
 	var breath := sin(3.2 * _time)
 	_strike = maxf(_strike - delta * 1.8, 0.0)
 	var lunge := sin(PI * smoothstep(0.36, 1.0, _strike))
+	if species == &"chaser":
+		pose = Vector4(step, breath, lunge, 0.087 * sin(_time * 2.8))
+		return
 	_model.position.y = absf(step) * 0.038
 	_model.rotation.z = -step * 0.038
 	_model.rotation.x = -0.12 * _hurt
@@ -162,14 +171,6 @@ func _process(delta: float) -> void:
 		_leg_l.rotation.x = step * 0.58
 		_leg_r.rotation.x = -step * 0.58
 	match species:
-		&"chaser":
-			_model.position.y += 0.071 * absf(step)
-			_model.position.z = 0.09 * lunge
-			_head.rotation.x = -0.32 + 0.047 * breath + 0.085 * step
-			_head.rotation.y = 0.087 * sin(_time * 2.8)
-			_left.rotation.x = -step * 0.75 - 0.12 - 0.81 * lunge
-			_right.rotation.x = step * 0.75 - 0.12 - 0.81 * lunge
-			_model.get_node("Bell").rotation.z = 0.64 * step + 0.18 * breath
 		&"charger":
 			_charge(step, delta)
 		&"shooter":
@@ -337,7 +338,9 @@ func _conduct(breath: float, delta: float) -> void:
 
 
 func vanish() -> void:
-	if species == &"moth":
+	if crowd != null and is_visible_in_tree():
+		crowd.burst(global_position + Vector3.UP * height() * 0.45)
+	elif species == &"moth":
 		_burst(AMBER, 22, 2.2)
 	elif species in [&"gatekeeper", &"lamplord"]:
 		_burst(VIOLET, 45, 2.5)

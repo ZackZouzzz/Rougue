@@ -4,9 +4,22 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform sampler2D rock : source_color, repeat_enable, filter_linear_mipmap;
 uniform int motion = 0;
 uniform float power = 1.0;
+uniform int landscape = 0;
+uniform vec4 lit_districts = vec4(0.);
 varying vec3 surface;
+varying float response;
 void vertex() {
 	surface = VERTEX;
+	response = 0.;
+	// Scenery batches share the arena origin, including the two belfries.
+	if (landscape == 1) {
+		// West tree, north inn, then the southern cart and lanterns.
+		response = VERTEX.z > .0 ? lit_districts.z :
+			(VERTEX.x < -2. ? lit_districts.x : lit_districts.y);
+	} else if (landscape == 2) {
+		int sector = (VERTEX.x > 0. ? 1 : 0) + (VERTEX.z > 0. ? 2 : 0);
+		response = lit_districts[sector];
+	}
 	if (motion == 1) {
 		float gust = sin(TIME*1.8 + VERTEX.x*2.0 + VERTEX.z)*0.085;
 		VERTEX.x += gust * max(VERTEX.y,0.);
@@ -35,4 +48,15 @@ void fragment() {
 	ALBEDO = c*(.72+grain);
 	EMISSION = c*(.25+grain*.31+light*pulse*power*.68+crystal*(.24+.29*glint)*power)
 		+ vec3(.075,.088,.152)*edge;
+	if (landscape == 1) {
+		// Window glass and tree lanterns kindle while the timber stays dark.
+		float ember = smoothstep(.81,.99,c.r)*smoothstep(.44,.68,c.g);
+		ALBEDO *= 1. - .34*ember*(1.-response);
+		EMISSION *= 1. - .73*ember*(1.-response);
+		EMISSION += vec3(1.,.52,.13)*pulse*response*(.78*ember+.075);
+	} else if (landscape == 2) {
+		// Keep the silhouette of the silent quarter legible against the sky.
+		ALBEDO *= mix(vec3(1.),vec3(.43,.55,.74),response);
+		EMISSION *= 1. - .87*response;
+	}
 }

@@ -6,12 +6,18 @@ const ICE := &"spell_ice"
 const VOLT := &"spell_volt"
 const WIND := &"spell_wind"
 # Trial content stays outside the unlocked spell pool and the solo save fingerprint.
+const FUSE := &"spell_fuse"
+const FUSE_RULE := {"id": FUSE, "name": "引火索", "attackType": "GROUND_LINE", "element": "FIRE",
+	"cooldown": 1.8, "baseDamage": 32, "statusDuration": 4.0, "range": 4.0, "width": 0.8,
+	"delay": 0.7, "sweep": 0.2, "returnRatio": 0.4, "echoRatio": 0.6, "echoCooldown": 8.0,
+	"pairWindow": 2.0, "pairCooldown": 3.0, "pairInterval": 0.5, "pairTicks": 3, "pairDamage": 4}
 const WAKE := &"spell_frostwake"
 const SHELL := &"enemy_tide_shell"
 const WAKE_RULE := {"id": WAKE, "name": "霜径", "attackType": "GROUND_TRAIL", "element": "ICE",
 	"cooldown": 1.4, "baseDamage": 14, "statusDuration": 1.0, "slowPercent": 0.30, "slowDuration": 1.0,
 	"range": 3.0, "width": 0.8, "stationaryRadius": 0.6, "duration": 2.0, "insideBonus": 1.0}
 const CHASER := &"enemy_chaser"
+const HEAVY := &"enemy_heavy_chaser"
 const CHARGER := &"enemy_charger"
 const SHOOTER := &"enemy_shooter"
 const BOMBER := &"enemy_bomber"
@@ -29,6 +35,9 @@ const DIFFICULTY_DEFAULTS := {
 	"earlyPickupBonus": [],
 	"waveRates": [],
 	"mothsPerBatch": 99,
+	"activeCaps": {},
+	"simultaneousCharges": 0,
+	"surgeChasers": 0,
 	"protectionSeconds": 1.0,
 	"enemyHealthMultiplier": 1.0,
 	"bossHealthMultiplier": 1.0,
@@ -46,7 +55,7 @@ const DIFFICULTY_DEFAULTS := {
 	"spawnIntervalMultiplier": 1.0,
 	"roamingChaserShare": 0.80,
 	"trialCap": 22,
-	"fullCap": 27,
+	"fullCap": 45,
 	"partyCapBonus": 3,
 	"guaranteedElite": true,
 	"enemyXpMultiplier": 1.0,
@@ -87,6 +96,8 @@ static func load_data() -> void:
 
 static func spell(id: StringName) -> Dictionary:
 	load_data()
+	if id == FUSE:
+		return FUSE_RULE
 	return WAKE_RULE if id == WAKE else _spells.get(id, {})
 
 

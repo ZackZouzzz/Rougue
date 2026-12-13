@@ -7,6 +7,7 @@ uniform sampler2D bed : source_color,repeat_enable,filter_linear_mipmap;
 uniform sampler2D grain : repeat_enable,filter_linear_mipmap;
 uniform bool molten = false;
 uniform bool waterfall = false;
+uniform float wake = 0.;
 varying vec3 world;
 
 uniform vec2 spring;
@@ -55,7 +56,8 @@ void fragment(){
 			eddy+=vec2(.012,-.006)*t;
 			lava = paint_tile(magma,eddy)*(.77+.16*fizz.r)+lava*.08;
 			float under_bridge = 1.-smoothstep(1.42,2.91,abs(p.y)+.28*(a.b-.5));
-			lava *= 1.-.53*under_bridge;
+			// Cool broad sheets of lava, leaving a few narrow hot seams.
+			lava *= (.62+.29*smoothstep(.73,.94,heat))*(1.-.59*under_bridge);
 		}
 		ALBEDO=lava;
 	} else if (waterfall) {
@@ -97,6 +99,11 @@ void fragment(){
 		float ring=crest(splash*3.2-TIME*1.18+.23*fizz.r+.22*b.g,.15);
 		foam+=ring*(1.-smoothstep(.36,1.36,splash))*(.32+.77*fizz.g);
 		foam+=1.-smoothstep(.19,.62,splash+.38*(fizz.b-.5)+.24*(b.b-.5));
+		if (wake>0. && wake<1.) {
+			float d=length(p-vec2(-8.5,-.85))+.11*fizz.g-wake*9.;
+			float ripple=exp(-abs(d)*9.)+.45*exp(-abs(d+.42)*12.);
+			water+=vec3(.68,.86,.36)*ripple*sin(wake*3.14159);
+		}
 		ALBEDO=mix(water,vec3(.71,.89,.96),clamp(foam,0.,1.));
 	}
 }

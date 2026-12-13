@@ -4,6 +4,7 @@ uniform vec4 tint : source_color;
 uniform float drift = 0.0;
 uniform float rise = 0.0;
 uniform float core = 0.0;
+uniform float gather = 0.0;
 varying float flicker;
 varying float wing;
 void vertex() {
@@ -11,6 +12,12 @@ void vertex() {
 	float t = TIME+phase;
 	wing = .49 + .26*sin(t*19.);
 	vec3 offset = vec3(sin(t*1.27),0.55*cos(t*1.8),sin(t*0.89))*drift;
+	if (gather > 0. && MODEL_MATRIX[3].x < -6. && mod(float(INSTANCE_ID),3.)<1.) {
+		vec3 target = vec3(-8.5+cos(phase)*1.1, .82+.33*sin(phase*4.), -.85+sin(phase));
+		float arc = sin(gather*3.14159);
+		offset += (target - MODEL_MATRIX[3].xyz)*(.84*arc+.14*gather);
+		offset.y += .65*arc;
+	}
 	float age = fract(t*0.37);
 	offset.y += age*rise;
 	flicker = (0.68 + 0.32*sin(t*2.56))*(rise>0.0 ? sin(3.14159*age) : 1.0);

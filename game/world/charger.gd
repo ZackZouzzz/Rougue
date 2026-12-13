@@ -13,6 +13,7 @@ const RECOVERY_SECONDS := 0.85
 @onready var _warning_mesh: PlaneMesh = _warning.mesh
 
 var phase := Phase.PURSUE
+var can_charge: Callable
 var arena_half_size := Arena.HALF_SIZE
 var _phase_left := 0.0
 var _distance_left := 0.0
@@ -40,7 +41,8 @@ func chase(target: Vector3, delta: float) -> bool:
 		var toward := target - position
 		toward.y = 0.0
 		if (_charge_cooldown <= 0.0 and not navigation_waypoint.is_finite()
-				and toward.length_squared() <= pow(float(_charge_rule.triggerRange), 2)):
+				and toward.length_squared() <= pow(float(_charge_rule.triggerRange), 2)
+				and (not can_charge.is_valid() or can_charge.call())):
 			_charge_cooldown = float(_charge_rule.cooldown)
 			_begin_warning(toward)
 			return false

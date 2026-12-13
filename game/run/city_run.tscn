@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://game/run/run.tscn" id="1_run"]
 [ext_resource type="Script" path="res://game/world/city_arena.gd" id="2_city"]
+[ext_resource type="AudioStreamWAV" path="res://game/audio/long_night_city.wav" id="3_music"]
 
 [node name="Run" instance=ExtResource("1_run")]
 time_limit_seconds = 720
@@ -17,3 +18,8 @@ station_positions = PackedVector3Array(-4.65, 0, -3.0, 4.65, 0, -3.0, -4.65, 0, 
 
 [node name="Camera3D" parent="." index="9"]
 size = 9.6
+
+[node name="CityMusic" type="AudioStreamPlayer" parent="." index="10"]
+stream = ExtResource("3_music")
+volume_db = -11.0
+autoplay = true

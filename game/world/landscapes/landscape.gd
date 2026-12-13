@@ -10,6 +10,7 @@ const Swirl = preload("res://game/world/landscapes/swirl.webp")
 const Motes = preload("res://game/world/cavern/motes.gdshader")
 const Fx = preload("res://game/world/heroes/hero_fx.gd")
 const Beacon = preload("res://game/world/landscapes/beacon.gd")
+const Waymarks = preload("res://game/world/landscapes/waymarks.gd")
 const AMBER_LIGHT = Color("#ff922f")
 enum Place { MOOR, FERRY, MINE, SALT, CITY }
 
@@ -143,6 +144,32 @@ func _landscape(place: Place, model: PackedScene, texture: Texture2D, floor_mat:
 			_swarm(Vector3(0,.19,0), half_size, 146, Color("#ffd074"), .183, .15, 1.43)
 			for s: float in [-1.,1.]:
 				_halo(Vector3(s*7.24,2.21,-6.39), AMBER_LIGHT if s>0 else Color("#3569ff"), 3.2)
+	if place in [Place.MOOR, Place.CITY]:
+		preload("res://game/world/landscapes/districts.gd").install(self, scenery, floor_mat, place == Place.CITY)
+	# Independent pigments keep the roadside lanterns lit even after a district shuts down.
+	var wood := _material(Paint)
+	match place:
+		Place.MOOR:
+			Waymarks.prop(self, Waymarks.Fence, wood, Vector3(-10.4,.08,-7.91), .13)
+			Waymarks.prop(self, Waymarks.Fence, wood, Vector3(6.22,.05,-8.34), -.09)
+			Waymarks.prop(self, Waymarks.Post, wood, Vector3(3.8,.13,-7.96), -.19, 1.21)
+			Waymarks.weather(self, half_size, Color("#efac5abd"), Vector3(6.,-2.55,1.2), .21, true, 83)
+		Place.FERRY:
+			Waymarks.prop(self, preload("res://game/world/landscapes/riverbank.glb"), wood, Vector3.ZERO)
+			Waymarks.prop(self, Waymarks.Mooring, wood, Vector3(-4.,.03,-5.46), .12)
+			Waymarks.prop(self, Waymarks.Mooring, wood, Vector3(2.3,.03,5.83), -.08, .8)
+			Waymarks.weather(self, half_size, Color("#bbc28899"), Vector3(1.,-2.37,4.4), .17, true, 43)
+		Place.MINE:
+			Waymarks.prop(self, Waymarks.Post, wood, Vector3(-10.6,.17,-1.98), .06, .8)
+			Waymarks.weather(self, half_size, Color("#9fbbd69c"), Vector3(5.,-2.1,-.61), .091, false, 142)
+		Place.SALT:
+			Waymarks.prop(self, Waymarks.Baskets, wood, Vector3(-4.3,.11,-7.62), -.12, 1.28)
+			Waymarks.prop(self, Waymarks.Baskets, wood, Vector3(2.6,.12,7.59), -.36)
+			Waymarks.weather(self, half_size, Color("#f8e4ff9f"), Vector3(-4.2,-2.44,.31), .115, false, 76)
+		Place.CITY:
+			for side: float in [-1.,1.]:
+				Waymarks.prop(self, Waymarks.Post, wood, Vector3(side*4.59-.68,.0,-7.26), -.12*side)
+			Waymarks.weather(self, half_size, Color("#ec975ba8"), Vector3(2.1,2.57,.8), .133, false, 72)
 
 
 func _dress_lamps() -> void:

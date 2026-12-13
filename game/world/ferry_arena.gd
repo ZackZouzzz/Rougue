@@ -6,6 +6,7 @@ const SpawnDirector = preload("res://game/world/spawn_director.gd")
 const Shooter = preload("res://game/world/ranged_enemy.gd")
 const BridgeShield = preload("res://game/world/bridge_shield.gd")
 const FerryBeam = preload("res://game/world/ferry_beam.gd")
+const Crossing = preload("res://game/world/landscapes/crossing.gdshader")
 const SHIELD_SCENE = preload("res://game/world/bridge_shield.tscn")
 const Config = preload("res://game/content/combat_config.gd")
 const BRIDGE := 0
@@ -45,6 +46,14 @@ var _bridge_encounter_released := false
 func _ready() -> void:
 	_landscape(Place.FERRY, preload("res://game/world/landscapes/ferry.glb"),
 		preload("res://game/world/landscapes/ferry.webp"))
+	var deck_paint := _material(Crossing)
+	for part in ["SpanWest", "SpanEast", "Wharf"]:
+		scenery.get_node(part).material_override = deck_paint
+	var bank_paint := _material(Crossing)
+	bank_paint.set_shader_parameter("kind", 1)
+	bank_paint.set_shader_parameter("ford", FORD_Z)
+	bank_paint.set_shader_parameter("rock", preload("res://game/world/terrain/basalt.png"))
+	scenery.get_node("Banks").material_override = bank_paint
 	add_child(beam)
 	var river_width := RIVER_HALF_WIDTH * 2
 	for span: Vector2 in [Vector2(-half_size.y, BRIDGE_Z - CHANNEL_HALF_WIDTH),
@@ -138,6 +147,9 @@ func sync_objective() -> void:
 		_bridge_sign.text = "吊桥已放下" if bridge_open else "吊桥收起"
 	if tower_cleared != stations[TOWER].lit:
 		tower_cleared = stations[TOWER].lit
+		_sweep.visible = not tower_cleared
+		_lamplight.light_color = Color("#8debd7") if tower_cleared else AMBER_LIGHT
+		_tower_sign.modulate = Color("#8debd7") if tower_cleared else Color("#ffc3a7")
 		_tower_sign.text = "塔楼已撤防" if tower_cleared else "塔楼射线"
 		if tower_cleared:
 			for shooter in _tower_shooters:

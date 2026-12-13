@@ -34,6 +34,10 @@ static func capture(run: Run, id: int) -> Dictionary:
 	var player_data: Array = []
 	var trails := []
 	var fields := []
+	if run.fire_trail:
+		for field in run.fire_trail.fields:
+			# Peer zero reserves a separate namespace for team-wide burning ground.
+			fields.append([[0, field.uid], field.point, field.radius, run.fire_trail.visual_time(field, run.elapsed_ticks)])
 	var bolt_data: Array = []
 	var feedback: Array = []
 	var member := run.party.members[id]
@@ -45,6 +49,9 @@ static func capture(run: Run, id: int) -> Dictionary:
 			player_data[-1].append(other.health.shield)
 			for track in other.combat.elemental.wake.snapshot():
 				trails.append([peer, track])
+		elif run.setup.echo_trial:
+			for line in other.combat.elemental.fuse.snapshot():
+				trails.append([peer, line])
 		_collect_bolts(bolt_data, other.combat.bolts, false)
 		var rig := other.actor.rig
 		player_data[-1].append_array([rig.cast_id, rig.last_element, other.health.protection_ticks, other.actor.sprint_until_tick])
@@ -101,6 +108,7 @@ static func capture(run: Run, id: int) -> Dictionary:
 		"health": [member.health.current_health, member.health.max_health],
 		"trial": [hp.shield, hp.shield_until, hp.shield_ready, hp.outside_since, hp.shields_earned,
 			wake.hits, wake.freezes, wake.boss_slows, trails] if run.tide_trial else [],
+		"echo": [member.combat.elemental.fuse.stats(), trails] if run.setup.echo_trial else [],
 		"charm": member.health.charm.snapshot(),
 		"last_light": [hp.last_light_ready, hp.last_light_spent], "pace": run._director.wave_hint,
 		"build": [progress.level, progress.experience, progress.offer_id, progress.offer_options,
@@ -144,6 +152,8 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 		wake.freezes = data[6]
 		wake.boss_slows = data[7]
 		_sync_trails(run, data[8])
+	elif run.setup.echo_trial:
+		run.combat.elemental.fuse.sync(state.echo[0], state.echo[1])
 	run.stats.pickups = state.pickups
 	run.stats.refractions = state.refractions
 	var build: Array = state.build
@@ -196,7 +206,7 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 				if elite.entity_id not in run.expedition_elites:
 					run.mark_elite(elite)
 		run.expedition_elites = ids
-		_sync_fields(run, state.fields)
+	_sync_fields(run, state.fields)
 	_apply_bolts(run, state.bolts)
 	_apply_drops(run, state.drops)
 	for event: Array in state.feedback:

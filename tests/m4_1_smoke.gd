@@ -69,7 +69,7 @@ func _verify_boss(run: Run, player: Node3D, director: SpawnDirector) -> void:
 		player.position = altar.position
 		await _hold_keys([KEY_SPACE], 1)
 		await _wait_ticks(4)
-		var roster := BattleConfig.spawning().beaconPools[str(order[step] + 1)] as Array
+		var roster := BattleConfig.spawning().beaconPools[str(order[step] + 1)] as Dictionary
 		var elites := 0
 		var correct_roster := true
 		for enemy in director.get_children():

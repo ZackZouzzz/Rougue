@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+sample sec=5.0 frames=338 frame p50/p95/max=6.28/11.99/15.56 ms physics p95=8.06 ms max draw calls=243 drops=5090
+sample sec=10.0 frames=591 frame p50/p95/max=9.40/12.70/15.08 ms physics p95=8.23 ms max draw calls=249 drops=10762
+sample sec=15.0 frames=704 frame p50/p95/max=5.50/11.25/12.63 ms physics p95=8.13 ms max draw calls=248 drops=16447
+sample sec=20.0 frames=708 frame p50/p95/max=5.34/12.65/16.00 ms physics p95=6.64 ms max draw calls=241 drops=22092
+sample sec=25.0 frames=563 frame p50/p95/max=9.84/13.40/15.26 ms physics p95=8.16 ms max draw calls=252 drops=27804
+sample sec=30.0 frames=735 frame p50/p95/max=5.29/11.19/13.48 ms physics p95=8.02 ms max draw calls=256 drops=33432
+{"engine":"4.8-stable (official)","first_pulse":31,"frames":3926,"max_bolts":300,"max_enemies":200,"p50_ms":6.08,"p95_ms":12.434,"real_seconds":32.374,"resolution":"(1920, 1080)","simulated_seconds":32.0}

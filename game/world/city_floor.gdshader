@@ -6,6 +6,7 @@ uniform sampler2D detail : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec4 links;
+uniform vec4 lit_districts = vec4(0.);
 uniform int action = -1;
 uniform int incoming = -1;
 uniform vec2 center;
@@ -30,7 +31,7 @@ void fragment() {
 	int district = (p.x > 0.0 ? 1 : 0) + (p.y > 0.0 ? 2 : 0);
 	vec3 tint = district == 0 ? vec3(0.35,0.84,0.96) : (district == 1 ? vec3(1.0,0.45,0.22) :
 		(district == 2 ? vec3(0.99,0.76,0.25) : vec3(0.75,0.48,0.96)));
-	float connected = links[district];
+	float cut = lit_districts[district];
 	vec3 dye = textureLod(stone, UV, 4.).rgb;
 	vec3 marble = paint_tile(detail,p*.147+.5);
 	vec3 col = marble*(dye*2.22+vec3(.026,.043,.097));
@@ -40,16 +41,26 @@ void fragment() {
 	float ring = length(p);
 	float road = abs(dot(q, normalize(vec2(-gate.y,gate.x))));
 	float path = dot(q, normalize(gate));
+	// Colour drains away from a disconnected portal, leaving a cool stone inlay.
+	float outlying = smoothstep(4.8,7.6,ring);
+	col = mix(col,col*vec3(.57,.66,.86),outlying*cut);
+	float portal = length(q-vec2(6.25,3.));
+	col += tint * (.105*(1.-cut)) * (1.-smoothstep(.22,1.5,portal));
 	if (ring > .4 && path < length(gate) && d > .49) {
-		float lane = line(road,0.021) + line(road-0.136,0.015);
-		float braid = line(road-.11*abs(sin(path*5.)),.008);
+		float lane = line(road,.014) + line(road-.136,.009);
+		float braid = line(road-.11*abs(sin(path*5.)),.006);
+		// A single wave shuts the line down from the station to the dial.
+		float connected = 1.-smoothstep(.96,1.04,cut+path*.165);
 		float race = pow(.5+.5*cos(path*4.+TIME*2.9),5.);
-		col += tint * (braid*.49+.49*race)*connected*exp(-road*4.);
-		if (district == incoming) {
-			lane += line(road-0.36,0.038);
-			lane += line(fract(2.0*path - 1.6*road)-0.5,0.055) * step(road,0.32);
+		col += tint * (.10*braid+.09*race)*connected*exp(-road*4.);
+		col = mix(col, mix(vec3(.24,.205,.18),tint,.62),clamp(lane,0.,1.)*.41*connected);
+		if (district == incoming && links[district] > .5) {
+			// Full brightness and chevrons are reserved for incoming support.
+			lane += line(road-.36,.038);
+			lane += line(fract(2.*path - 1.6*road)-.5,.055) * step(road,.32);
+			col = mix(col,tint,clamp(lane,0.,1.));
+			col += tint*.32*race*exp(-road*4.);
 		}
-		col = mix(col, tint, clamp(lane,0.,1.) * connected);
 	}
 	if (ring < 4.21) {
 		float a=atan(p.y,p.x+.0001);

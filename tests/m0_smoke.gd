@@ -18,6 +18,11 @@ func _initialize() -> void:
 	_verify.call_deferred()
 
 
+# The mixer runs in real time even when a fixed-FPS suite unloads a map in milliseconds.
+func _finalize() -> void:
+	OS.delay_msec(140)
+
+
 func _isolate_profile(node: Node) -> void:
 	if node.name == &"App" and "profile_path" in node:
 		node.profile_path = "user://smoke-profile-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]

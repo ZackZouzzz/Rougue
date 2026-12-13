@@ -23,6 +23,7 @@ const REACTION_COLORS := {
 	&"react_blizzard": Color("#99e5ff"), &"react_storm": Color("#b4d0ff"),
 }
 const FEEDBACK_LIMIT := 64
+const PULSE_SHADER = preload("res://game/combat/volt_pulse.gdshader")
 const LANTERN_WAVE := &"lantern_wave"
 
 @export var auto_cast := true
@@ -79,7 +80,7 @@ func advance(delta: float, origin: Vector3, enemies: Array[Node]) -> void:
 
 
 func _resolve_hit(enemy: Chaser, damage: int, show_number: bool = false, critical: bool = false) -> void:
-	if show_number:
+	if show_number and _effects.get_child_count() < FEEDBACK_LIMIT:
 		var effective := enemy.effective_damage(damage)
 		_show_text(str(effective), enemy.position, Color("#ffd86a") if critical else Color.WHITE, 35 if critical else 27)
 	if enemy.apply_hit(damage):
@@ -89,7 +90,7 @@ func _resolve_hit(enemy: Chaser, damage: int, show_number: bool = false, critica
 
 func _launch_bolt(origin: Vector3, direction: Vector3) -> void:
 	var fire := Config.spell(Config.FIRE)
-	elemental.spawn_bolt(fire, {}, float(fire.baseDamage), origin + LAUNCH_HEIGHT, direction, false)
+	elemental.spawn_bolt(fire, {}, float(fire.simpleDamage if simple_mode else fire.baseDamage), origin + LAUNCH_HEIGHT, direction, false)
 
 
 func launch_hostile_bolt(origin: Vector3, direction: Vector3, speed: float, damage: int, source: StringName) -> void:
@@ -156,6 +157,17 @@ func _record_feedback(kind: StringName, from: Vector3, to: Vector3, radius: floa
 func _draw_ring(point: Vector3, radius: float, color: Color, duration: float, kind := &"ring") -> Node3D:
 	if DisplayServer.get_name() == "headless" or _effects.get_child_count() >= FEEDBACK_LIMIT:
 		return null
+	if kind == &"volt_pulse":
+		var plane := PlaneMesh.new()
+		plane.size = Vector2.ONE * radius * 2.08
+		var pulse := Fx.surface(_effects, plane, PULSE_SHADER)
+		pulse.position = point + Vector3.UP * 0.065
+		var mat := pulse.material_override as ShaderMaterial
+		mat.set_shader_parameter("tint", color)
+		var flash := pulse.create_tween()
+		flash.tween_method(func(age: float): mat.set_shader_parameter("age", age), 0.0, 1.0, duration)
+		flash.tween_callback(pulse.queue_free)
+		return pulse
 	if kind == LANTERN_WAVE:
 		Fx.wave(_effects, point, radius, duration)
 		return null

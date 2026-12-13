@@ -34,7 +34,7 @@ func _verify() -> void:
 		return
 	font.allow_system_fallback = false
 	var missing := ""
-	for ch in "生命击败级暂停返回菜单灯台靠近放灯收灯阵灯推波守灯人火矢霜针残灯喘息强袭升级拾荒闪电链→←↑↓·0123456789%":
+	for ch in "生命击败级暂停返回菜单灯台靠近放灯收灯阵灯推波守灯人火矢霜针残灯喘息强袭升级拾荒闪电链持续电击绕圈让追兵靠近电圈边缘引怪踩余焰燃烧传火回声术士引火索沿紫线收灯回响留薪蒸汽试用矿道荒原＋→←↑↓·0123456789%":
 		if not font.has_char(ch.unicode_at(0)):
 			missing += ch
 	_check(missing.is_empty(), "Bundled glyphs without OS fallback, missing [%s]" % missing)
@@ -60,5 +60,21 @@ func _verify() -> void:
 	app.pause_button.pressed.emit()
 	await _shot("pause")
 	_check(paused and app.overlay_title.get_theme_font("font") == font, "Pause overlay font")
+	app._return_to_menu()
+	await process_frame
+	app.select_difficulty(&"normal")
+	for id in [&"wasteland", &"ferry", &"mine", &"salt", &"city", &"cavern", &"echo_mine", &"echo_field_ice"]:
+		app._start_local(id)
+		# First visits play a 1.2 second establishing shot before the simulation clock starts.
+		for frame in 85:
+			if app.active_run.elapsed_ticks > 0:
+				break
+			await process_frame
+		await _shot(String(id))
+		_check(app.active_run.setup.level_id == id and app.active_run.elapsed_ticks > 0, "running map " + String(id))
+		app._return_to_menu()
+		await process_frame
+	# Let the mixer release the last map's audio stream before SceneTree shuts down.
+	OS.delay_msec(160)
 	print("iOS font check finished with %d failure(s)." % int(failed))
 	quit(int(failed))

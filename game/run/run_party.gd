@@ -171,6 +171,8 @@ func request_lamp(id: int) -> void:
 func advance_spells(delta: float, enemies: Array[Node]) -> void:
 	for id in members:
 		var member := members[id]
+		if member.health.current_health <= 0:
+			member.combat.elemental.pulse_ticks = 0
 		if id == HOST_ID:
 			continue
 		member.combat.auto_cast = member.health.current_health > 0

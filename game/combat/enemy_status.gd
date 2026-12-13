@@ -18,7 +18,11 @@ var _tick := 0
 var _reaction_available: Dictionary[StringName, int] = {}
 var _chilled_speed_factor := 1.0
 var _burn_interval := 0
-var _burn_damage := 0
+var burn_damage := 0.0
+var burn_generation := 0
+var burn_last_tick := false
+var ember_ready := 0
+var _burn_fraction := 0.0
 var _until_burn_tick := 0
 
 
@@ -57,16 +61,22 @@ func apply_element(element: StringName, duration: int) -> Dictionary:
 	return {}
 
 
-func ignite(duration_ticks: int, interval_ticks: int, damage: int) -> void:
+func ignite(duration_ticks: int, interval_ticks: int, damage: float, generation := 0) -> void:
+	# Never downgrade lantern fire, stack burns or postpone the next tick.
+	if burn_ticks > 0 and damage < burn_damage:
+		return
 	if burn_ticks == 0:
 		_until_burn_tick = interval_ticks
+		_burn_fraction = 0.0
 	burn_ticks = duration_ticks
 	_burn_interval = interval_ticks
-	_burn_damage = damage
+	burn_damage = damage
+	burn_generation = generation
 
 
 func advance_tick() -> int:
 	_tick += 1
+	burn_last_tick = false
 	chill_ticks = maxi(0, chill_ticks - 1)
 	blind_ticks = maxi(0, blind_ticks - 1)
 	stun_ticks = maxi(0, stun_ticks - 1)
@@ -84,4 +94,8 @@ func advance_tick() -> int:
 	if _until_burn_tick > 0:
 		return 0
 	_until_burn_tick = _burn_interval
-	return _burn_damage
+	burn_last_tick = burn_ticks == 0
+	_burn_fraction += burn_damage
+	var damage := floori(_burn_fraction + 0.000001)
+	_burn_fraction -= damage
+	return damage

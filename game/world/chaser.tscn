@@ -1,7 +1,9 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://game/world/chaser.gd" id="1"]
 [ext_resource type="Script" path="res://game/world/bestiary/creature_rig.gd" id="2"]
+
+[ext_resource type="Shader" path="res://game/combat/burn_mark.gdshader" id="3"]
 
 [sub_resource type="CapsuleShape3D" id="Shape"]
 radius = 0.19
@@ -11,20 +13,16 @@ height = 0.44
 shading_mode = 0
 albedo_color = Color(0.50, 0.94, 1.0, 1)
 
-[sub_resource type="StandardMaterial3D" id="BurnTint"]
-shading_mode = 0
-albedo_color = Color(1.0, 0.49, 0.14, 1)
+[sub_resource type="ShaderMaterial" id="BurnTint"]
+shader = ExtResource("3")
 
 [sub_resource type="BoxMesh" id="ChillMark"]
 material = SubResource("ChillTint")
 size = Vector3(0.11, 0.11, 0.11)
 
-[sub_resource type="SphereMesh" id="BurnMark"]
+[sub_resource type="QuadMesh" id="BurnMark"]
 material = SubResource("BurnTint")
-radius = 0.074
-height = 0.21
-radial_segments = 6
-rings = 2
+size = Vector2(0.21, 0.32)
 
 [node name="Chaser" type="CharacterBody3D"]
 collision_layer = 4

@@ -177,6 +177,17 @@ func _verify() -> void:
 	_tap_control(app.return_button)
 	await process_frame
 	await _touch_charms(app)
+	if not await _choose_option(app.echo_button, 2):
+		quit(1)
+		return
+	await process_frame
+	var echo_run := app.active_run as Run
+	if not _check(echo_run != null and echo_run.setup.echo_trial and echo_run.mine != null,
+			"Touch starts the echo trial in the mine"):
+		quit(1)
+		return
+	_tap_control(app.return_button)
+	await process_frame
 	_tap_control(app.tide_button)
 	await process_frame
 	_check(app.active_run != null and app.active_run.tide_trial and app.active_run.combat.elemental.wake != null, "Touch starts the Salt trial")
@@ -301,10 +312,10 @@ func _tap_control(control: Control) -> void:
 	_touch(1, point, false)
 
 
-func _choose_option(button: OptionButton, index: int) -> bool:
+func _choose_option(button: BaseButton, index: int) -> bool:
 	_tap_control(button)
 	await process_frame
-	var popup := button.get_popup()
+	var popup: PopupMenu = button.get_popup()
 	if not _check(popup.visible, "Touch opens the %s dropdown" % button.name):
 		return false
 	var row_height := float(popup.size.y) / popup.item_count
@@ -317,6 +328,8 @@ func _choose_option(button: OptionButton, index: int) -> bool:
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()
 		await process_frame
+	if button is MenuButton:
+		return _check(not popup.visible, "Touch launches an echo pairing")
 	return _check(button.selected == index and not popup.visible,
 		"Touch selects %s row %d (selected %d)" % [button.name, index + 1, button.selected + 1])
 

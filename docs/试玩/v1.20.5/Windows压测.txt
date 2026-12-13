@@ -1,0 +1,28 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+sample sec=5.0 frames=401 frame p50/p95/max=5.72/12.32/13.47 ms physics p95=8.22 ms max draw calls=645 drops=7638
+sample sec=10.0 frames=554 frame p50/p95/max=10.77/13.80/16.32 ms physics p95=9.51 ms max draw calls=657 drops=15234
+sample sec=15.0 frames=517 frame p50/p95/max=11.40/14.95/18.67 ms physics p95=10.78 ms max draw calls=646 drops=22715
+sample sec=20.0 frames=461 frame p50/p95/max=12.54/15.27/19.72 ms physics p95=11.05 ms max draw calls=633 drops=29956
+sample sec=25.0 frames=411 frame p50/p95/max=13.64/16.22/27.21 ms physics p95=13.09 ms max draw calls=641 drops=37435
+sample sec=30.0 frames=542 frame p50/p95/max=10.55/14.49/16.62 ms physics p95=10.42 ms max draw calls=651 drops=44888
+sample sec=35.0 frames=598 frame p50/p95/max=9.29/12.97/24.24 ms physics p95=8.86 ms max draw calls=630 drops=52299
+sample sec=40.0 frames=563 frame p50/p95/max=10.51/13.54/23.98 ms physics p95=10.09 ms max draw calls=650 drops=59806
+sample sec=45.0 frames=476 frame p50/p95/max=12.14/15.16/20.14 ms physics p95=12.14 ms max draw calls=663 drops=67204
+sample sec=50.0 frames=510 frame p50/p95/max=11.55/14.26/35.33 ms physics p95=10.86 ms max draw calls=674 drops=74843
+sample sec=55.0 frames=567 frame p50/p95/max=10.32/13.30/43.65 ms physics p95=10.12 ms max draw calls=657 drops=82246
+sample sec=60.1 frames=581 frame p50/p95/max=10.44/12.82/43.17 ms physics p95=8.56 ms max draw calls=658 drops=89857
+sample sec=65.1 frames=582 frame p50/p95/max=10.34/12.87/49.49 ms physics p95=8.74 ms max draw calls=658 drops=97267
+sample sec=70.1 frames=536 frame p50/p95/max=11.00/14.89/49.28 ms physics p95=10.55 ms max draw calls=679 drops=104781
+sample sec=75.1 frames=532 frame p50/p95/max=11.10/14.22/62.71 ms physics p95=11.31 ms max draw calls=674 drops=112008
+sample sec=80.1 frames=497 frame p50/p95/max=11.62/15.01/56.78 ms physics p95=11.58 ms max draw calls=662 drops=119235
+sample sec=85.1 frames=525 frame p50/p95/max=11.27/13.96/71.37 ms physics p95=9.19 ms max draw calls=676 drops=126712
+sample sec=90.1 frames=349 frame p50/p95/max=14.12/28.04/80.70 ms physics p95=12.51 ms max draw calls=677 drops=134122
+sample sec=95.1 frames=284 frame p50/p95/max=15.96/29.79/197.32 ms physics p95=13.89 ms max draw calls=672 drops=141411
+sample sec=100.1 frames=348 frame p50/p95/max=14.39/26.08/119.09 ms physics p95=15.25 ms max draw calls=670 drops=148840
+sample sec=105.1 frames=482 frame p50/p95/max=11.74/14.76/145.52 ms physics p95=15.61 ms max draw calls=682 drops=156267
+sample sec=110.1 frames=434 frame p50/p95/max=12.69/17.00/121.02 ms physics p95=9.93 ms max draw calls=676 drops=163904
+sample sec=115.1 frames=489 frame p50/p95/max=11.58/14.69/159.04 ms physics p95=12.70 ms max draw calls=676 drops=171443
+sample sec=120.1 frames=445 frame p50/p95/max=12.48/16.35/109.54 ms physics p95=10.98 ms max draw calls=689 drops=178929
+{"engine":"4.8-stable (official)","frames":11848,"max_bolts":300,"max_enemies":200,"p50_ms":11.314,"p95_ms":15.759,"real_seconds":121.867,"resolution":"(1920, 1080)","simulated_seconds":122.0}

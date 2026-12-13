@@ -5,6 +5,7 @@ uniform sampler2D detail : source_color, filter_linear_mipmap_anisotropic, repea
 uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform int kind;
+uniform vec4 lit_districts = vec4(0.);
 
 varying vec2 p;
 void vertex(){ p = VERTEX.xz; }
@@ -18,16 +19,59 @@ void fragment(){
 	vec3 light = textureLod(stone,UV,4.).rgb;
 	if (kind==0) {
 		col = paint*vec3(1.03,1.22,1.29)*(.34+light*1.9)+(col-light)*.46;
-		// Wind shadows moving across the moor.
-		col *= .84+.32*n.g;
-		col += vec3(.084,.046,.116)*smoothstep(.48,.93,n.r)*smoothstep(2.,7.,length(p*vec2(.69,1.)));
+		// Two wagon paths peel off the old wheel ruts towards the inn and the cart.
+		// Sample the soil in stationary coordinates so the grooves never drift.
+		vec3 soil = texture(noise_tex, p*.36).rgb;
+		float u = p.x - 1.1;
+		float v = p.x - 2.2;
+		float cart = abs(p.y - (4.92 - .11*u + .048*u*u)) / length(vec2(1.,-.11+.096*u));
+		float inn = abs(p.y - (-4.91 + .22*v - .22*v*v)) / length(vec2(1.,.22-.44*v));
+		float fork = p.y > 0. ? cart : inn;
+		float rut = abs(fork - .39 + .14*(soil.r-.5));
+		float lip = 1. - smoothstep(.024,.095,abs(rut-.126));
+		float groove = 1. - smoothstep(.018,.093,rut);
+		float worn = smoothstep(.14,.72,soil.b + .18*soil.g) * smoothstep(0.,1.3,p.y > 0. ? u : -v);
+		col *= 1. + (.14*lip - .43*groove)*worn;
+		// Fainter, much older tracks lead across the playable clearing.
+		float trail = abs(p.x - .66 - .68*sin(.68*p.y) + .17*(soil.g-.5));
+		float bend = abs(p.y + 3.55 - 3.08*exp(-.109*p.x*p.x) + .19*(soil.r-.5));
+		float track = min(trail, bend + max(abs(p.x)-6.,0.));
+		float patina = smoothstep(.11,.74,soil.g+.15*soil.b)*(1.-smoothstep(4.1,5.3,abs(p.y)));
+		col *= 1.-.29*(1.-smoothstep(.01,.125,abs(track-.36)))*patina;
+		col += vec3(.105,.061,.025)*(1.-smoothstep(.43,1.24,track))*patina;
+		// Broken banks of dry grass and wind shadows away from the central clearing.
+		float verge = smoothstep(4.55,7.5,length(p*vec2(.67,1.)) + 1.55*(soil.g-.5));
+		float grass = verge * smoothstep(.22,.78,soil.r) * smoothstep(.45,.94,fork);
+		col = mix(col,vec3(.34,.19,.105)*(.51+soil.g),grass*.55);
+		col *= .86+.28*n.g;
+		col += vec3(.084,.046,.116)*smoothstep(.48,.93,n.r)*verge;
+		// Repeat the distant lights on the ground beside their matching stations.
+		vec3 d = vec3(length(p-vec2(-6.4,-3.5)),length(p-vec2(6.2,-3.8)),length(p-vec2(.7,5.2)));
+		float warm = dot(lit_districts.xyz,1.-smoothstep(vec3(.45),vec3(2.95),d));
+		col += vec3(.123,.053,.011)*warm*(.53+soil.b);
 	} else if (kind==1) {
 		col = paint*(.19+2.07*light)+(col-light)*.13;
-		float bank = max(0.,1.-abs(abs(p.x)-1.5)*1.3);
-		col+=vec3(.02,.14,.18)*bank*pow(texture(noise_tex,p*.42-vec2(0,TIME*.24)).g,2.);
+		vec3 silt = texture(noise_tex,p*.52).rgb;
+		float bank = abs(p.x)-1.5;
+		float wet = 1.-smoothstep(.08,.97,bank+.58*(silt.r-.5));
+		col *= mix(vec3(1.),vec3(.55,.79,.86),wet);
+		float moss = smoothstep(.48,.77,silt.g+.17*silt.b)*wet;
+		col = mix(col,vec3(.055,.25,.20)*(.54+.67*silt.r),moss*.68);
+		float ripple = texture(noise_tex,p*vec2(.65,.47)-vec2(0,TIME*.17)).g;
+		col += vec3(.054,.27,.24)*wet*ripple*ripple;
 	} else {
 		col = paint*vec3(1.18,.91,1.02)*(.19+light*3.2)+(col-light)*.19;
 		col += vec3(.10,.105,.14)*smoothstep(.58,.8,n.r)*exp(-abs(p.x+7.));
+		// The main gallery and both branch lines are worn into the ballast.
+		vec3 ore = texture(noise_tex,p*.83).rgb;
+		float rail = max(abs(p.y),p.x-7.43);
+		float branch = max(abs(p.x),abs(p.y)-4.64);
+		float fork = abs(length(vec2(p.x+1.7,abs(p.y)-1.7))-1.7);
+		fork = max(fork,max(-1.7-p.x,abs(p.y)-1.7));
+		float bed = min(rail,min(branch,fork));
+		float dust = 1.-smoothstep(.53,.90,bed+.18*(ore.r-.5));
+		col *= 1.-dust*(.33-.21*ore.g);
+		col += vec3(.17,.085,.03)*dust*smoothstep(.57,.78,ore.b);
 	}
 	ALBEDO = col*.51;
 	EMISSION = col*.53;

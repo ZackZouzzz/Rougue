@@ -1,7 +1,8 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://game/run/run.tscn" id="1_run"]
 [ext_resource type="Script" path="res://game/world/cavern/cavern_arena.gd" id="2_arena"]
+[ext_resource type="AudioStreamOggVorbis" path="res://game/audio/cavern.ogg" id="3_music"]
 
 [sub_resource type="Environment" id="CaveNight"]
 background_mode = 1
@@ -35,3 +36,8 @@ station_positions = PackedVector3Array(-8.5, 0, -0.85, 0.65, 0, 0, 9.8, 0, 1.35)
 
 [node name="Camera3D" parent="." index="9"]
 size = 9.6
+
+[node name="MapMusic" type="AudioStreamPlayer" parent="." index="10"]
+stream = ExtResource("3_music")
+volume_db = -9.5
+autoplay = true

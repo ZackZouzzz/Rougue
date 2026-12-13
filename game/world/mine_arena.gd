@@ -5,6 +5,7 @@ const SpawnDirector = preload("res://game/world/spawn_director.gd")
 const Shooter = preload("res://game/world/ranged_enemy.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const Progression = preload("res://game/progression/run_progression.gd")
+const Crossing = preload("res://game/world/landscapes/crossing.gdshader")
 
 const GALLERY := 0
 const JUNCTION := 1
@@ -26,6 +27,12 @@ const GALLERY_PACK := [Vector3(-7.95, 0.0, 0.0), Vector3(-7.12, 0.0, 0.0), Vecto
 const BRANCH_SENTRIES := [Vector3(0.0, 0.0, -2.72), Vector3(0.0, 0.0, 2.72)]
 
 var _paths := AStar2D.new()
+var _tracks: ShaderMaterial
+var _objective: LampObjective
+var _progression: Progression
+var _refract_ready := false
+var _placement_lit := false
+var _pulse := 0.0
 
 
 static func is_junction_socket(point: Vector3) -> bool:
@@ -51,7 +58,7 @@ static func reward_gallery(progress: Progression) -> String:
 func spawn_rules(difficulty: StringName) -> Dictionary:
 	var rules := Config.difficulty(difficulty)
 	var smaller_wave := func(count: float) -> int: return maxi(1, int(count) - 2)
-	return {"roamingInterval": 4.2, "chargingInterval": 2.7, "guaranteedElite": false,
+	return {"roamingInterval": 4.2, "chargingInterval": 2.7, "guaranteedElite": false, "surgeChasers": 0,
 		"roamingBatchSize": rules.roamingBatchSize.map(smaller_wave),
 		"chargingBatchSize": rules.chargingBatchSize.map(smaller_wave),
 		"enemyMoveSpeedMultiplier": float(rules.enemyMoveSpeedMultiplier) * 0.60,
@@ -65,6 +72,10 @@ func spawn_rules(difficulty: StringName) -> Dictionary:
 func _ready() -> void:
 	_landscape(Place.MINE, preload("res://game/world/landscapes/mine.glb"),
 		preload("res://game/world/landscapes/mine.webp"))
+	_tracks = _material(Crossing)
+	_tracks.set_shader_parameter("kind", 2)
+	_tracks.set_shader_parameter("socket_depth", BRANCH_SOCKET_DEPTH)
+	scenery.get_node("Turnout").material_override = _tracks
 	for bounds: Rect2 in ROCKS:
 		var center := bounds.get_center()
 		_boundary(Vector3(center.x, 0.12, center.y), Vector3(bounds.size.x, 0.33, bounds.size.y))
@@ -76,9 +87,36 @@ func _ready() -> void:
 
 
 func label_stations(objective: LampObjective) -> void:
+	_objective = objective
+	_progression = get_node_or_null("../Experience") as Progression
+	objective.refracted.connect(_on_refraction)
 	for index in objective.stations.size():
 		objective.stations[index].display_name = ["长廊灯", "岔路灯", "矿穴末灯"][index]
 		objective.stations[index].update_display(objective.required_ticks())
+
+
+func _on_refraction(point: Vector3) -> void:
+	_placement_lit = true
+	if is_junction_socket(point):
+		_tracks.set_shader_parameter("pulse_center", Vector2(point.x, point.z))
+		_pulse = 1.0
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if not _objective:
+		return
+	var ready_now := _progression != null and _progression.upgrade_stacks.has(REFRACTION)
+	if ready_now != _refract_ready:
+		_refract_ready = ready_now
+		_tracks.set_shader_parameter("refract_ready", ready_now)
+	# Replicas receive the placement flag without a local projectile collision.
+	if _objective.placement_refracted and not _placement_lit:
+		_on_refraction(_objective.lamp.position)
+	_placement_lit = _objective.placement_refracted
+	if _pulse > 0.0:
+		_pulse = maxf(0.0, _pulse - delta * 2.0)
+		_tracks.set_shader_parameter("pulse", _pulse)
 
 
 func populate(director: SpawnDirector) -> void:

@@ -27,6 +27,8 @@ var _holder: HeroRig
 var stations: Array[LampStation] = []
 var station: LampStation
 var carrying := true
+# A forced drop cannot authorize a recall echo.
+var manual_placement := 0
 var charging := false
 var near_station := false
 var field_radius := 0.0
@@ -98,6 +100,7 @@ func advance(player_position: Vector3, toggle_lamp: bool, participants: Array[Ve
 		if carrying:
 			recalled.emit(lamp.position)
 		else:
+			manual_placement = _time_ticks
 			lamp.position = player_position
 	_update_placement(player_position)
 	var occupied := _within(player_position, lamp.position, field_radius)
@@ -134,6 +137,7 @@ func drop_carried_lamp(point: Vector3) -> void:
 	if carrying:
 		placement_refracted = false
 		carrying = false
+		manual_placement = 0
 		lamp.position = point
 		_update_placement(point)
 

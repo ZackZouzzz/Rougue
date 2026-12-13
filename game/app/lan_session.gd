@@ -6,12 +6,13 @@ const Config = preload("res://game/content/combat_config.gd")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const PORT := 28721
 const DISCOVERY_PORT := 28722
-const DISCOVERY_TAG := "ROUGUE-LAN-20"
+const DISCOVERY_TAG := "ROUGUE-LAN-24"
 const Expedition = preload("res://game/app/party_expedition.gd")
 var expedition := Expedition.new()
 var _start_expedition: Button
 var _charm_menu := OptionButton.new()
-const LEVELS := [RunSetup.TRIAL, RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT, RunSetup.CITY, RunSetup.CAVERN, RunSetup.SALT_LAB]
+const LEVELS := [RunSetup.TRIAL, RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT, RunSetup.CITY, RunSetup.CAVERN, RunSetup.SALT_LAB,
+	RunSetup.ECHO_FIELD, RunSetup.ECHO_MINE, RunSetup.ECHO_FIELD_ICE, RunSetup.ECHO_MINE_ICE]
 const SERVER_ID := RunSetup.HOST_ID
 const SNAPSHOT_INTERVAL := 1.0 / 15.0
 # Leave room for RPC and ENet headers. A lost part drops just that simulation frame.
@@ -45,6 +46,7 @@ var _difficulty_menu: OptionButton
 var _easy_gear: Label
 var _start_trial: Button
 var _start_tide: Button
+var _start_echo: MenuButton
 var _start_full: Button
 var _start_ferry: Button
 var _start_mine: Button
@@ -117,7 +119,12 @@ func _build_lobby() -> void:
 	content.add_child(trials)
 	_start_trial = _button(trials, "三分钟试玩", start_match.bind(RunSetup.TRIAL))
 	_start_tide = _button(trials, "听潮试用 · 普通", start_match.bind(RunSetup.SALT_LAB))
-	for trial in [_start_trial, _start_tide]:
+	_start_echo = MenuButton.new()
+	_start_echo.text = "回声试用"
+	_start_echo.flat = false
+	trials.add_child(_start_echo)
+	app.configure_echo_menu(_start_echo, start_match)
+	for trial in [_start_trial, _start_tide, _start_echo]:
 		trial.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		trial.custom_minimum_size.y = 44
 	_start_full = _button(content, "开始荒原灯站", start_match.bind(RunSetup.WASTELAND))
@@ -155,6 +162,7 @@ func _open() -> void:
 	_connection_controls.show()
 	_start_trial.hide()
 	_start_tide.hide()
+	_start_echo.hide()
 	_start_full.hide()
 	_start_ferry.hide()
 	_start_mine.hide()
@@ -281,6 +289,7 @@ func _room_status() -> void:
 	_update_easy_gear()
 	_start_trial.show()
 	_start_tide.show()
+	_start_echo.show()
 	_start_full.show()
 	_start_ferry.show()
 	_start_mine.show()
@@ -290,6 +299,7 @@ func _room_status() -> void:
 	_start_trial.disabled = room_size < 2 or peer_selections.size() != room_size - 1
 	_start_full.disabled = _start_trial.disabled
 	_start_tide.disabled = _start_trial.disabled
+	_start_echo.disabled = _start_trial.disabled
 	_start_ferry.disabled = _start_trial.disabled
 	_start_mine.disabled = _start_trial.disabled
 	_start_salt.disabled = _start_trial.disabled
@@ -331,7 +341,7 @@ func start_match(level_id: StringName) -> void:
 	if previous_run != null:
 		difficulty = previous_run.setup.difficulty_id
 		players[SERVER_ID] = previous_run.setup.selection_for(SERVER_ID)
-	elif difficulty != Config.EASY and level_id != RunSetup.SALT_LAB:
+	elif difficulty != Config.EASY and level_id != RunSetup.SALT_LAB and level_id not in RunSetup.ECHO_LEVELS:
 		players[SERVER_ID] = app.selected_player()
 	_launch_match(RunSetup.new(level_id, randi(), players, difficulty))
 
@@ -364,7 +374,7 @@ func _start_rechallenge_if_ready() -> void:
 			return
 	var setup := RunSetup.new(run.setup.level_id, run.run_seed, _retry_picks, run.setup.difficulty_id)
 	setup.is_rechallenge = true
-	if setup.difficulty_id != Config.EASY and setup.level_id != RunSetup.SALT_LAB:
+	if setup.difficulty_id != Config.EASY and not setup.fixed_trial:
 		for id in multiplayer.get_peers():
 			peer_selections[id] = setup.selection_for(id)
 	_launch_match(setup)

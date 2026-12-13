@@ -101,6 +101,30 @@ func _verify() -> void:
 		envelope.digest = envelope.payload.sha256_text()
 		_write(trip.path, JSON.stringify(envelope))
 		_check(trip.restore() and trip.data.content == Config.fingerprint(), "1.20.1 camp accepts the new balance")
+		other.content = trip.CONTENT_1202
+		envelope.payload = JSON.stringify(other)
+		envelope.digest = envelope.payload.sha256_text()
+		_write(trip.path, JSON.stringify(envelope))
+		_check(trip.restore() and trip.data.content == Config.fingerprint()
+			and trip.data.seed == 96127, "1.20.2 and 1.20.3 camps keep their seed after pack changes")
+		other.content = trip.CONTENT_1204
+		envelope.payload = JSON.stringify(other)
+		envelope.digest = envelope.payload.sha256_text()
+		_write(trip.path, JSON.stringify(envelope))
+		_check(trip.restore() and trip.data.content == Config.fingerprint()
+			and trip.data.seed == 96127, "1.20.4 and 1.20.5 camps upgrade to sustained fire")
+		other.content = trip.CONTENT_1210
+		envelope.payload = JSON.stringify(other)
+		envelope.digest = envelope.payload.sha256_text()
+		_write(trip.path, JSON.stringify(envelope))
+		_check(trip.restore() and trip.data.content == Config.fingerprint()
+			and trip.data.seed == 96127, "1.21.0 camps keep their seed with lightning pulses")
+		other.content = trip.CONTENT_1220
+		envelope.payload = JSON.stringify(other)
+		envelope.digest = envelope.payload.sha256_text()
+		_write(trip.path, JSON.stringify(envelope))
+		_check(trip.restore() and trip.data.content == Config.fingerprint()
+			and trip.data.seed == 96127, "1.22.0 and music edition keep the original expedition")
 		other.content = "other-version"
 		envelope.payload = JSON.stringify(other)
 		envelope.digest = envelope.payload.sha256_text()
@@ -183,6 +207,9 @@ func _verify() -> void:
 	_check(not trip.restore() and app.overlay_title.text == "远征胜利", "Victory clears the camp")
 	app._return_to_menu()
 	await process_frame
+	# Fixed-fps tests can otherwise quit before the audio mixer releases CityMusic.
+	OS.delay_msec(100)
+	await process_frame
 	app.select_difficulty(Config.EASY)
 	_click_button(app.start_button)
 	await process_frame
@@ -217,7 +244,8 @@ func _fire(run: Run, core: bool) -> void:
 		_check(targets[0].health == 745 and magic._zones[0].time == 2.0, "Fire field pauses")
 		current_scene._resume()
 		await _wait_ticks(120)
-		_check(targets[0].health == 645 and magic._zones.is_empty(), "Four half-second fire ticks, then expire")
+		_check(targets[0].health == 639 and magic._zones.is_empty() and targets[0].status.burn_ticks == 60,
+			"Ember field ends after four ticks, plus six burn damage with one second left")
 
 
 func _write(path: String, text: String) -> void:

@@ -199,7 +199,7 @@ func _hit_players(run: Node) -> void:
 			run._damage_actor(actor, roundi((10 if run.simple_mode else 16) * _strength), &"city")
 	if action == BELL:
 		for enemy in run._director.get_children():
-			if enemy.config_id != Config.CHASER or _hit.has(enemy.get_instance_id()):
+			if enemy.config_id not in [Config.CHASER, Config.HEAVY] or _hit.has(enemy.get_instance_id()):
 				continue
 			if _on_wave(enemy.position):
 				enemy.push_away_from(origin, 9.0)

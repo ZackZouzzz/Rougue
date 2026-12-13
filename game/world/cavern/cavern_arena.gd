@@ -19,6 +19,8 @@ var _objective: Objective
 var _eyes: Node3D
 var _lamps: Array[OmniLight3D] = []
 var _altar_floor: ShaderMaterial
+var _deck: ShaderMaterial
+var _brook: ShaderMaterial
 var _insects: MultiMeshInstance3D
 var _last_count := -1
 
@@ -90,13 +92,17 @@ func _build_islands(decor: Models) -> void:
 		_wall(Vector3(side * (half_size.x + 0.25), 0, 0), Vector3(0.5, 1, half_size.y * 2.0))
 		_wall(Vector3(0, 0, side * (half_size.y + 0.25)), Vector3(half_size.x * 2.0, 1, 0.5))
 		_wall(Vector3(0, 0, side * (HALF_BRIDGE.y + 1.0)), Vector3(HALF_BRIDGE.x * 2.0, 1, 2))
-	var deck := _surface(Vector3.ZERO, HALF_BRIDGE * 2, STONE)
-	deck.set_shader_parameter("bridge", true)
+	_deck = _surface(Vector3.ZERO, HALF_BRIDGE * 2, STONE)
+	_deck.set_shader_parameter("bridge", true)
+	_deck.set_shader_parameter("awakened", 0.)
 	decor.bridge(HALF_BRIDGE.x * 2.0, HALF_BRIDGE.y * 2.0)
 
 
 func _flow(point: Vector3, size: Vector2, hot: bool, falls := false) -> void:
 	var mat := _surface(point, size, CURRENT, falls)
+	if not hot and not falls and point.x < 0.0:
+		_brook = mat
+		_brook.set_shader_parameter("wake", 0.)
 	mat.set_shader_parameter("molten", hot)
 	mat.set_shader_parameter("waterfall", falls)
 
@@ -267,6 +273,8 @@ func _build_particles(rng: RandomNumberGenerator) -> void:
 		if i % 3 == 0:
 			steam.append(Vector3(rng.randf_range(-6.9, -6.4), -0.22, rng.randf_range(3.6, 4.92)))
 	_insects = _particles(flies, Color("#ffed48"), .27, .24, 0., 1.)
+	_insects.extra_cull_margin = 5.5
+	_insects.material_override.set_shader_parameter("gather", 0.)
 	_particles(sparks, Color("#ff6815"), 0.18, 0.24, 2.6, 0.75)
 	_particles(steam, Color(.53, .83, .97, .16), 1.31, .28, .93, .0)
 	var glow := PackedVector3Array()
@@ -321,6 +329,7 @@ func _process(_delta: float) -> void:
 
 
 func _advance_lights(_station: Node3D = null) -> void:
+	var before := _last_count
 	_last_count = _objective.lit_count
 	for i in _objective.stations.size():
 		var altar := _objective.stations[i]
@@ -328,6 +337,12 @@ func _advance_lights(_station: Node3D = null) -> void:
 		altar.update_display(_objective.required_ticks())
 		_lamps[i].light_energy = 3.1 if altar.lit else (0.0 if altar.locked else 2.12)
 	_altar_floor.set_shader_parameter("awakened", _last_count / 3.0)
+	if before < 1 and _last_count >= 1:
+		var wake := create_tween().set_parallel()
+		wake.tween_property(_brook, "shader_parameter/wake", 1., 1.85).from(0.)
+		wake.tween_property(_insects.material_override, "shader_parameter/gather", 1., 1.85).from(0.)
+	if before < 2 and _last_count >= 2:
+		create_tween().tween_property(_deck, "shader_parameter/awakened", 1., 1.46).from(0.)
 	if _objective.lit:
 		_eyes.show()
 		var scatter := create_tween().set_parallel()

@@ -53,7 +53,7 @@ func _verify_tides(run: Run, director: SpawnDirector) -> void:
 	_check(director.get_child_count() == 0, "Charging waits for its full configured interval")
 	director.advance(0.01, camera, objective)
 	wave = director.get_children()
-	var pool: Array = settings.beaconPools["2"]
+	var pool: Dictionary = settings.beaconPools["2"]
 	var batch: Array = settings.chargingBatchSize
 	_check(wave.size() >= batch[0] and wave.size() <= batch[1] and wave.all(func(enemy: Chaser) -> bool:
 		var scaled_hp := roundi(float(BattleConfig.enemy(enemy.config_id).maxHp) * 1.2)

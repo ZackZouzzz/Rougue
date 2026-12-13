@@ -92,6 +92,11 @@ func _verify() -> void:
 	if _check(guards.size() == 1 and guards[0].effective_damage(100) == 70, "The armorer protects a brute"):
 		fresh.combat._resolve_hit(guards[0].armor_source, 10000)
 		_check(guards[0].effective_damage(100) == 100, "Killing the armorer removes protection")
+	app._return_to_menu()
+	await process_frame
+	# Give the audio mixer real time to release both city loops after rapid retry.
+	OS.delay_msec(100)
+	await process_frame
 	print("M8.5 smoke finished with %d failure(s)." % _failures)
 	quit(1 if _failures else 0)
 

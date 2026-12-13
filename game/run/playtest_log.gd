@@ -33,7 +33,10 @@ static func write(run: Run, profile_path: String) -> bool:
 	var outcome: String = "LEFT" if run.outcome == Run.Outcome.ACTIVE else Run.Outcome.keys()[run.outcome]
 	return file.store_line(JSON.stringify({
 		"level_id": run.setup.level_id,
-		"mode": "salt_lab" if run.tide_trial else ("expedition" if run.setup.journey else ("lone_lamp" if run.setup.lone_lamp else "standard")),
+		"echo_lab": {"casts": run.combat.elemental.fuse.casts, "hits": run.combat.elemental.fuse.hits,
+			"returns": run.combat.elemental.fuse.returns, "echoes": run.combat.elemental.fuse.echoes,
+			"echo_hits": run.combat.elemental.fuse.echo_hits, "pairs": run.combat.elemental.fuse.pairs} if run.setup.echo_trial else {},
+		"mode": "echo_lab" if run.setup.echo_trial else "salt_lab" if run.tide_trial else ("expedition" if run.setup.journey else ("lone_lamp" if run.setup.lone_lamp else "standard")),
 		"salt_lab": {"casts": run.combat.elemental.wake.casts, "hits": run.combat.elemental.wake.hits,
 			"freezes": run.combat.elemental.wake.freezes, "boss_slows": run.combat.elemental.wake.boss_slows,
 			"shields": run.health.shields_earned, "shells": run.shells_spawned} if run.tide_trial else {},

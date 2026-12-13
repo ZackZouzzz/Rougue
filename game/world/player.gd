@@ -26,6 +26,7 @@ var walked_out := false
 var entered_field := false
 var left_field := false
 var _bubble: MeshInstance3D
+var trail_position := Vector3.INF
 
 
 func _ready() -> void:
@@ -46,6 +47,11 @@ func apply_movement(direction: Vector2, objective: LampObjective, tick: int, del
 	var is_pushed := not impulse.is_zero_approx()
 	velocity = intended_velocity + impulse
 	move_and_slide()
+	# A short, smoothed trail lets the pack follow a turn without predicting the exit.
+	if not trail_position.is_finite() or trail_position.distance_squared_to(position) > 6.25:
+		trail_position = position
+	else:
+		trail_position = trail_position.lerp(position, minf(delta / 0.7, 1.0))
 	walked_out = not heading.is_zero_approx() and objective.contains(before) and not objective.contains(position) and (
 		not is_pushed or not objective.contains(before + intended_velocity * delta))
 	if hero_id == Heroes.TIDEKEEPER:

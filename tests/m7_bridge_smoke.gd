@@ -43,7 +43,7 @@ func _verify() -> void:
 	await _wait_ticks(2)
 	_fire_at(run, flank, sentry)
 	await _wait_ticks(12)
-	_check(shield.active and sentry.health == initial_health - 24 and not ferry._bridge_encounter_released,
+	_check(shield.active and sentry.health == initial_health - 18 and not ferry._bridge_encounter_released,
 		"A side shot damages the sentry while leaving cover intact and the bridge ambush unused")
 	sentry.status.aura = &""
 	var breaks: Array[Vector3] = []
@@ -65,11 +65,11 @@ func _verify() -> void:
 	_check(not shield.active and not shield.visible and shield.collision_layer == 0 and breaks.size() == 1,
 		"A genuine charge collision breaks and disables cover once after the player sidesteps")
 	_check(charger.phase == Charger.Phase.RECOVER and charger.position.x > shield.position.x
-		and sentry.health == initial_health - 24, "Impact ends the dash at the shield and leaves the sentry alive")
+		and sentry.health == initial_health - 21, "Impact ends the dash at the shield and leaves the sentry alive")
 	run._player.position = front
 	_fire_at(run, front, sentry)
 	await _wait_ticks(24)
-	_check(sentry.health < initial_health - 24, "Frontal fire reaches the sentry after the shield breaks")
+	_check(sentry.health < initial_health - 21, "Frontal fire reaches the sentry after the shield breaks")
 	_check(run._director.get_children().filter(func(enemy: Node) -> bool: return enemy is Charger).size() == 1,
 		"Reentering the bridge cannot release a second encounter charger")
 	var original_seed := run.run_seed

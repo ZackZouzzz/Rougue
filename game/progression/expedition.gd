@@ -8,6 +8,10 @@ const VERSION := 1
 const CONTENT_1200 := "e73e6ec6aace20b86f3e838fa9cb5bd98a03e77ff2c3fd46299f7d31cf32f2e6"
 const CONTENT_1201 := "18184c33a68e9c69fb5f793ed25cbf42619ceed97ca8dfc9c5c2edd538d3c750"
 const CONTENT_1202 := "4711589ac1b9827ab85b20867c06dfc5d1c7364710ebf3663205ee8baa982221"
+const CONTENT_1204 := "6ba5e5b35645e4b814eaef13bbbac3ba90ae8ad2959afd2a432b3ef133405e18"
+const CONTENT_1222 := "5be1c2f03fa29e0c89301757627f54fc3ccbe24865ba08dad8e86796a5779be3"
+const CONTENT_1220 := "28c4f41fc7a5dd3dadaa02a81aaf28b8324f9b37d6c63f42ec17dcdcd3454182"
+const CONTENT_1210 := "861a7d6d83b36d5979d37dd1c5b90d11f0adf59d712a0ce2073d6d65b0d1ba8c"
 const ROUTES := ["mine", "ferry"]
 const NAMES := {"stock": "原装", "ice_shuttle": "冰梭", "hail": "霰雨", "core": "炭核", "ember": "火种",
 	"copper": "铜漏", "return_knot": "归途结", "heal": "恢复 25 生命", "swap": "换灯饰", "switch": "换分支"}
@@ -156,8 +160,8 @@ func restore() -> bool:
 		var saved = parser.data
 		if not saved is Dictionary:
 			continue
-		if saved.get("content") in [CONTENT_1200, CONTENT_1201] and Config.fingerprint() == CONTENT_1202:
-			saved.content = CONTENT_1202
+		if saved.get("content") in [CONTENT_1200, CONTENT_1201, CONTENT_1202, CONTENT_1204, CONTENT_1210, CONTENT_1220] and Config.fingerprint() == CONTENT_1222:
+			saved.content = CONTENT_1222
 		if saved.get("version") != VERSION or saved.get("content") != Config.fingerprint():
 			error = "继续点与当前版本或配置不一致，原档已保留"
 			return false

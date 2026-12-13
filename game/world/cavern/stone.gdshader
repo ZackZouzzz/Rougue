@@ -61,6 +61,12 @@ void fragment() {
 	base *= (.78+.26*cloud.r+.18*fleck.b)*(1.-rim*.51);
 	ALBEDO = mix(base*1.11,vec3(.76,.46,.19),metal);
 	EMISSION = vec3(.87,.46,.06)*runes + base*.21;
-	if(bridge) { EMISSION += vec3(.36,.086,.023)*rim; }
+	if(bridge) {
+		float wave = 10.*awakened - p.x - 5.;
+		float lit = smoothstep(-.35,.0,wave);
+		float glint = exp(-abs(wave)*2.4);
+		EMISSION += vec3(.23,.061,.016)*rim;
+		EMISSION += vec3(1.,.55,.09)*lit*(metal*(.72+glint)+rim*.13);
+	}
 	ROUGHNESS = .81;
 }

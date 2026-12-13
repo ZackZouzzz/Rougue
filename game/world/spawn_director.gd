@@ -6,6 +6,7 @@ signal enemy_self_defeated(entity_id: int, point: Vector3)
 signal attack_feedback(point: Vector3, radius: float, tint: Color, title: String)
 
 const Config = preload("res://game/content/combat_config.gd")
+const ChaserBatch = preload("res://game/world/bestiary/chaser_batch.gd")
 const Chaser = preload("res://game/world/chaser.gd")
 const Charger = preload("res://game/world/charger.gd")
 const Shooter = preload("res://game/world/ranged_enemy.gd")
@@ -18,7 +19,8 @@ const ELITE_SCENE: PackedScene = preload("res://game/world/elite_brute.tscn")
 const BOSS_SCENE: PackedScene = preload("res://game/world/gatekeeper.tscn")
 const ARENA = preload("res://game/world/graybox_arena.gd")
 const SCENES := {
-	Config.SHELL: preload("res://game/world/tide_shell.tscn"), Config.CHASER: CHASER_SCENE, Config.CHARGER: CHARGER_SCENE, Config.SHOOTER: RANGED_SCENE,
+	Config.SHELL: preload("res://game/world/tide_shell.tscn"), Config.CHASER: CHASER_SCENE, Config.HEAVY: CHASER_SCENE,
+	Config.CHARGER: CHARGER_SCENE, Config.SHOOTER: RANGED_SCENE,
 	Config.BOMBER: BOMBER_SCENE, Config.ELITE: ELITE_SCENE, Config.GATEKEEPER: BOSS_SCENE,
 }
 const WALL_INSET := 0.55
@@ -53,6 +55,7 @@ var difficulty_id := Config.NORMAL
 var _settings: Dictionary
 var _level_rules: Dictionary
 var _enemy_rules: Dictionary[StringName, Dictionary] = {}
+var _pools: Dictionary[int, Array] = {}
 var _rng := RandomNumberGenerator.new()
 var _actors: Dictionary[int, Chaser] = {}
 var _next_entity_id := 1
@@ -64,10 +67,14 @@ var wave_rate := 1.0
 var wave_hint := ""
 var _rest_end := 0
 var _guard_quiet := 0
+var _crowd: ChaserBatch
 
 
 func _ready() -> void:
 	configure_difficulty(difficulty_id)
+	if DisplayServer.get_name() != "headless":
+		_crowd = ChaserBatch.new()
+		add_child(_crowd, false, Node.INTERNAL_MODE_FRONT)
 
 
 func configure_difficulty(id: StringName, level_rules: Dictionary = {}) -> void:
@@ -78,6 +85,14 @@ func configure_difficulty(id: StringName, level_rules: Dictionary = {}) -> void:
 	_level_rules = level_rules
 	_settings = Config.difficulty(difficulty_id).merged(_level_rules, true)
 	_enemy_rules.clear()
+	_pools.clear()
+	for station in _settings.beaconPools:
+		var roster: Dictionary = _settings.beaconPools[station]
+		var pool: Array[StringName] = []
+		for kind in roster:
+			for slot in int(roster[kind]):
+				pool.append(StringName(kind))
+		_pools[int(station)] = pool
 	_spawn_left = _interval(_charging_number)
 
 
@@ -110,15 +125,15 @@ func update_wave(tick: int, just_lit: bool, tide_danger: bool) -> void:
 		wave_hint = "强袭" if phase == 2 else "增援"
 
 
-func advance(delta: float, view: Camera3D, objective: LampObjective = null) -> void:
+func advance(delta: float, view: Camera3D, objective: LampObjective = null, rear: Vector3 = Vector3.ZERO) -> void:
 	camera = view
 	var number := 0
-	var station_position := Vector3.ZERO
+	var origin := rear
 	if objective != null:
 		lit_beacons = objective.lit_count
 		if objective.charging:
 			number = objective.stations.find(objective.station) + 1
-			station_position = objective.station.position
+			origin = objective.station.position
 	if not enabled:
 		return
 	if number != _charging_number:
@@ -127,7 +142,7 @@ func advance(delta: float, view: Camera3D, objective: LampObjective = null) -> v
 	_spawn_left -= delta * wave_rate
 	if _spawn_left <= 0.000001:
 		_spawn_left += _interval(number)
-		_spawn_batch(number, station_position)
+		_spawn_batch(number, origin)
 
 
 func add_station_guards(point: Vector3, station_number: int) -> void:
@@ -145,35 +160,62 @@ func _interval(number: int) -> float:
 	return base * float(_settings.spawnIntervalMultiplier)
 
 
-func _spawn_batch(number: int, station_position: Vector3, guaranteed_elite: bool = false) -> void:
+func _spawn_batch(number: int, origin: Vector3, guaranteed_elite: bool = false) -> void:
 	var batch: Array = _settings.chargingBatchSize if number > 0 else _settings.roamingBatchSize
 	var count := _rng.randi_range(int(batch[0]), int(batch[1]))
+	# Reinforce the moving pack without multiplying special rolls or shortening the rest.
+	var extra := int(_settings.surgeChasers) if number == 0 and wave_rate > 1.0 else 0
 	var cap := int(_settings.fullCap if full_level else _settings.trialCap)
 	cap += int(_settings.partyCapBonus) * (party_size - 1)
 	if guaranteed_elite and bool(_settings.guaranteedElite):
-		var elite_point := _find_spawn_position(station_position, false)
+		var elite_point := _find_spawn_position(origin, false)
 		if not elite_point.is_finite():
-			elite_point = _edge_away_from(station_position)
+			elite_point = _edge_away_from(origin)
 		add_enemy(Config.ELITE, elite_point)
 		count -= 1
-	var pool: Array = []
-	if number > 0:
-		pool = _settings.beaconPools[str(number)].duplicate()
-		pool.erase(String(Config.ELITE))
-	var moths_left := int(_settings.mothsPerBatch)
-	for index in mini(count, maxi(0, cap - get_child_count())):
-		var point := _find_spawn_position(station_position, false)
+	var room := _special_room()
+	for index in mini(count + extra, maxi(0, cap - get_child_count())):
+		# One roaming scout can still flank. The rest prefer the off-screen rear.
+		var point := _find_spawn_position(Vector3.ZERO if number == 0 and index == 0 else origin, false)
 		if not point.is_finite():
 			return
+		if index >= count:
+			add_chaser(point)
+			continue
 		var id := Config.CHASER if _rng.randf() < float(_settings.roamingChaserShare) else Config.CHARGER
 		if number > 0:
-			id = StringName(pool[_rng.randi_range(0, pool.size() - 1)])
-		if id == Config.BOMBER:
-			if moths_left <= 0:
+			var pool := _pools[number]
+			id = pool[_rng.randi_range(0, pool.size() - 1)]
+		if room.has(id):
+			if room[id] <= 0:
 				id = Config.CHASER
 			else:
-				moths_left -= 1
+				room[id] -= 1
 		add_enemy(id, point)
+
+
+# Fixed sentries and bridge encounters keep their scripted roles but consume ambient slots.
+func _special_room() -> Dictionary:
+	var room: Dictionary = _settings.activeCaps.duplicate()
+	if not room.is_empty():
+		for foe: Chaser in _actors.values():
+			# A defeated moth still occupies its slot until it explodes.
+			if room.has(foe.config_id) and not foe.is_queued_for_deletion():
+				room[foe.config_id] -= 1
+	room[Config.BOMBER] = mini(int(_settings.mothsPerBatch), int(room.get(Config.BOMBER, 99)))
+	return room
+
+
+func _can_charge() -> bool:
+	var remaining := int(_settings.simultaneousCharges)
+	for foe: Chaser in _actors.values():
+		if foe.config_id != Config.CHARGER or foe.health <= 0 or foe.is_queued_for_deletion():
+			continue
+		if (foe as Charger).phase in [Charger.Phase.WARNING, Charger.Phase.CHARGING]:
+			remaining -= 1
+			if remaining <= 0:
+				return false
+	return true
 
 
 func add_chaser(point: Vector3) -> Chaser:
@@ -207,6 +249,12 @@ func add_enemy(config_id: StringName, point: Vector3) -> Chaser:
 	if config_id == Config.GATEKEEPER:
 		hp_scale = float(_settings.bossHealthMultiplier) * (1.0 + 0.35 * (party_size - 1))
 	creature.configure(config_id, rule, hp_scale)
+	if scene == CHASER_SCENE:
+		creature.get_node("Body").crowd = _crowd
+	if config_id == Config.HEAVY:
+		(creature.get_node("Body") as Node3D).scale *= 1.28
+	if config_id == Config.CHARGER and int(_settings.simultaneousCharges) > 0:
+		(creature as Charger).can_charge = _can_charge
 	if creature is Charger:
 		creature.arena_half_size = arena_half_size
 	_actors[instance_id] = creature

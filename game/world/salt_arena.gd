@@ -28,12 +28,13 @@ var _preview := false
 var _objective: LampObjective
 var _surface := ShaderMaterial.new()
 var _spray: MultiMeshInstance3D
+var _actor: Node3D
 
 
 func spawn_rules(difficulty: StringName) -> Dictionary:
 	var rules := Config.difficulty(difficulty)
 	var reduce := func(n: float) -> int: return maxi(1, int(n) - 2)
-	return {"roamingInterval": 5.0, "chargingInterval": 3.8, "guaranteedElite": false,
+	return {"roamingInterval": 5.0, "chargingInterval": 3.8, "guaranteedElite": false, "surgeChasers": 0,
 		"roamingBatchSize": rules.roamingBatchSize.map(reduce),
 		"chargingBatchSize": rules.chargingBatchSize.map(reduce),
 		"enemyMoveSpeedMultiplier": float(rules.enemyMoveSpeedMultiplier) * 0.72,
@@ -46,6 +47,7 @@ func spawn_rules(difficulty: StringName) -> Dictionary:
 
 func bind_objective(objective: LampObjective) -> void:
 	_objective = objective
+	_actor = get_node_or_null("../Player")
 	for i in objective.stations.size():
 		objective.stations[i].display_name = ["西灯", "北灯", "南灯"][i]
 		objective.stations[i].update_display(objective.required_ticks())
@@ -105,12 +107,16 @@ func advance(tick: int) -> void:
 			station.update_display(_objective.required_ticks())
 	_surface.set_shader_parameter("active_side", -1.0 if side == NORTH else 1.0)
 	_surface.set_shader_parameter("phase", phase)
+	_surface.set_shader_parameter("demonstration", demonstration)
 	_surface.set_shader_parameter("seconds", float(age) / hz)
-	_surface.set_shader_parameter("remaining", float(ticks_left) / hz)
 	_spray.visible = phase == Phase.WARNING or phase == Phase.FLOOD
 	if _spray.visible:
-		var travel := float(ticks_left) / (hz * WARNING_SECONDS) if phase == Phase.WARNING else 0.0
-		_spray.position.z = lerpf(BANK, half_size.y, travel) * (-1.0 if side == NORTH else 1.0)
+		if _actor:
+			_surface.set_shader_parameter("actor", Vector2(_actor.position.x, _actor.position.z))
+		var travel := float(ticks_left) / warning if phase == Phase.WARNING else 0.0
+		var front := lerpf(BANK, half_size.y, travel)
+		_surface.set_shader_parameter("front", front)
+		_spray.position.z = front * (-1.0 if side == NORTH else 1.0)
 
 
 func damage_due() -> bool:

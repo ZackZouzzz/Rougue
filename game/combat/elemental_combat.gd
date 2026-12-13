@@ -15,6 +15,8 @@ const RECALL_SLOW := 0.5
 const RELAY_COLOR := Color("#79eee8")
 
 const FrostWake = preload("res://game/combat/frost_wake.gd")
+const FireFuse = preload("res://game/combat/fire_fuse.gd")
+var fuse: FireFuse
 var wake: FrostWake
 var cooldowns: Dictionary[StringName, float] = {}
 var frost_branch: StringName = &""
@@ -24,6 +26,13 @@ var frost_hits := 0
 var fire_branch: StringName = &""
 var fire_hits := 0
 var ember_zones := 0
+# A single clock per caster, independent of jumps, hits and cooldown resets.
+var pulse_ticks := 0
+var _next_pulse := 0
+var _pulse_boosted := false
+var _pulse_damage := 0
+var first_pulse_tick := -1
+var _combat_ticks := 0
 var _owner: Node3D
 var _objective: Lamp
 var _progress: Progress
@@ -34,6 +43,8 @@ var _origin := Vector3.ZERO
 var _rng := RandomNumberGenerator.new()
 var _hero_id := Heroes.LAMPLIGHTER
 var _simple_mode := false
+const FireVolley = preload("res://game/combat/fire_volley.gd")
+var _volley: FireVolley
 
 
 func configure(owner: Node3D, objective: Lamp, progress: Progress, seed_value: int,
@@ -42,6 +53,8 @@ func configure(owner: Node3D, objective: Lamp, progress: Progress, seed_value: i
 	_objective = objective
 	_progress = progress
 	_hero_id = hero_id
+	if hero_id == Heroes.ECHO:
+		fuse = FireFuse.new(owner, objective)
 	if hero_id == Heroes.TIDEKEEPER:
 		wake = FrostWake.new(owner)
 		cooldowns[Config.WAKE] = Config.WAKE_RULE.cooldown
@@ -59,6 +72,12 @@ func advance(delta: float, origin: Vector3, enemies: Array[Node], auto_cast: boo
 	_enemies = enemies
 	_origin = origin
 	_advance_zones(delta)
+	if delta > 0.0:
+		_combat_ticks += 1
+		if fuse != null:
+			fuse.advance(enemies, auto_cast, _apply_spell, _progress.modifiers)
+		if pulse_ticks > 0:
+			_advance_pulse()
 	if wake != null:
 		wake.sample(origin, auto_cast)
 	var rate := 1.0
@@ -101,7 +120,7 @@ func cast(rule: Dictionary) -> bool:
 	var reach := float(rule.get("searchRadius", rule.get("range", Bolt.DEFAULT_REACH)))
 	if kind == "SPIRAL_PROJECTILE":
 		reach = WIND_AIM_RANGE
-	var target := _nearest(_origin, reach, {}, Vector2.ZERO, kind == "CHAIN_LIGHTNING")
+	var target := _nearest(_origin, reach, {}, Vector2.ZERO, kind == "CHAIN_LIGHTNING" or rule.id == Config.FUSE)
 	if target == null:
 		return false
 	_owner.spell_cast.emit(StringName(rule.element))
@@ -109,7 +128,11 @@ func cast(rule: Dictionary) -> bool:
 		var direction := _ground_direction(_origin, target.position)
 		if direction.is_zero_approx():
 			direction = Vector3.FORWARD
-		spawn_bolt(rule, {}, float(rule.baseDamage), _origin + SHOT_HEIGHT, direction, false, false)
+		spawn_bolt(rule, {}, float(rule.get("simpleDamage", rule.baseDamage)), _origin + SHOT_HEIGHT, direction, false, false)
+		return true
+	if rule.id == Config.FUSE:
+		var direction := _ground_direction(_origin, target.position)
+		fuse.cast(_origin, Vector3.FORWARD if direction.is_zero_approx() else direction)
 		return true
 	var mods := _progress.modifiers.duplicate()
 	if challenge:
@@ -142,7 +165,15 @@ func cast(rule: Dictionary) -> bool:
 func spawn_bolt(rule: Dictionary, mods: Dictionary, amount: float, origin: Vector3, heading: Vector3,
 		may_refract: bool, may_split: bool = true) -> Bolt:
 	var scene: PackedScene = _owner.projectile_scene(StringName(rule.element))
-	var bolt := scene.instantiate() as Bolt
+	var bolt: Bolt
+	if not _simple_mode and rule.id == Config.FIRE and DisplayServer.get_name() != "headless":
+		if _volley == null:
+			_volley = FireVolley.new(scene)
+			_owner.bolts.add_child(_volley, false, Node.INTERNAL_MODE_FRONT)
+		bolt = Bolt.new()
+		bolt.batched_fire = true
+	else:
+		bolt = scene.instantiate() as Bolt
 	bolt.configure(rule, mods, amount, origin, heading, may_refract, may_split)
 	if frost_branch == FrostBranch.SHUTTLE and rule.id == Config.ICE:
 		bolt.scale = Vector3(1.35, 1.35, 1.8)
@@ -246,6 +277,42 @@ func _chain(rule: Dictionary, damage: float, target: Chaser, extra_jumps: int) -
 					# The lamp changes the next segment's origin and doesn't count as a hit.
 					point = lamp
 					relay_available = false
+	if rule.id == Config.VOLT and not _simple_mode and not used.is_empty():
+		var pulse: Dictionary = rule.pulse
+		if pulse_ticks == 0:
+			_next_pulse = maxi(1, _ticks(float(pulse.interval)))
+		pulse_ticks = _ticks(float(pulse.duration))
+		_pulse_boosted = empowered
+		_pulse_damage = maxi(1, roundi(float(pulse.damage) * damage / float(rule.baseDamage)))
+
+
+func _advance_pulse() -> void:
+	pulse_ticks -= 1
+	_next_pulse -= 1
+	if _next_pulse > 0:
+		return
+	var rule := Config.spell(Config.VOLT)
+	var pulse: Dictionary = rule.pulse
+	_next_pulse = maxi(1, _ticks(float(pulse.interval)))
+	var radius := float(pulse.radius)
+	var limit := int(pulse.targets)
+	if _pulse_boosted:
+		radius += float(rule.lanternBuff.bonusPulseRadius)
+		limit += int(rule.lanternBuff.bonusPulseTargets)
+	var used: Dictionary[int, bool] = {}
+	var tint := Color("#afa2ff") if _pulse_boosted else Color("#59dfff")
+	for index in limit:
+		var target := _nearest(_origin, radius, used, Vector2.ZERO, true)
+		if target == null:
+			break
+		if index == 0:
+			if first_pulse_tick < 0:
+				first_pulse_tick = _combat_ticks
+			_owner.show_combat_ring(_origin, radius, tint, 0.28, "", &"volt_pulse")
+		used[target.entity_id] = true
+		_owner.show_lightning(_origin, target.position, tint)
+		# Secondary hits can kill and drop XP, but never apply an aura or start a chain.
+		_owner._resolve_hit(target, _pulse_damage, true)
 
 
 func _apply_spell(rule: Dictionary, enemy: Chaser, amount: float, empowered: bool, critical: bool,
@@ -253,13 +320,16 @@ func _apply_spell(rule: Dictionary, enemy: Chaser, amount: float, empowered: boo
 	if enemy.health <= 0:
 		return
 	var reaction := enemy.status.apply_element(StringName(rule.element), _ticks(float(rule.statusDuration)))
+	# Ignite before resolving lethal damage so a finishing fire bolt also leaves embers.
+	if rule.id == Config.FIRE and not _simple_mode:
+		var fire: Dictionary = rule.lanternBuff if empowered else rule
+		enemy.status.ignite(_ticks(float(fire.burnDuration)), _ticks(float(rule.burnInterval)),
+			float(fire.burnDamagePerSec) * float(rule.burnInterval))
 	_owner._resolve_hit(enemy, maxi(1, roundi(amount)), true, critical)
 	if enemy.health > 0:
+		if fuse != null:
+			fuse.register_hit(enemy, rule.id)
 		match rule.element:
-			"FIRE":
-				if empowered:
-					enemy.status.ignite(_ticks(float(rule.lanternBuff.burnDuration)), _ticks(1.0),
-						roundi(float(rule.lanternBuff.burnDamagePerSec)))
 			"ICE":
 				if wake != null:
 					wake.register_hit(enemy, rule.id)
@@ -369,6 +439,8 @@ func _advance_zones(delta: float) -> void:
 
 
 func recall(point: Vector3, enemies: Array[Node]) -> void:
+	if fuse != null:
+		fuse.recall(point)
 	var mods := _progress.modifiers
 	if not bool(mods.get("enableRecallNova", false)):
 		return
@@ -387,13 +459,13 @@ func _nearest(origin: Vector3, radius: float, used: Dictionary, forward: Vector2
 	var nearest := radius * radius
 	var one_side := not forward.is_zero_approx()
 	for enemy: Chaser in _enemies:
-		if enemy.health <= 0 or used.has(enemy.entity_id):
+		if enemy.health <= 0 or used.has(enemy.entity_id) or enemy.is_queued_for_deletion():
 			continue
 		var offset := Vector2(enemy.position.x - origin.x, enemy.position.z - origin.z)
 		var distance := offset.length_squared()
 		if distance > nearest or (one_side and offset.dot(forward) <= 0.0):
 			continue
-		if respect_cover and enemy.blocks_spell_from(origin):
+		if respect_cover and (enemy.blocks_spell_from(origin) or (fuse != null and not fuse.visible_from(origin, enemy.position))):
 			continue
 		if best == null or distance < nearest or enemy.entity_id < best.entity_id:
 			best = enemy

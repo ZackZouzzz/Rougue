@@ -120,7 +120,7 @@ func _verify_easy_battle(run: Run) -> void:
 	run.request_lamp_toggle()
 	run.combat.auto_cast = true
 	await _wait_ticks(22)
-	var damage := int(BattleConfig.spell(BattleConfig.FIRE).baseDamage)
+	var damage := int(BattleConfig.spell(BattleConfig.FIRE).simpleDamage)
 	_check(target.health == target.max_health - damage and target.health > 0
 		and target.status.burn_ticks == 0 and neighbor.health == neighbor.max_health and not run.objective.carrying,
 		"Even inside a dropped lantern, the small fireball needs repeat hits and damages only its target")

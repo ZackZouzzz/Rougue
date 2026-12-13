@@ -29,10 +29,10 @@ func _test_fire_and_ice(run: Run, director: SpawnDirector) -> void:
 	var outside := _dummy(director, Vector3(0.5, 0.0, 2.55))
 	_shoot(run, BattleConfig.FIRE, Vector3(-2, 0, 0), Vector3.RIGHT)
 	await _wait_ticks(14)
-	_check(primary.health == 76 and splash.health == 76 and outside.health == 100
+	_check(primary.health == 82 and splash.health == 82 and outside.health == 100
 		and splash.status.burn_ticks > 0, "Empowered fire checks the expanded blast radius and applies burn")
-	await _wait_ticks(120)
-	_check(splash.health == 64 and splash.status.burn_ticks == 0, "Fire burns for two seconds at six damage per second")
+	await _wait_ticks(240)
+	_check(splash.health == 58 and splash.status.burn_ticks == 0, "Fire burns for four seconds at six damage per second")
 	await _clear_field(run, director)
 
 	_place_lamp(run, Vector3.ZERO)
@@ -86,7 +86,7 @@ func _test_modifiers(run: Run, director: SpawnDirector) -> void:
 	var before := run.combat.bolts.get_child_count()
 	battle.cast(BattleConfig.spell(BattleConfig.FIRE))
 	var shots := run.combat.bolts.get_children()
-	_check(shots.size() == before + 2 and is_equal_approx(float(shots.back().hit_damage), 21.6),
+	_check(shots.size() == before + 2 and is_equal_approx(float(shots.back().hit_damage), 16.2),
 		"Multicast adds one projectile and reduces its damage by ten percent")
 	_check(is_equal_approx(run.objective.field_radius, 3.75), "Bright Lantern increases the field radius")
 	battle.cooldowns[BattleConfig.ICE] = 1.0
@@ -100,8 +100,8 @@ func _test_modifiers(run: Run, director: SpawnDirector) -> void:
 	_shoot(run, BattleConfig.FIRE, Vector3.ZERO, Vector3.RIGHT, run.progression.modifiers)
 	await _wait_ticks(8)
 	var fragments := run.combat.bolts.get_children()
-	_check(target.health == 76 and fragments.size() == 2 and fragments.all(func(item: Node) -> bool:
-		return is_equal_approx(float(item.hit_damage), 12.0) and not item.may_split),
+	_check(target.health == 82 and fragments.size() == 2 and fragments.all(func(item: Node) -> bool:
+		return is_equal_approx(float(item.hit_damage), 9.0) and not item.may_split),
 		"First hit creates two half-damage split projectiles with no recursive splits")
 	await _clear_field(run, director)
 
@@ -124,7 +124,7 @@ func _test_refract_and_recall(run: Run, director: SpawnDirector) -> void:
 	await _wait_ticks(17)
 	var rays := run.combat.bolts.get_children()
 	_check(rays.size() == 4 and rays.all(func(item: Node) -> bool:
-		return is_equal_approx(float(item.hit_damage), 18.0) and item.empowered and not item.may_refract),
+		return is_equal_approx(float(item.hit_damage), 13.5) and item.empowered and not item.may_refract),
 		"Refraction replaces a shot with four empowered 75-percent rays and prevents recursive refraction")
 	_check(not run.objective.try_refract(), "Shared lamp refraction has its configured cooldown")
 	await _clear_field(run, director)

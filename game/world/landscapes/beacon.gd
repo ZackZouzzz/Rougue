@@ -47,6 +47,7 @@ func _process(delta: float) -> void:
 	jewel.visible = not station.extinguished
 	if _state == state:
 		return
+	var ignited := state == 3 and _state >= 0
 	_state = state
 	aura.visible = state > 0
 	light.light_color = Color("#77deff") if state==2 else Color("#ff9628")
@@ -54,3 +55,13 @@ func _process(delta: float) -> void:
 	pigment.set_shader_parameter("power", [.0,.7,.34,1.45][state])
 	aura.material_override.set_shader_parameter("power", [.0,.65,.26,1.12][state])
 	aura.material_override.set_shader_parameter("tint", light.light_color)
+	if ignited:
+		# An upward flare leaves the ground free for telegraphs and objective rings.
+		var flare := Fx.glow(self, 2.35, Color("#ffce68"), true)
+		flare.material_override.set_shader_parameter("power", 1.64)
+		flare.position.y = jewel.position.y
+		var ignition := create_tween().set_parallel()
+		ignition.tween_property(flare, "position:y", 1.5, .78).set_trans(Tween.TRANS_SINE)
+		ignition.tween_property(flare.material_override, "shader_parameter/power", 0., .78).from(1.64)
+		ignition.tween_property(light, "omni_range", 2.64, .85).from(4.1)
+		ignition.chain().tween_callback(flare.queue_free)

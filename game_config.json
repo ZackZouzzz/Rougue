@@ -1,5 +1,5 @@
 {
-  "version": "1.2.3",
+  "version": "1.4.1",
   "lastLight": {
     "protectionSeconds": 2.0,
     "radius": 3.0,
@@ -36,7 +36,25 @@
       "name": "火矢",
       "element": "FIRE",
       "attackType": "PROJECTILE_AOE",
-      "baseDamage": 24,
+      "baseDamage": 18,
+      "simpleDamage": 24,
+      "burnDamagePerSec": 3,
+      "burnDuration": 3.0,
+      "burnInterval": 0.5,
+      "spread": {
+        "chance": 0.3,
+        "radius": 1.5,
+        "targets": 2,
+        "damageRatio": 0.6,
+        "generations": 2
+      },
+      "embers": {
+        "duration": 3.0,
+        "radius": 1.25,
+        "tickInterval": 0.5,
+        "damage": 2,
+        "maxFields": 8
+      },
       "cooldown": 1.2,
       "projectileCount": 1,
       "speed": 14.0,
@@ -47,7 +65,7 @@
         "aoeRadiusMultiplier": 1.5,
         "applyBurn": true,
         "burnDamagePerSec": 6,
-        "burnDuration": 2.0
+        "burnDuration": 4.0
       }
     },
     {
@@ -79,9 +97,18 @@
       "searchRadius": 7.0,
       "chainCount": 3,
       "chainRadius": 4.0,
+      "pulse": {
+        "duration": 2.0,
+        "interval": 0.5,
+        "radius": 3.5,
+        "targets": 3,
+        "damage": 3
+      },
       "statusDuration": 3.5,
       "lanternBuff": {
         "bonusChainCount": 2,
+        "bonusPulseRadius": 0.7,
+        "bonusPulseTargets": 1,
         "bonusCritChance": 0.2,
         "critMultiplier": 1.5
       }
@@ -297,6 +324,16 @@
       "knockbackResist": 0.0
     },
     {
+      "id": "enemy_heavy_chaser",
+      "name": "厚甲噬暗魔",
+      "behavior": "MELEE_CHASE",
+      "maxHp": 144,
+      "moveSpeed": 1.4,
+      "contactDamage": 10,
+      "xpValue": 1,
+      "knockbackResist": 0.15
+    },
+    {
       "id": "enemy_charger",
       "name": "影袭者",
       "behavior": "LINEAR_CHARGE",
@@ -411,10 +448,11 @@
     "roamingBatchSize": [2, 3],
     "chargingInterval": 1.2,
     "chargingBatchSize": [4, 6],
+    "roamingChaserShare": 0.94,
     "beaconPools": {
-      "1": ["enemy_chaser", "enemy_charger"],
-      "2": ["enemy_chaser", "enemy_charger", "enemy_shooter", "enemy_bomber"],
-      "3": ["enemy_chaser", "enemy_charger", "enemy_shooter", "enemy_bomber", "enemy_elite_brute"]
+      "1": {"enemy_chaser": 90, "enemy_charger": 10},
+      "2": {"enemy_chaser": 82, "enemy_charger": 8, "enemy_shooter": 5, "enemy_bomber": 5},
+      "3": {"enemy_chaser": 75, "enemy_charger": 10, "enemy_shooter": 5, "enemy_bomber": 5, "enemy_heavy_chaser": 5}
     }
   },
   "difficulties": {
@@ -452,15 +490,19 @@
       "ferryTowerSentries": 1,
       "ferryPatrolCount": 1,
       "beaconPools": {
-        "1": ["enemy_chaser"],
-        "2": ["enemy_chaser", "enemy_chaser", "enemy_charger"],
-        "3": ["enemy_chaser", "enemy_chaser", "enemy_charger", "enemy_shooter"]
+        "1": {"enemy_chaser": 1},
+        "2": {"enemy_chaser": 2, "enemy_charger": 1},
+        "3": {"enemy_chaser": 2, "enemy_charger": 1, "enemy_shooter": 1}
       }
     },
     "normal": {
       "lastLightEnabled": true,
       "earlyPickupBonus": [0.55, 0.25],
       "waveRates": [1.0, 1.1, 1.25, 0.5],
+      "fullCap": 45,
+      "surgeChasers": 3,
+      "activeCaps": {"enemy_charger": 2, "enemy_shooter": 2, "enemy_bomber": 1},
+      "simultaneousCharges": 1,
       "mothsPerBatch": 1,
       "protectionSeconds": 1.0,
       "walkSpeedCaps": {
@@ -473,10 +515,15 @@
       "enemyMoveSpeedMultiplier": 0.9,
       "enemyDamageMultiplier": 0.88,
       "spawnIntervalMultiplier": 1.16,
-      "chargingBatchSize": [3, 4]
+      "chargingBatchSize": [4, 5]
     },
     "hard": {
+      "wastelandRelief": {"heal": 10, "protectionSeconds": 1.25},
       "waveRates": [1.0, 1.2, 1.5, 0.5],
+      "fullCap": 70,
+      "surgeChasers": 2,
+      "activeCaps": {"enemy_charger": 3, "enemy_shooter": 3, "enemy_bomber": 2},
+      "simultaneousCharges": 1,
       "mothsPerBatch": 2,
       "protectionSeconds": 0.85,
       "walkSpeedCaps": {
@@ -497,11 +544,15 @@
       "spawnIntervalMultiplier": 0.87,
       "roamingBatchSize": [3, 4],
       "chargingBatchSize": [5, 7],
-      "trialCap": 25,
-      "fullCap": 31
+      "trialCap": 25
     },
     "nightmare": {
+      "wastelandRelief": {"heal": 6, "protectionSeconds": 1.0},
       "waveRates": [1.0, 1.2, 1.5, 0.5],
+      "fullCap": 100,
+      "surgeChasers": 2,
+      "activeCaps": {"enemy_charger": 4, "enemy_shooter": 4, "enemy_bomber": 3},
+      "simultaneousCharges": 2,
       "mothsPerBatch": 3,
       "protectionSeconds": 0.75,
       "walkSpeedCaps": {
@@ -526,8 +577,7 @@
       "spawnIntervalMultiplier": 0.72,
       "roamingBatchSize": [3, 5],
       "chargingBatchSize": [6, 9],
-      "trialCap": 29,
-      "fullCap": 37
+      "trialCap": 29
     }
   }
 }

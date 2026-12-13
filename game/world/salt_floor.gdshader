@@ -11,7 +11,9 @@ uniform float east;
 uniform float active_side;
 uniform int phase;
 uniform float seconds;
-uniform float remaining;
+uniform float front;
+uniform bool demonstration;
+uniform vec2 actor;
 varying vec2 ground;
 
 void vertex() {
@@ -29,10 +31,13 @@ void fragment() {
 	vec3 color = textureLod(stone,UV,4.).rgb;
 	vec3 blocks = paint_tile(detail,p*.123+.5);
 	vec3 pans = paint_tile(crust,vec2(p.x,abs(p.y)-4.)*.118+.5+step(.0,p.y)*vec2(.3,.0));
+	vec3 salt = texture(noise_tex,p*.31).rgb;
 	vec2 current = p*.19+.09*texture(noise_tex,p*.064).rg;
 	vec3 waves = texture(noise_tex,current+vec2(TIME*.018,TIME*.031)).rgb;
 	if (shore <= 0.0) {
 		color = (color*.67+blocks*vec3(.68,.54,.48))*(.89+.12*waves.g);
+		float deposit = smoothstep(-.75,.0,shore+.31*(salt.b-.5)) * smoothstep(.34,.74,salt.r);
+		color = mix(color,vec3(.98,.82,.72),deposit*.32);
 		color = mix(color, vec3(0.58, 0.82, 0.66), seam(shore + 0.08, 0.035));
 		color = mix(color, vec3(0.06, 0.15, 0.16), seam(shore + 0.19, 0.045));
 		if (p.x > east) {
@@ -49,27 +54,44 @@ void fragment() {
 		float foam = 1.-smoothstep(.012,.067,abs(spray.g-.49));
 		vec3 tide = mix(vec3(.033,.165,.34),vec3(.07,.73,.82),waves.r);
 		tide += vec3(.39,.61,.8)*foam*smoothstep(.48,.77,waves.b);
-		// A shallow reflective film remains at low water. Only the active basin floods.
-		float wet = smoothstep(.33,.78,waves.g)*.22;
-		if (phase==0 && p.y<0.) wet=.51+.29*waves.g;
+		// Pale ridges remain dry above shallow, reflective pools of brine.
+		float height = dot(pans,vec3(.46,.36,.18)) + .11*(salt.r-.5);
+		float ridge = smoothstep(.53,.76,height);
+		float wet = (1.-ridge)*(.08+.28*smoothstep(.35,.72,salt.g+.13*waves.g));
+		if (phase==0 && p.y<0.) wet += .46*(1.-ridge);
 		color=mix(color,tide,wet);
-		color+=vec3(.25,.21,.15)*smoothstep(.77,.97,spray.b);
+		color+=vec3(.14,.14,.11)*ridge*(.24+smoothstep(.75,.94,spray.b));
 		color = mix(color, vec3(0.73, 0.75, 0.64), seam(shore, 0.045));
 		if (active_side * p.y > 0.0 && phase >= 2) {
-			float wave = fract(d * 1.45 + ripple + seconds * 1.45);
-			float stripe = step(0.72, fract((p.x + d) * 1.6 + seconds * 0.6));
+			// A dashed turquoise rehearsal preserves the visible salt bed.
+			// Only live warnings use amber hatching and a continuous crest.
+			float dash = step(.39,fract(p.x*1.55));
+			vec3 signal_color = demonstration ? vec3(.60,1.,.96) : vec3(1.,.95,.73);
 			if (phase == 2) {
-				color = mix(color, vec3(0.76, 0.31, 0.045), 0.50 + 0.24 * stripe);
-				float front = 5.75 * remaining / 3.0;
-				color = mix(color, vec3(1.0, 0.97, 0.78), seam(d - front + ripple, 0.055));
+				if (demonstration) {
+					color = mix(color,vec3(.10,.64,.68),.37);
+				} else {
+					float stripe = step(.72,fract((p.x+d)*1.6+seconds*.6));
+					color = mix(color,vec3(.81,.27,.035),.51+.22*stripe);
+				}
+				float crest = seam(abs(p.y)-front+(ripple-.08)*.51,.061);
+				color = mix(color,signal_color,crest*(demonstration ? dash : 1.));
 			} else {
-				color = tide * (.61+.41*wave);
-				color = mix(color, vec3(0.69, 0.97, 1.0), smoothstep(0.91, 0.99, wave));
+				float wave = fract(d*1.15+ripple+seconds*1.15);
+				color = mix(color,tide*(.55+.42*wave),demonstration ? .42 : 1.);
+				color = mix(color,vec3(.65,.90,1.),smoothstep(.91,.99,wave)*(demonstration ? dash*.5 : .53)*spray.r);
 			}
-			// Chevrons point toward the safe causeway; motion uses the battle clock.
-			float lane = abs(mod(p.x + 1.0, 2.0) - 1.0);
-			float arrow = abs(mod(d + seconds * 1.05 - lane * 0.72, 1.55) - 0.77);
-			color = mix(color, vec3(1.0, 0.96, 0.80), seam(arrow, 0.045) * (1.0 - smoothstep(0.26, 0.28, lane)));
+			// Distance to the nearer safe edge decreases in the direction of travel.
+			float across = east-p.x < d ? d-.8 : p.x;
+			float lane = abs(mod(across+1.,2.)-1.);
+			float arrow = abs(mod(shore+seconds*1.05-lane*.78,1.65)-.825);
+			float mask = (1.-smoothstep(.24,.28,lane))*smoothstep(.04,.22,shore);
+			float reach = distance(p,actor);
+			mask *= smoothstep(.48,.85,reach)*(1.-smoothstep(2.4,3.55,reach));
+			color = mix(color,vec3(.055,.13,.19),seam(arrow,.077)*mask*.7);
+			color = mix(color,signal_color,seam(arrow,.044)*mask);
+			float edge = seam(shore-.10,.032);
+			color = mix(color,demonstration ? signal_color : vec3(1.,.53,.13),edge*(demonstration ? dash : 1.));
 		}
 	}
 	ALBEDO = color;

@@ -1,7 +1,8 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="PackedScene" path="res://game/run/run.tscn" id="1_run"]
 [ext_resource type="Script" path="res://game/world/ferry_arena.gd" id="2_ferry"]
+[ext_resource type="AudioStreamOggVorbis" path="res://game/audio/ferry.ogg" id="3_music"]
 
 [node name="Run" instance=ExtResource("1_run")]
 time_limit_seconds = 720
@@ -20,3 +21,8 @@ station_positions = PackedVector3Array(-2.38, 0, -1.85, -4.05, 0, 3.15, 2.8, 0, 
 
 [node name="Camera3D" parent="." index="9"]
 size = 8.0
+
+[node name="MapMusic" type="AudioStreamPlayer" parent="." index="10"]
+stream = ExtResource("3_music")
+volume_db = -10.0
+autoplay = true
