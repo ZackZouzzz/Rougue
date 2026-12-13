@@ -3,6 +3,11 @@ extends Node
 signal health_changed(current: int, maximum: int)
 signal damaged(amount: int, source: StringName)
 signal blocked(amount: int)
+signal last_light_triggered
+
+const Config = preload("res://game/content/combat_config.gd")
+var last_light_ready := false
+var last_light_spent := false
 
 const Charm = preload("res://game/combat/lamp_charm.gd")
 var charm := Charm.new()
@@ -96,6 +101,19 @@ func take_damage(amount: int, source: StringName = &"unknown") -> void:
 		if amount == 0:
 			protection_ticks = ceili(protection_seconds * Engine.physics_ticks_per_second)
 			return
+	# Only damage remaining after shields and Copper can spend a last light.
+	if amount >= current_health and last_light_ready:
+		last_light_ready = false
+		last_light_spent = true
+		var prevented_loss := current_health - 1
+		current_health = 1
+		protection_ticks = roundi(float(Config.last_light().protectionSeconds) * Engine.physics_ticks_per_second)
+		if prevented_loss > 0:
+			hits_taken += 1
+			damaged.emit(prevented_loss, source)
+		last_light_triggered.emit()
+		health_changed.emit(current_health, max_health)
+		return
 	var lost := mini(current_health, amount)
 	current_health -= lost
 	if current_health == 0:

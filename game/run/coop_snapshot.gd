@@ -71,7 +71,7 @@ static func capture(run: Run, id: int) -> Dictionary:
 		elif enemy is Ranged:
 			warning = enemy.aim_length() if enemy._aim_mark.visible else -1.0
 		elif enemy is Bomber and enemy._circle.visible:
-			circle = enemy._circle.global_position
+			warning = enemy.fuse_left
 		enemy_data.append([enemy.entity_id, enemy.config_id, enemy.position, enemy.rotation.y, enemy.health,
 			enemy.status.chill_ticks, enemy.status.burn_ticks, warning, circle, enemy.max_health,
 			enemy is Gatekeeper and enemy.enraged])
@@ -102,6 +102,7 @@ static func capture(run: Run, id: int) -> Dictionary:
 		"trial": [hp.shield, hp.shield_until, hp.shield_ready, hp.outside_since, hp.shields_earned,
 			wake.hits, wake.freezes, wake.boss_slows, trails] if run.tide_trial else [],
 		"charm": member.health.charm.snapshot(),
+		"last_light": [hp.last_light_ready, hp.last_light_spent], "pace": run._director.wave_hint,
 		"build": [progress.level, progress.experience, progress.offer_id, progress.offer_options,
 			progress._spell_levels, progress.upgrade_stacks, progress.free_offer],
 		"waiting": run.party.waiting_for_choices(), "paused": run.get_tree().paused,
@@ -128,6 +129,9 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 	run.health.max_health = state.health[1]
 	run.health.hits_taken = state.hits
 	run.health.charm.sync(state.charm)
+	run.health.last_light_ready = state.last_light[0]
+	run.health.last_light_spent = state.last_light[1]
+	run._director.wave_hint = state.pace
 	if run.tide_trial:
 		var data: Array = state.trial
 		run.health.shield = data[0]
@@ -320,8 +324,9 @@ func _apply_enemies(run: Run, rows: Array) -> void:
 			if enemy._circle.visible:
 				enemy._circle.global_position = center
 		elif enemy is Bomber:
-			var center: Vector3 = row[8]
-			enemy._circle.visible = center.is_finite()
+			if row[7] > 0.0:
+				enemy.position = row[2]
+			enemy.show_fuse(row[7])
 		if enemy is Ranged:
 			enemy.show_aim(row[7] >= 0.0, row[7])
 	_remove_absent(_enemies, alive)

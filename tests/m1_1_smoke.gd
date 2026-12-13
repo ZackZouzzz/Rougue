@@ -56,7 +56,9 @@ func _verify() -> void:
 			for enemy in director.get_children():
 				enemy.queue_free()
 			await process_frame
-			director.add_chaser(Vector3(0.3, 0, 0)).move_speed = 0.0
+			var contact = director.add_chaser(Vector3(0.3, 0, 0))
+			contact.move_speed = 0.0
+			contact.knockback_resist = 1.0 # Hold contact through the last-light pulse.
 			await _verify_contact_damage(run, health_bar)
 		else:
 			_check(positions == first_positions, "Same seed reproduces the first spawn positions")
@@ -88,7 +90,7 @@ func _verify_contact_damage(run: Run, health_bar: ProgressBar) -> void:
 	await physics_frame
 	_check(run.health.current_health == 100 - 2 * damage and health_bar.value == 100 - 2 * damage,
 		"Normal contact damage resumes at exactly one second")
-	await _wait_ticks(ticks * ceili(100.0 / damage))
+	await _wait_ticks(ticks * (ceili(100.0 / damage) + 2))
 	_check(run.health.current_health == 0 and health_bar.value == 0,
 		"Continuous contact reaches zero without going below it")
 

@@ -4,9 +4,10 @@ const Setup = preload("res://game/run/run_setup.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const Heroes = preload("res://game/content/hero_catalog.gd")
 const VERSION := 1
-# Only this exact balance-only update preserves the previous build and card schema.
+# Only these released balance updates share the previous build and card schema.
 const CONTENT_1200 := "e73e6ec6aace20b86f3e838fa9cb5bd98a03e77ff2c3fd46299f7d31cf32f2e6"
 const CONTENT_1201 := "18184c33a68e9c69fb5f793ed25cbf42619ceed97ca8dfc9c5c2edd538d3c750"
+const CONTENT_1202 := "4711589ac1b9827ab85b20867c06dfc5d1c7364710ebf3663205ee8baa982221"
 const ROUTES := ["mine", "ferry"]
 const NAMES := {"stock": "原装", "ice_shuttle": "冰梭", "hail": "霰雨", "core": "炭核", "ember": "火种",
 	"copper": "铜漏", "return_knot": "归途结", "heal": "恢复 25 生命", "swap": "换灯饰", "switch": "换分支"}
@@ -70,7 +71,7 @@ func finish_leg(run: Node, member = null) -> bool:
 	data.build = {"hp": life.current_health, "max_hp": life.max_health,
 		"speed": actor.move_speed, "pickup": p.pickup_radius, "level": p.level, "xp": p.experience,
 		"free": p.free_upgrades, "upgrades": p.upgrade_stacks.duplicate(), "spells": p._spell_levels.duplicate(),
-		"fire_hits": combat.elemental.fire_hits}
+		"fire_hits": combat.elemental.fire_hits, "last_light_spent": life.last_light_spent}
 	data.history.append({"map": String(run.level_id), "ticks": run.elapsed_ticks, "kills": run.defeated_count,
 		"hp": life.current_health, "charm_uses": life.charm.uses, "charm_total": life.charm.total})
 	data.stage += 1
@@ -155,8 +156,8 @@ func restore() -> bool:
 		var saved = parser.data
 		if not saved is Dictionary:
 			continue
-		if saved.get("content") == CONTENT_1200 and Config.fingerprint() == CONTENT_1201:
-			saved.content = CONTENT_1201
+		if saved.get("content") in [CONTENT_1200, CONTENT_1201] and Config.fingerprint() == CONTENT_1202:
+			saved.content = CONTENT_1202
 		if saved.get("version") != VERSION or saved.get("content") != Config.fingerprint():
 			error = "继续点与当前版本或配置不一致，原档已保留"
 			return false
@@ -183,6 +184,8 @@ func _valid(d: Dictionary) -> bool:
 			and d.get("seeds") is Array and d.seeds.size() == 3 and d.get("history") is Array
 			and d.history.size() == int(d.stage) and d.get("claims") is Array and d.get("candidates") is Array
 			and d.claims.size() == int(d.stage) - int(not d.ready) and d.get("build") is Dictionary):
+		return false
+	if not d.build.get("last_light_spent", false) is bool:
 		return false
 	for k in ["hp", "max_hp", "level", "xp", "free", "speed", "pickup", "fire_hits"]:
 		if not d.build.get(k) is float:

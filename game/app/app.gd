@@ -270,6 +270,9 @@ func _process(_delta: float) -> void:
 		cues.update_events(active_run.elapsed_ticks, active_run.stats.pickups, active_run.health.hits_taken,
 			active_run.stats.refractions, active_run.objective.lit_count)
 		_update_objective()
+		var pace := active_run._director.wave_hint
+		if not pace.is_empty() and not active_run.boss_spawned and not active_run.elite_wave_started:
+			objective_label.text += "  ·  " + pace
 	if debug_info.is_visible_in_tree() and active_run != null:
 		var enemies := active_run.enemy_count()
 		var bolts := active_run.combat.bolts.get_child_count() + active_run.combat.hostile_bolts.get_child_count()
@@ -1401,7 +1404,9 @@ func _format_time(seconds: int) -> String:
 func _update_health_display(current: int, maximum: int) -> void:
 	health_bar.max_value = maximum
 	health_bar.value = current
-	health_label.text = "生命耗尽" if current == 0 else "生命  %d / %d" % [current, maximum]
+	var title := "残灯" if active_run.health.last_light_ready else "生命"
+	health_label.text = "生命耗尽" if current == 0 else "%s  %d / %d" % [title, current, maximum]
+	health_label.modulate = Color("#ffdb8d") if active_run.health.last_light_ready else Color.WHITE
 	if current == 0 and lan.in_match and active_run.outcome == Run.Outcome.ACTIVE:
 		health_label.text = "倒地 · 等待救援"
 

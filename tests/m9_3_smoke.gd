@@ -63,6 +63,9 @@ func _verify() -> void:
 				run.request_lamp_toggle()
 				await _wait_ticks(2)
 		_check(run.expedition_elites.size() == 2 and not run.boss_spawned, "Elite pair replaces boss")
+		run.health.protection_ticks = 0
+		run.health.take_damage(1000)
+		_check(run.health.last_light_spent and run.health.current_health == 1, "Spend the expedition last light")
 		run.health.max_health = 110
 		run.health.current_health = 61
 		run.progression.level = 5
@@ -92,6 +95,12 @@ func _verify() -> void:
 		_write(trip.path, JSON.stringify(envelope))
 		_check(trip.restore() and trip.data.content == Config.fingerprint()
 			and trip.data.seed == 96127, "1.20.0 camp retains the seed across the survival balance update")
+		other.content = trip.CONTENT_1201
+		other.build.erase("last_light_spent")
+		envelope.payload = JSON.stringify(other)
+		envelope.digest = envelope.payload.sha256_text()
+		_write(trip.path, JSON.stringify(envelope))
+		_check(trip.restore() and trip.data.content == Config.fingerprint(), "1.20.1 camp accepts the new balance")
 		other.content = "other-version"
 		envelope.payload = JSON.stringify(other)
 		envelope.digest = envelope.payload.sha256_text()
@@ -123,6 +132,7 @@ func _verify() -> void:
 	var salt := app.active_run as Run
 	_check(salt.salt != null and salt.health.current_health == 61 and salt.health.max_health == 110
 		and salt.health.protection_ticks in [59, 60] and salt.health.charm.id == &"return_knot", "HP, one-second protection and personal charm")
+	_check(salt.health.last_light_spent and not salt.health.last_light_ready, "Camp reload does not renew a spent light")
 	_check(salt.progression.level == 5 and salt.progression.experience == 7 and is_equal_approx(salt._player.move_speed, 2.3)
 		and is_equal_approx(salt.progression.pickup_radius, 0.72) and salt.progression.modifiers.bonusProjectileCount == 2
 		and salt.progression.modifiers.enableLanternRefract and salt.progression.equipped_spells() == [Config.FIRE, Config.VOLT],

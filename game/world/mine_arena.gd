@@ -1,4 +1,4 @@
-extends "res://game/world/graybox_arena.gd"
+extends "res://game/world/landscapes/landscape.gd"
 
 const LampObjective = preload("res://game/world/lamp_objective.gd")
 const SpawnDirector = preload("res://game/world/spawn_director.gd")
@@ -63,26 +63,11 @@ func spawn_rules(difficulty: StringName) -> Dictionary:
 
 
 func _ready() -> void:
-	super._ready()
-	var rock := _stone_material(Color("#363d46"))
-	var top := _stone_material(Color("#75624f"))
+	_landscape(Place.MINE, preload("res://game/world/landscapes/mine.glb"),
+		preload("res://game/world/landscapes/mine.webp"))
 	for bounds: Rect2 in ROCKS:
 		var center := bounds.get_center()
-		_add_wall(Vector3(center.x, 0.12, center.y), Vector3(bounds.size.x, 0.33, bounds.size.y), rock, top)
-	var rail := _stone_material(Color("#71624f"))
-	for offset in [-0.39, 0.39]:
-		_rail(Vector3(-2.75, 0.019, offset), Vector3(16.9, 0.018, 0.045), rail)
-		_rail(Vector3(offset, 0.019, 0.0), Vector3(0.045, 0.018, 12.9), rail)
-		for depth in [-BRANCH_SOCKET_DEPTH, BRANCH_SOCKET_DEPTH]:
-			_rail(Vector3(2.8, 0.019, depth + offset), Vector3(5.6, 0.018, 0.045), rail)
-	for index in 20:
-		_rail(Vector3(-10.7 + 0.52 * index, 0.009, 0.0), Vector3(0.08, 0.014, 1.04), rail)
-	var marker := _stone_material(Color("#69a9a3"))
-	for depth in [-BRANCH_SOCKET_DEPTH, 0.0, BRANCH_SOCKET_DEPTH]:
-		var socket := TorusMesh.new()
-		socket.inner_radius = 0.37
-		socket.outer_radius = 0.43
-		_add_mesh(socket, marker, Vector3(0.0, 0.039, depth))
+		_boundary(Vector3(center.x, 0.12, center.y), Vector3(bounds.size.x, 0.33, bounds.size.y))
 	for id in WAYPOINTS.size():
 		_paths.add_point(id, WAYPOINTS[id])
 		for other in id:
@@ -175,9 +160,3 @@ func _crosses_rect(origin: Vector2, motion: Vector2, bounds: Rect2) -> bool:
 		if enter > leave:
 			return false
 	return true
-
-
-func _rail(point: Vector3, size: Vector3, material: Material) -> void:
-	var box := BoxMesh.new()
-	box.size = size
-	_add_mesh(box, material, point)

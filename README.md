@@ -1,6 +1,16 @@
 # 守灯人
 
-当前版本是 Windows 和 Android 的 2.5D 俯视角试玩版 v1.20.1，提供单人和 2–4 人局域网合作。房主和队友请使用同一版本。
+当前试玩版 v1.20.3 支持 Windows、Android 和 iOS，提供 2.5D 俯视角单人模式和 2–4 人局域网合作。三端内置简体中文字体。房主和队友请使用同一版本。
+
+## 利用喘息期返阵
+
+普通及以上难度的完整地图会交替出现增援、强袭和喘息。左上角显示「喘息」时，常规刷怪频率减半。场上敌人仍会攻击，趁空隙捡经验、收灯或者走回金圈。普通模式前两级能从更远处捡经验晶体。
+
+灯蛾点燃时，橙色外圈标出爆炸范围。黄色内圈向外扩张，碰到外圈时爆炸。灯蛾被击倒后仍会爆炸。
+
+简单、普通模式的金色「残灯」表示还能保命一次。受到致命伤害后保留 1 点生命，击退附近普通怪并无敌 2 秒。血条标题变回白色「生命」后，这次机会已用掉。联机时每人独立，远征三段共用一次。
+
+[波次时间表、实机画面与同种子对照](./docs/试玩/v1.20.2/README.md)
 
 ## 受伤后怎样脱身
 
@@ -173,6 +183,7 @@ $godot = 'C:\path\to\Godot_v4.8-stable_win64_console.exe'
 & $godot --headless --path . --fixed-fps 60 --script res://tests/m10_1_smoke.gd
 & $godot --headless --path . --fixed-fps 60 --script res://tests/m10_1_playthrough.gd
 & $godot --headless --path . --fixed-fps 60 --script res://tests/m10_1_1_smoke.gd
+& $godot --headless --path . --fixed-fps 60 --script res://tests/m10_1_2_smoke.gd
 
 @('first','claim','last') | ForEach-Object {
     $env:ROUGUE_CAMP_ID = "$PID"

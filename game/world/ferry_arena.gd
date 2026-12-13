@@ -1,4 +1,4 @@
-extends "res://game/world/graybox_arena.gd"
+extends "res://game/world/landscapes/landscape.gd"
 
 const LampObjective = preload("res://game/world/lamp_objective.gd")
 const LampStation = preload("res://game/world/lamp_station.gd")
@@ -43,18 +43,10 @@ var _bridge_encounter_released := false
 
 
 func _ready() -> void:
-	super._ready()
+	_landscape(Place.FERRY, preload("res://game/world/landscapes/ferry.glb"),
+		preload("res://game/world/landscapes/ferry.webp"))
 	add_child(beam)
-	var water := _stone_material(Color("#1b4c5e"))
-	water.roughness = 0.36
-	var current := _stone_material(Color("#337287"))
-	var timber := _stone_material(Color("#82614a"))
-	var trim := _stone_material(Color("#b49566"))
-	var stone := _stone_material(Color("#777b68"))
 	var river_width := RIVER_HALF_WIDTH * 2
-	_box(self, Vector3(river_width, 0.017, half_size.y * 2.0), Vector3.ZERO, water)
-	for lane in [-0.98, -0.32, 0.41, 0.99]:
-		_box(self, Vector3(0.035, 0.01, half_size.y * 2.0 - 0.08), Vector3(lane, 0.014, 0.0), current)
 	for span: Vector2 in [Vector2(-half_size.y, BRIDGE_Z - CHANNEL_HALF_WIDTH),
 			Vector2(BRIDGE_Z + CHANNEL_HALF_WIDTH, FORD_Z - CHANNEL_HALF_WIDTH),
 			Vector2(FORD_Z + CHANNEL_HALF_WIDTH, half_size.y)]:
@@ -64,29 +56,35 @@ func _ready() -> void:
 		Vector3(river_width, 0.48, CHANNEL_HALF_WIDTH * 2), WATER_LAYER)
 	_bridge_gate = _barrier(Vector3(-RIVER_HALF_WIDTH, 0.46, BRIDGE_Z),
 		Vector3(0.18, 0.94, CHANNEL_HALF_WIDTH * 2), 1)
-	_box(_bridge_gate, Vector3(0.15, 0.9, CHANNEL_HALF_WIDTH * 2), Vector3.ZERO, timber)
-	_box(_bridge_gate, Vector3(0.2, 0.07, CHANNEL_HALF_WIDTH * 2), Vector3.UP * 0.42, trim)
 	_deck = Node3D.new()
 	add_child(_deck)
 	_deck.hide()
-	for index in 10:
-		_box(_deck, Vector3(0.304, 0.03, CHANNEL_HALF_WIDTH * 2),
-			Vector3(-1.45 + 0.322 * index, 0.022, BRIDGE_Z), timber if index % 2 else trim)
-	for index in 9:
-		_box(self, Vector3(0.32, 0.045, 1.88),
-			Vector3(-1.50 + 0.375 * index, 0.018, FORD_Z), stone)
+	# A brass joint caps the two animated spans when they meet.
+	var joint := BoxMesh.new()
+	joint.size = Vector3(.069, .035, CHANNEL_HALF_WIDTH * 2)
+	var trim := MeshInstance3D.new()
+	trim.mesh = joint
+	trim.material_override = _stone_material(Color("#dca553"))
+	trim.position = Vector3(0, .032, BRIDGE_Z)
+	_deck.add_child(trim)
+	_set_spans(false, false)
 	_bridge_sign = _sign(Vector3(0.0, 0.68, BRIDGE_Z), "吊桥收起", Color("#ffddaa"))
 	bridge_shield = SHIELD_SCENE.instantiate() as BridgeShield
 	bridge_shield.position = BRIDGE_SHIELD
 	add_child(bridge_shield)
 	_sign(Vector3(0.0, 0.28, FORD_Z), "浅滩", Color("#daf4eb"))
 	_tower_sign = _sign(Vector3(3.3, 0.86, FORD_Z + 0.12), "塔楼射线", Color("#ffc3a7"))
-	var plinth := _stone_material(Color("#5d655d"))
-	_box(self, Vector3(1.52, 0.06, 2.52), Vector3(2.93, 0.008, 3.18), plinth)
-	for marker in [2.12, 3.18, 4.22]:
-		_box(self, Vector3(0.24, 0.10, 0.30), Vector3(3.64, 0.025, marker), stone)
-	for point in [Vector3(2.42, 0.0, 2.35), Vector3(2.93, 0.0, 4.0)]:
-		_box(self, Vector3(0.76, 0.08, 0.76), point + Vector3.DOWN * 0.015, stone)
+
+
+func _set_spans(open: bool, animate: bool) -> void:
+	for side: int in [-1, 1]:
+		var span := scenery.get_node("SpanWest" if side < 0 else "SpanEast") as Node3D
+		var angle := 0.0 if open else -side * 1.01
+		if animate:
+			span.create_tween().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN).tween_property(
+				span, "rotation:z", angle, 0.24)
+		else:
+			span.rotation.z = angle
 
 
 func bind_objective(objective: LampObjective) -> void:
@@ -133,6 +131,7 @@ func sync_objective() -> void:
 	if bridge_open != stations[BRIDGE].lit:
 		bridge_open = stations[BRIDGE].lit
 		_deck.visible = bridge_open
+		_set_spans(bridge_open, true)
 		_bridge_gate.visible = not bridge_open
 		_bridge_gate.collision_layer = 0 if bridge_open else 1
 		_closed_channel.collision_layer = 0 if bridge_open else WATER_LAYER
@@ -213,16 +212,6 @@ func _barrier(center: Vector3, size: Vector3, layer: int) -> StaticBody3D:
 	wall.add_child(collider)
 	add_child(wall)
 	return wall
-
-
-func _box(parent: Node3D, size: Vector3, center: Vector3, material: Material) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	var instance := MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.material_override = material
-	instance.position = center
-	parent.add_child(instance)
 
 
 func _sign(point: Vector3, title: String, tint: Color) -> Label3D:

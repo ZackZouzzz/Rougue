@@ -16,6 +16,10 @@ window/size/viewport_height=540
 window/stretch/mode="canvas_items"
 window/handheld/orientation=0
 
+[gui]
+
+theme/custom_font="res://game/fonts/NotoSansSC-Regular.otf"
+
 [input]
 
 move_left={

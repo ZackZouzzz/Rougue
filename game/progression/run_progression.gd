@@ -22,6 +22,7 @@ const PICKUP_GAIN := 0.12
 var level := 1
 var experience := 0
 var pickup_radius := 0.48
+var early_bonus: Array = []
 var offer_id := 0
 var offer_options: Array[StringName] = []
 var free_upgrades := 0
@@ -108,12 +109,16 @@ static func create_drop(point: Vector3, value: int, relic: bool) -> ExperienceDr
 	return drop
 
 
-func collect_near(player_position: Vector3, radius_bonus: float = 0.0, xp_only := false) -> int:
+func crystal_bonus() -> float:
+	return float(early_bonus[level - 1]) if level <= early_bonus.size() else 0.0
+
+
+func collect_near(player_position: Vector3, radius_bonus: float = 0.0, xp_only := false, extra_xp_radius := 0.0) -> int:
 	var collected := 0
 	var relic_count := 0
 	var radius := pickup_radius + radius_bonus
-	for drop in _experience_field.nearby(player_position, radius):
-		if xp_only and drop.relic:
+	for drop in _experience_field.nearby(player_position, radius + extra_xp_radius):
+		if drop.relic and (xp_only or drop.position.distance_squared_to(player_position) > radius * radius):
 			continue
 		collected += drop.value
 		relic_count += int(drop.relic)

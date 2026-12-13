@@ -83,8 +83,11 @@ func _verify_defeat(run: Run) -> void:
 	var damage := _normal_damage(int(DifficultyConfig.enemy(DifficultyConfig.CHASER).contactDamage))
 	var ticks_between_hits := ceili(run.health.protection_seconds * Engine.physics_ticks_per_second)
 	var lethal_ticks := (ceili(100.0 / damage) - 1) * ticks_between_hits + 1
+	lethal_ticks += 2 * Engine.physics_ticks_per_second # one last light before the finishing hit
 	var seconds := floori((run.elapsed_ticks + lethal_ticks) / float(Engine.physics_ticks_per_second))
-	director.add_chaser(Vector3(0.3, 0.0, 0.0)).move_speed = 0.0
+	var contact = director.add_chaser(Vector3(0.3, 0.0, 0.0))
+	contact.move_speed = 0.0
+	contact.knockback_resist = 1.0 # Hold contact through the last-light pulse.
 	await _wait_ticks(lethal_ticks + 5)
 	var title := current_scene.get_node(TITLE) as Label
 	var summary := current_scene.get_node(SUMMARY) as Label

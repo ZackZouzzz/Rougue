@@ -1,4 +1,4 @@
-extends "res://game/world/graybox_arena.gd"
+extends "res://game/world/landscapes/landscape.gd"
 
 const LampObjective = preload("res://game/world/lamp_objective.gd")
 const Config = preload("res://game/content/combat_config.gd")
@@ -27,6 +27,7 @@ var _tick := 0
 var _preview := false
 var _objective: LampObjective
 var _surface := ShaderMaterial.new()
+var _spray: MultiMeshInstance3D
 
 
 func spawn_rules(difficulty: StringName) -> Dictionary:
@@ -106,6 +107,10 @@ func advance(tick: int) -> void:
 	_surface.set_shader_parameter("phase", phase)
 	_surface.set_shader_parameter("seconds", float(age) / hz)
 	_surface.set_shader_parameter("remaining", float(ticks_left) / hz)
+	_spray.visible = phase == Phase.WARNING or phase == Phase.FLOOD
+	if _spray.visible:
+		var travel := float(ticks_left) / (hz * WARNING_SECONDS) if phase == Phase.WARNING else 0.0
+		_spray.position.z = lerpf(BANK, half_size.y, travel) * (-1.0 if side == NORTH else 1.0)
 
 
 func damage_due() -> bool:
@@ -123,38 +128,15 @@ func threatens(point: Vector3) -> bool:
 
 
 func _ready() -> void:
-	super._ready()
 	_surface.shader = SaltFloor
 	_surface.set_shader_parameter("bank", BANK)
 	_surface.set_shader_parameter("east", EAST)
-	var ground := PlaneMesh.new()
-	ground.size = half_size * 2.0
-	_add_mesh(ground, _surface, Vector3.UP * 0.008)
-	_build_landmarks()
-
-
-func _build_landmarks() -> void:
-	var salt := _stone_material(Color("#e7f1e0"))
-	var blue := _stone_material(Color("#83cfcf"))
-	var copper := _stone_material(Color("#bf7340"))
-	# Crystals and bollards sit outside the playable boundary, leaving escape routes clear.
-	for sign_z in [-1, 1]:
-		for x in [-9.8, -6.5, -3.2, 0.2, 3.5, 6.8, 10.0]:
-			for i in 3:
-				var shard := CylinderMesh.new()
-				shard.radial_segments = 5
-				shard.top_radius = 0.0
-				shard.bottom_radius = 0.18
-				shard.height = 0.78 if i == 1 else 0.43
-				_add_mesh(shard, salt if i == 1 else blue,
-					Vector3(x + (i - 1) * 0.2, 0.16 + shard.height * 0.5, sign_z * (half_size.y + 0.12)))
-		for x in [-half_size.x - 0.12, half_size.x + 0.12]:
-			var post := CylinderMesh.new()
-			post.radial_segments = 8
-			post.top_radius = 0.13
-			post.bottom_radius = 0.18
-			post.height = 0.8
-			_add_mesh(post, copper, Vector3(x, 0.4, BANK * sign_z))
+	_landscape(Place.SALT, preload("res://game/world/landscapes/salt.glb"),
+		preload("res://game/world/landscapes/salt.webp"), _surface)
+	var width := (half_size.x + EAST) * 0.5
+	_spray = _swarm(Vector3(EAST - width, 0.05, 0), Vector2(width, 0.10),
+		108, Color("#aff8ff"), 0.19, 0.08, 0.29)
+	_spray.hide()
 	for x in [-3.1, 3.9]:
 		var label := Label3D.new()
 		label.text = "盐堤 · 高地"

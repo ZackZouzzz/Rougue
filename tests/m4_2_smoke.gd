@@ -96,14 +96,16 @@ func _verify_bomber(run: Run, director: SpawnDirector) -> void:
 	_check(objective.carrying and bomber.position.is_equal_approx(armed_at)
 		and run.health.current_health == 100, "An armed moth keeps the marked blast location after lamp recall")
 	await _wait_ticks(12)
+	_check(is_instance_valid(bomber) and bomber.fuse_left > 0.0, "The old half-second window no longer detonates")
+	await _wait_ticks(29)
 	_check(not is_instance_valid(bomber) and run.health.current_health == 100 - _normal_damage(20)
 		and run.defeated_count == 1, "Fused detonation deals damage exactly once and awards one defeat")
 
-	var doomed := director.add_enemy(BattleConfig.BOMBER, Vector3(5, 0, 0)) as Bomber
+	var doomed := director.add_enemy(BattleConfig.BOMBER, Vector3(7, 0, 0)) as Bomber
 	run.combat._resolve_hit(doomed, doomed.health)
 	_check(is_instance_valid(doomed) and doomed.health == 0 and doomed._circle.visible and run.defeated_count == 2,
-		"A lethal hit still starts the moth's half-second warning")
-	await _wait_ticks(33)
+		"A lethal hit still starts the moth's full warning")
+	await _wait_ticks(63)
 	var xp := 0
 	for drop: ExperienceDrop in run.progression.get_children():
 		xp += drop.value

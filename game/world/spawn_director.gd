@@ -60,6 +60,10 @@ var _spawn_left := 0.0
 var _charging_number := 0
 var boss_scene: PackedScene = BOSS_SCENE
 var _first_surges: Dictionary[int, bool] = {}
+var wave_rate := 1.0
+var wave_hint := ""
+var _rest_end := 0
+var _guard_quiet := 0
 
 
 func _ready() -> void:
@@ -81,6 +85,31 @@ func set_run_seed(value: int) -> void:
 	_rng.seed = value
 
 
+# Advance the ambient spawn budget only. Scripted guards and bosses stay on their own clocks.
+func update_wave(tick: int, just_lit: bool, tide_danger: bool) -> void:
+	wave_rate = 1.0
+	wave_hint = ""
+	var rates: Array = _settings.waveRates
+	if not enabled or not full_level or rates.is_empty():
+		return
+	var hz := Engine.physics_ticks_per_second
+	if just_lit:
+		_rest_end = tick + 3 * hz
+	var second := floori(float(tick - 1) / hz) % 60
+	var phase := 0 if second < 20 else (1 if second < 35 else (2 if second < 45 else 3))
+	wave_rate = rates[phase]
+	if tick < _rest_end:
+		wave_rate = rates[3]
+	elif tide_danger or _guard_quiet > 0:
+		wave_rate = minf(1.0, wave_rate)
+	_guard_quiet = maxi(0, _guard_quiet - 1)
+	if wave_rate < 1.0:
+		var remaining := maxi(60 - second if phase == 3 else 0, ceili(float(_rest_end - tick) / hz))
+		wave_hint = "喘息 %d秒" % remaining
+	elif wave_rate > 1.0:
+		wave_hint = "强袭" if phase == 2 else "增援"
+
+
 func advance(delta: float, view: Camera3D, objective: LampObjective = null) -> void:
 	camera = view
 	var number := 0
@@ -95,7 +124,7 @@ func advance(delta: float, view: Camera3D, objective: LampObjective = null) -> v
 	if number != _charging_number:
 		_charging_number = number
 		_spawn_left = _interval(number)
-	_spawn_left -= delta
+	_spawn_left -= delta * wave_rate
 	if _spawn_left <= 0.000001:
 		_spawn_left += _interval(number)
 		_spawn_batch(number, station_position)
@@ -105,6 +134,7 @@ func add_station_guards(point: Vector3, station_number: int) -> void:
 	if _first_surges.has(station_number):
 		return
 	_first_surges[station_number] = true
+	_guard_quiet = 2 * Engine.physics_ticks_per_second
 	_charging_number = station_number
 	_spawn_left = _interval(station_number)
 	_spawn_batch(station_number, point, station_number >= 2)
@@ -130,6 +160,7 @@ func _spawn_batch(number: int, station_position: Vector3, guaranteed_elite: bool
 	if number > 0:
 		pool = _settings.beaconPools[str(number)].duplicate()
 		pool.erase(String(Config.ELITE))
+	var moths_left := int(_settings.mothsPerBatch)
 	for index in mini(count, maxi(0, cap - get_child_count())):
 		var point := _find_spawn_position(station_position, false)
 		if not point.is_finite():
@@ -137,6 +168,11 @@ func _spawn_batch(number: int, station_position: Vector3, guaranteed_elite: bool
 		var id := Config.CHASER if _rng.randf() < float(_settings.roamingChaserShare) else Config.CHARGER
 		if number > 0:
 			id = StringName(pool[_rng.randi_range(0, pool.size() - 1)])
+		if id == Config.BOMBER:
+			if moths_left <= 0:
+				id = Config.CHASER
+			else:
+				moths_left -= 1
 		add_enemy(id, point)
 
 

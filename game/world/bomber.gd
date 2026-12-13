@@ -46,7 +46,7 @@ func advance_control(delta: float) -> bool:
 func advance_hazard(delta: float) -> void:
 	if fuse_left <= 0.0 or _exploded:
 		return
-	fuse_left = maxf(0.0, fuse_left - delta)
+	show_fuse(maxf(0.0, fuse_left - delta))
 	if fuse_left > 0.000001:
 		return
 	_exploded = true
@@ -71,5 +71,12 @@ func _on_lethal_hit() -> void:
 func _arm() -> void:
 	if fuse_left > 0.0:
 		return
-	fuse_left = float(_explode.fuseDuration)
-	_circle.show()
+	show_fuse(float(_explode.fuseDuration))
+
+
+func show_fuse(remaining: float) -> void:
+	fuse_left = remaining
+	_circle.visible = remaining > 0.0
+	if _circle.visible:
+		var material := _circle.mesh.surface_get_material(0) as ShaderMaterial
+		material.set_shader_parameter("fuse_progress", 1.0 - remaining / float(_explode.fuseDuration))

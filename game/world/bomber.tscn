@@ -5,6 +5,7 @@
 [ext_resource type="Shader" path="res://game/world/circle_warning.gdshader" id="3"]
 
 [sub_resource type="ShaderMaterial" id="Warning"]
+resource_local_to_scene = true
 shader = ExtResource("3")
 
 [sub_resource type="PlaneMesh" id="Blast"]

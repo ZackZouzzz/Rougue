@@ -25,6 +25,10 @@ const DIFFICULTY_NAMES := {EASY: "简单", NORMAL: "普通", HARD: "困难", NIG
 const DIFFICULTY_DEFAULTS := {
 	"enemyMoveSpeedMultiplier": 1.0,
 	"walkSpeedCaps": {},
+	"lastLightEnabled": false,
+	"earlyPickupBonus": [],
+	"waveRates": [],
+	"mothsPerBatch": 99,
 	"protectionSeconds": 1.0,
 	"enemyHealthMultiplier": 1.0,
 	"bossHealthMultiplier": 1.0,
@@ -104,6 +108,11 @@ static func upgrade_ids() -> Array[StringName]:
 static func reaction(first: StringName, second: StringName) -> Dictionary:
 	load_data()
 	return _reactions.get(_pair(first, second), {})
+
+
+static func last_light() -> Dictionary:
+	load_data()
+	return _data.lastLight
 
 
 static func emergency_sprint() -> Dictionary:

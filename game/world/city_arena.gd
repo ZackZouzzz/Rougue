@@ -1,4 +1,4 @@
-extends "res://game/world/graybox_arena.gd"
+extends "res://game/world/landscapes/landscape.gd"
 
 const Config = preload("res://game/content/combat_config.gd")
 const Objective = preload("res://game/world/lamp_objective.gd")
@@ -39,7 +39,7 @@ func bind_objective(objective: Objective) -> void:
 	for i in DISTRICTS.size():
 		var station := objective.stations[i]
 		station.display_name = DISTRICTS[i]
-		_build_gate(station.position, i)
+		_build_gate(station.position)
 	_objective.station_lit.connect(func(_station): _sync_route())
 	_sync_route()
 
@@ -115,11 +115,9 @@ func _render(spark_visible: bool) -> void:
 
 
 func _ready() -> void:
-	super._ready()
 	_floor.shader = FLOOR
-	var ground := PlaneMesh.new()
-	ground.size = half_size * 2.0
-	_add_mesh(ground, _floor, Vector3.UP * 0.009)
+	_landscape(Place.CITY, preload("res://game/world/landscapes/city.glb"),
+		preload("res://game/world/landscapes/city.webp"), _floor)
 	var gem := PrismMesh.new()
 	gem.size = Vector3(0.32, 0.52, 0.32)
 	_spark = MeshInstance3D.new()
@@ -133,13 +131,6 @@ func _ready() -> void:
 	_smith_label.pixel_size = 0.005
 	_smith_label.hide()
 	add_child(_smith_label)
-	# A low parapet keeps the playfield and all lines of sight open.
-	var basalt := _stone_material(Color("#414268"))
-	var brass := _stone_material(Color("#c49153"))
-	for sign_z in [-1, 1]:
-		for x in range(-10, 11, 2):
-			_box(Vector3(x, 0.24, sign_z * 7.28), Vector3(0.83, 0.48, 0.3), basalt)
-			_box(Vector3(x, 0.49, sign_z * 7.28), Vector3(0.91, 0.06, 0.32), brass)
 
 
 func _glow(tint: Color) -> StandardMaterial3D:
@@ -148,22 +139,8 @@ func _glow(tint: Color) -> StandardMaterial3D:
 	return mat
 
 
-func _box(point: Vector3, size: Vector3, mat: Material) -> void:
-	var mesh := BoxMesh.new()
-	mesh.size = size
-	_add_mesh(mesh, mat, point)
-
-
-func _build_gate(point: Vector3, index: int) -> void:
-	var tint := _glow(Color(COLORS[index]))
-	var stone := _stone_material(Color("#545071"))
-	var sign_x := signf(point.x)
-	var gate := point + Vector3.RIGHT * sign_x * 1.6
-	for side in [-1, 1]:
-		var base: Vector3 = gate + Vector3.RIGHT * side * 0.44
-		_box(base + Vector3.UP * 0.27, Vector3(0.20, 0.54, 0.26), stone)
-		_box(base + Vector3.UP * 0.57, Vector3(0.23, 0.08, 0.29), tint)
-	_box(gate + Vector3.UP * 0.69, Vector3(1.24, 0.17, 0.36), stone)
+func _build_gate(point: Vector3) -> void:
+	var gate := point + Vector3.RIGHT * signf(point.x) * 1.6
 	var label := Label3D.new()
 	label.position = gate + Vector3.UP * 1.04
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED

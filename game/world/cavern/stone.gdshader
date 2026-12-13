@@ -1,72 +1,66 @@
 shader_type spatial;
 render_mode diffuse_lambert, specular_disabled;
-varying vec2 ground;
+#include "res://game/world/terrain/paint.gdshaderinc"
+
+uniform sampler2D slate : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D paving : source_color, repeat_enable, filter_linear_mipmap_anisotropic;
+uniform sampler2D moss : source_color, repeat_enable, filter_linear_mipmap;
+uniform sampler2D grain : repeat_enable, filter_linear_mipmap;
 uniform bool bridge = false;
 uniform float awakened = 0.0;
-
-vec2 hash(vec2 p) {
-	vec3 v = fract(p.xyx * vec3(0.1031,0.1030,0.0973));
-	v += dot(v, v.yzx + 33.33);
-	return fract((v.xx + v.yz) * v.zy);
-}
+varying vec2 ground;
 
 void vertex() {
 	ground = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xz;
 }
-
 void fragment() {
 	vec2 p = ground;
-	float grain = hash(floor(p*95.0)).x - 0.5;
-	float margin;
-	float shade;
-	float metal = 0.0;
+	vec3 cloud = texture(grain, p*.099).rgb;
+	vec3 fleck = texture(grain, p*.61).rgb;
+	vec3 base;
+	float metal = 0.;
+	float runes = 0.;
 	float rim;
-	float runes = 0.0;
 	if (bridge) {
-		vec2 bricks = p * vec2(0.98, 1.46);
-		bricks.x += 0.5 * mod(floor(bricks.y+0.5), 2.0);
-		vec2 edge = abs(fract(bricks+0.5)-0.5);
-		margin = 0.5 - max(edge.x, edge.y);
-		shade = hash(floor(bricks+0.5)).x;
-		metal = 1.0 - smoothstep(0.018, 0.034, abs(abs(p.y)-1.48));
-		float zig = abs(fract((p.x+abs(p.y)*0.65)*0.46)-0.5);
-		metal += (1.0 - smoothstep(0.008,0.021,zig))*smoothstep(0.75,0.8,abs(p.y))*(1.0-smoothstep(1.29,1.34,abs(p.y)));
-		rim = smoothstep(1.12,1.76,abs(p.y));
+		base = paint_tile(paving, p*vec2(.145,.132)+.5)*vec3(.88,.67,.59);
+		metal = 1.-smoothstep(.012,.03,abs(abs(p.y)-1.48));
+		float zig = abs(fract((p.x+abs(p.y)*.65)*.46)-.5);
+		metal += (1.-smoothstep(.008,.021,zig))*smoothstep(.75,.8,abs(p.y))*(1.-smoothstep(1.29,1.34,abs(p.y)));
+		rim = smoothstep(1.08,1.72,abs(p.y));
 	} else {
-		vec2 tile = p * vec2(1.3,1.62);
-		tile += 0.029*sin(tile.yx*6.0)+0.012*sin(tile.yx*13.0)+0.006*sin(tile*32.0)+grain*0.018;
-		float best = 5.0;
-		float second = 5.0;
-		shade = 0.0;
-		for(int y=-1; y<=1; y++){
-			for(int x=-1; x<=1; x++){
-				vec2 cell = floor(tile)+vec2(float(x),float(y));
-				vec2 seed = hash(cell);
-				vec2 offset = cell + 0.14 + 0.72*seed - tile;
-				float d = dot(offset,offset);
-				if(d < best) {
-					second = best;
-					best = d;
-					shade = seed.x;
-				} else { second = min(second, d); }
-			}
-		}
-		margin = (second-best)*0.47;
-		rim = smoothstep(2.4,3.48,abs(p.y));
-		vec2 local = p-vec2(9.8,0.0);
+		vec2 uv = (p-vec2(sign(p.x)*9.8,0.))/8.94 + .5;
+		if (p.x > 0.) uv = vec2(1.-uv.y, uv.x);
+		uv += .027*(cloud.rg-.5);
+		base = paint_tile(slate,uv);
+		float fringe = max(abs(p.y)-3.3,abs(p.x)-15.);
+		rim = smoothstep(-1.22,.15,fringe+.28*cloud.r);
+		vec3 growth = texture(moss,p*.32).rgb;
+		float lichens = smoothstep(.56,1.02,cloud.g*.53+fleck.r*.31+rim*.48);
+		lichens *= smoothstep(5.86,7.5,abs(p.x));
+		base = mix(base, growth*vec3(.83,.71,.84),lichens*.85);
+		float value = dot(base,vec3(.26,.56,.18));
+		base = mix(base,vec3(.25*value+.21),.32);
+		base *= mix(vec3(1.,.97,.86),vec3(1.08,.96,1.08),smoothstep(-10.,6.,p.x));
+		// Tight shadow under the beacon, diffuse pool of amber beyond the rim.
+		vec2 plinth = p - (p.x < 0. ? vec2(-8.5,-.85) : vec2(9.8,1.35));
+		float contact = length(plinth + vec2(.09,-.06));
+		base *= .55 + .45*smoothstep(.48,.93,contact+.12*(fleck.g-.5));
+		vec2 local = p-vec2(9.8,0.);
 		float radius = length(local);
 		float ring = min(abs(radius-2.87),abs(radius-3.04));
-		float arc = cos(12.0*atan(local.y, local.x+0.0001));
-		metal = (1.0-smoothstep(0.012,0.028,ring))*step(-0.88,arc);
-		runes = (1.0-smoothstep(0.06,0.1,abs(radius-2.96)+2.2*(1.0-arc)))*awakened;
+		float arc = cos(12.*atan(local.y,local.x+.0001));
+		metal = (1.-smoothstep(.012,.028,ring))*step(-.88,arc);
+		runes = (1.-smoothstep(.06,.1,abs(radius-2.96)+2.2*(1.-arc)))*awakened;
 	}
-	vec3 base = mix(vec3(0.246,0.325,0.343),vec3(0.325,0.292,0.364),smoothstep(-9.0,7.0,p.x));
-	float stain = sin(p.x*2.1+sin(p.y*3.8))*sin(p.y*1.9+cos(p.x*3.2));
-	base *= (0.78 + 0.29*shade + grain*0.09 + 0.064*stain) * (0.67 + 0.33*smoothstep(0.0,0.032,margin));
-	base += 0.029*(1.0-smoothstep(0.0,0.016,abs(margin-0.034)));
-	base *= 1.0 - rim*0.55;
-	ALBEDO = mix(base, vec3(0.61,0.38,0.18)*(0.8+0.2*shade), metal);
-	EMISSION = vec3(0.87,0.46,0.06)*runes;
-	if(bridge) { EMISSION += vec3(0.38,0.085,0.016)*rim; }
-	ROUGHNESS = 0.88;
+	// Derive small surface slopes in screen space from the painted chips.
+	// The view-space normal keeps the relief aligned as the camera follows.
+	float height = dot(base,vec3(.24,.6,.16));
+	vec2 slope = clamp(vec2(dFdx(height),dFdy(height))*3.5,vec2(-.22),vec2(.22));
+	vec3 gradient = vec3(slope,0.);
+	NORMAL = normalize(NORMAL - gradient + NORMAL*dot(gradient,NORMAL));
+	base *= (.78+.26*cloud.r+.18*fleck.b)*(1.-rim*.51);
+	ALBEDO = mix(base*1.11,vec3(.76,.46,.19),metal);
+	EMISSION = vec3(.87,.46,.06)*runes + base*.21;
+	if(bridge) { EMISSION += vec3(.36,.086,.023)*rim; }
+	ROUGHNESS = .81;
 }

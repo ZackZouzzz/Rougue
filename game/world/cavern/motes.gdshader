@@ -5,9 +5,11 @@ uniform float drift = 0.0;
 uniform float rise = 0.0;
 uniform float core = 0.0;
 varying float flicker;
+varying float wing;
 void vertex() {
 	float phase = float(INSTANCE_ID)*57.83 + MODEL_MATRIX[3].x*3.3;
 	float t = TIME+phase;
+	wing = .49 + .26*sin(t*19.);
 	vec3 offset = vec3(sin(t*1.27),0.55*cos(t*1.8),sin(t*0.89))*drift;
 	float age = fract(t*0.37);
 	offset.y += age*rise;
@@ -22,5 +24,12 @@ void fragment() {
 	float glow = halo*halo*halo;
 	float bulb = 1.0-smoothstep(0.004,0.032,d);
 	ALBEDO = tint.rgb*glow + vec3(1.0,0.97,0.65)*bulb*core*1.5;
+	if (core > .99) {
+		// The pale beating wings remain legible on the largest fireflies.
+		vec2 lobe = vec2(abs(p.x)-.32, p.y+.22+abs(p.x)*wing)*vec2(3.9,9.);
+		float wings = 1.-smoothstep(.48,1.32,dot(lobe,lobe));
+		ALBEDO = tint.rgb * glow * .55 + vec3(1.,.97,.46)*bulb*1.89
+			+ vec3(.73,.87,.7)*wings*.65;
+	}
 	ALPHA = tint.a*flicker;
 }

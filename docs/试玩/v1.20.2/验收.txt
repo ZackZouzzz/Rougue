@@ -1,0 +1,222 @@
+suite2
+PASS 32 / 32
+android_touch 960x540 exit 0
+Android touch smoke finished with 0 failure(s).
+m8_mine 960x540 exit 0
+M8 mine smoke finished with 0 failure(s).
+m8_4 960x540 exit 0
+M8.4 smoke finished with 0 failure(s).
+m8_5 960x540 exit 0
+M8.5 smoke finished with 0 failure(s).
+m9_1 960x540 exit 0
+M9.1 smoke finished with 0 failure(s).
+m9_2 960x540 exit 0
+M9.2 smoke finished with 0 failure(s).
+m9_3 960x540 exit 0
+M9.3 smoke finished with 0 failure(s).
+m9_4 960x540 exit 0
+M9.4 smoke finished with 0 failure(s).
+m10_1 960x540 exit 0
+M10.1 smoke finished with 0 failure(s).
+android_touch 1200x540 exit 0
+Android touch smoke finished with 0 failure(s).
+m8_mine 1200x540 exit 0
+M8 mine smoke finished with 0 failure(s).
+m8_4 1200x540 exit 0
+M8.4 smoke finished with 0 failure(s).
+m8_5 1200x540 exit 0
+M8.5 smoke finished with 0 failure(s).
+m9_1 1200x540 exit 0
+M9.1 smoke finished with 0 failure(s).
+m9_2 1200x540 exit 0
+M9.2 smoke finished with 0 failure(s).
+m9_3 1200x540 exit 0
+M9.3 smoke finished with 0 failure(s).
+m9_4 1200x540 exit 0
+M9.4 smoke finished with 0 failure(s).
+m10_1 1200x540 exit 0
+M10.1 smoke finished with 0 failure(s).
+m10_1_2_smoke.gd
+PASS | Shield resolves before last light
+PASS | easy lethal hit leaves 1 HP and two seconds
+PASS | Pulse only pushes nearby ordinary foes
+PASS | All hits including the last protected frame are blocked
+PASS | Next lethal hit ends the run
+PASS | Revival does not reset last light
+PASS | First-level pickup bonus only collects crystals
+PASS | Level two reduces the bonus
+PASS | Permanent pickup radius is unchanged
+PASS | Shield resolves before last light
+PASS | normal lethal hit leaves 1 HP and two seconds
+PASS | Pulse only pushes nearby ordinary foes
+PASS | All hits including the last protected frame are blocked
+PASS | Next lethal hit ends the run
+PASS | Revival does not reset last light
+PASS | Hard roaming batches per phase, clearing between waves: [10, 9, 8, 4]
+PASS | Cycle repeats at 60s
+PASS | High tide suppresses the surge
+PASS | Station reprieve lasts the full three seconds
+PASS | Surge resumes without restarting its clock
+PASS | One guard wave without concurrent surge
+PASS | No ambient pulse after boss arrival
+PASS | Independent warning fronts for simultaneous moths
+PASS | Hard danger area has 0.9 seconds of warning
+PASS | Outside the circle is safe
+PASS | Inside the circle still deals full damage
+PASS | Shield resolves before last light
+PASS | hard has no last light
+PASS | Shield resolves before last light
+PASS | nightmare has no last light
+M10.1.2 smoke finished with 0 failure(s).
+m9_3_smoke.gd
+PASS | Spend the expedition last light
+PASS | Camp offers fire forks and stock
+PASS | Camp was backed up before claiming
+PASS | 1.20.0 camp retains the seed across the survival balance update
+PASS | 1.20.1 camp accepts the new balance
+PASS | Reopen unclaimed camp
+PASS | Camp reload does not renew a spent light
+PASS | Victory clears the camp
+M9.3 smoke finished with 0 failure(s).
+tide-1
+PASS | Everybody tries the same fixed equipment
+PASS | Teammate recall cancels guard
+PASS | Personal sprint and protection reach each peer
+PASS | Each guest spent a personal light while the host kept theirs
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide host finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Personal sprint and protection reach each peer
+PASS | Each guest spent a personal light while the host kept theirs
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+tide-3
+PASS | Everybody tries the same fixed equipment
+PASS | Teammate recall cancels guard
+PASS | Personal sprint and protection reach each peer
+PASS | Each guest spent a personal light while the host kept theirs
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide host finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Personal sprint and protection reach each peer
+PASS | Each guest spent a personal light while the host kept theirs
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Personal sprint and protection reach each peer
+PASS | Each guest spent a personal light while the host kept theirs
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+PASS | Everybody tries the same fixed equipment
+PASS | Shell and local frost hit counters replicated
+PASS | Personal sprint and protection reach each peer
+PASS | Each guest spent a personal light while the host kept theirs
+PASS | Pause holds shield over five seconds
+PASS | Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+tide-play
+PASS | Enter salt flats with tidekeeper
+PASS | Auto-caster can select an upgrade
+PASS | Walk to safety before the first real wave
+PASS | Auto-caster can select an upgrade
+TIDE_RUN {"banked":303,"boss_slows":7,"casts":73,"freezes":16,"hits":60,"hp":74,"level":3,"radius":3.75,"result":"WON","returned":true,"seed":8042,"shells":4,"shields":1,"ticks":6213}
+PASS | Movement hits and freezes real enemies
+PASS | Walking back grants a shield
+PASS | Return after ebb, charge all lamps and defeat the eastern Gatekeeper
+PASS | Enter salt flats with tidekeeper
+PASS | Auto-caster can select an upgrade
+PASS | Walk to safety before the first real wave
+PASS | Auto-caster can select an upgrade
+TIDE_RUN {"banked":346,"boss_slows":8,"casts":77,"freezes":21,"hits":71,"hp":75,"level":3,"radius":3.75,"result":"WON","returned":true,"seed":96127,"shells":3,"shields":2,"ticks":6329}
+PASS | Movement hits and freezes real enemies
+PASS | Walking back grants a shield
+PASS | Return after ebb, charge all lamps and defeat the eastern Gatekeeper
+PASS | Enter salt flats with tidekeeper
+PASS | Auto-caster can select an upgrade
+PASS | Walk to safety before the first real wave
+PASS | Auto-caster can select an upgrade
+TIDE_RUN {"banked":330,"boss_slows":6,"casts":59,"freezes":20,"hits":56,"hp":89,"level":3,"radius":3.75,"result":"WON","returned":true,"seed":713,"shells":4,"shields":1,"ticks":4829}
+PASS | Movement hits and freezes real enemies
+PASS | Walking back grants a shield
+PASS | Return after ebb, charge all lamps and defeat the eastern Gatekeeper
+M10.1 playthrough finished with 0 failure(s).
+packed-0
+PASS Easy small fireball
+PASS Hard chaser damage and speed
+PASS Sprint and protection
+PASS Escape and restore speed
+PASS Surge and last light HUD
+PASS Personal rescue grants 1 HP and protection
+PASS Rest countdown and spent HUD
+packed-1
+PASS Easy small fireball
+PASS Hard chaser damage and speed
+PASS Sprint and protection
+PASS Escape and restore speed
+PASS Surge and last light HUD
+PASS Personal rescue grants 1 HP and protection
+PASS Rest countdown and spent HUD
+mixed
+PASS Everybody tries the same fixed equipment
+PASS Teammate recall cancels guard
+PASS Personal sprint and protection reach each peer
+PASS Each guest spent a personal light while the host kept theirs
+PASS Pause holds shield over five seconds
+PASS Retry clears trail and guard
+LAN tide host finished with 0 failure(s).
+Game process exit code = 0
+PASS Everybody tries the same fixed equipment
+PASS Shell and local frost hit counters replicated
+PASS Ice geometry replicated
+PASS Personal sprint and protection reach each peer
+PASS Each guest spent a personal light while the host kept theirs
+PASS Pause holds shield over five seconds
+PASS Retry clears trail and guard
+LAN tide guest finished with 0 failure(s).
+Game process exit code = 0
+workspace
+PASS | Shield resolves before last light
+PASS | easy lethal hit leaves 1 HP and two seconds
+PASS | Pulse only pushes nearby ordinary foes
+PASS | All hits including the last protected frame are blocked
+PASS | Next lethal hit ends the run
+PASS | Revival does not reset last light
+PASS | First-level pickup bonus only collects crystals
+PASS | Level two reduces the bonus
+PASS | Permanent pickup radius is unchanged
+PASS | Shield resolves before last light
+PASS | normal lethal hit leaves 1 HP and two seconds
+PASS | Pulse only pushes nearby ordinary foes
+PASS | All hits including the last protected frame are blocked
+PASS | Next lethal hit ends the run
+PASS | Revival does not reset last light
+PASS | Hard roaming batches per phase, clearing between waves: [10, 9, 8, 4]
+PASS | Cycle repeats at 60s
+PASS | High tide suppresses the surge
+PASS | Station reprieve lasts the full three seconds
+PASS | Surge resumes without restarting its clock
+PASS | One guard wave without concurrent surge
+PASS | No ambient pulse after boss arrival
+PASS | Independent warning fronts for simultaneous moths
+PASS | Hard danger area has 0.9 seconds of warning
+PASS | Outside the circle is safe
+PASS | Inside the circle still deals full damage
+PASS | Shield resolves before last light
+PASS | hard has no last light
+PASS | Shield resolves before last light
+PASS | nightmare has no last light
+M10.1.2 smoke finished with 0 failure(s).

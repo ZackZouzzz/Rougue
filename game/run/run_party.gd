@@ -49,6 +49,7 @@ func configure(run: Node, ids: PackedInt32Array) -> void:
 		run.configure_survival(guest.health, guest.actor)
 		guest.progress = Progress.new()
 		guest.progress.simple_mode = run.simple_mode
+		guest.progress.early_bonus = host.progress.early_bonus
 		guest.progress.set_starting_spell(Heroes.definition(pick.hero_id).primary_spell)
 		guest.progress.add_starting_spell(pick.secondary_spell)
 		guest.progress.set_run_seed(hash([run.run_seed, members.size()]))
@@ -203,7 +204,7 @@ func collect_experience() -> void:
 			var bonus := member.progress.pickup_radius - shared.pickup_radius
 			if _run.objective.carrying and id == carrier:
 				bonus += _run.objective.CARRY_PICKUP_BONUS
-			shared.collect_near(member.actor.position, bonus)
+			shared.collect_near(member.actor.position, bonus, false, member.progress.crystal_bonus())
 
 
 func _share_experience(amount: int) -> void:

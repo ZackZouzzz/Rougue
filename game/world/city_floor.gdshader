@@ -1,6 +1,10 @@
 shader_type spatial;
 render_mode unshaded, cull_disabled;
+#include "res://game/world/terrain/paint.gdshaderinc"
+uniform sampler2D detail : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 
+uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_disable;
+uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec4 links;
 uniform int action = -1;
 uniform int incoming = -1;
@@ -27,38 +31,46 @@ void fragment() {
 	vec3 tint = district == 0 ? vec3(0.35,0.84,0.96) : (district == 1 ? vec3(1.0,0.45,0.22) :
 		(district == 2 ? vec3(0.99,0.76,0.25) : vec3(0.75,0.48,0.96)));
 	float connected = links[district];
-	vec2 stone = p / vec2(1.05, 0.72);
-	stone.x += 0.5 * mod(floor(stone.y), 2.0);
-	vec2 edge = abs(fract(stone) - 0.5);
-	float joint = smoothstep(0.472, 0.495, max(edge.x, edge.y));
-	float grain = fract(sin(dot(floor(stone), vec2(51.5, 77.1))) * 768.0);
-	vec3 col = mix(vec3(0.095,0.098,0.19), vec3(0.18,0.20,0.315), grain);
+	vec3 dye = textureLod(stone, UV, 4.).rgb;
+	vec3 marble = paint_tile(detail,p*.147+.5);
+	vec3 col = marble*(dye*2.22+vec3(.026,.043,.097));
+	col+=texture(noise_tex,p*.24).r*vec3(.009,.012,.024);
+	vec3 brass = vec3(.89,.605,.315);
 	float d = length(q - gate);
 	float ring = length(p);
 	float road = abs(dot(q, normalize(vec2(-gate.y,gate.x))));
 	float path = dot(q, normalize(gate));
-	if (path < length(gate) && road < 1.06) {
-		col += vec3(0.052,0.055,0.074);
-		col = mix(col, vec3(0.63,0.48,0.26), line(road-0.99,0.021) * 0.65);
-	}
-	if (d < 2.36) {
-		col = mix(col, tint, 0.16);
-		col = mix(col, tint, line(d-2.28,0.027) * 0.63);
-	}
-	col *= 1.0 - 0.25 * joint;
-	if (ring > 1.2 && path < length(gate) && d > 0.63) {
-		float lane = line(road,0.033) * 0.85 + line(road-0.125,0.012) * 0.45;
+	if (ring > .4 && path < length(gate) && d > .49) {
+		float lane = line(road,0.021) + line(road-0.136,0.015);
+		float braid = line(road-.11*abs(sin(path*5.)),.008);
+		float race = pow(.5+.5*cos(path*4.+TIME*2.9),5.);
+		col += tint * (braid*.49+.49*race)*connected*exp(-road*4.);
 		if (district == incoming) {
 			lane += line(road-0.36,0.038);
 			lane += line(fract(2.0*path - 1.6*road)-0.5,0.055) * step(road,0.32);
 		}
-		col = mix(col, tint, lane * connected);
+		col = mix(col, tint, clamp(lane,0.,1.) * connected);
 	}
-	if (ring < 1.47) {
-		float angle = atan(p.y,p.x+0.00001);
-		float mark = cos(angle * 16.0) > 0.76 ? 0.135 : 0.035;
-		float rays = line(ring-1.14,mark) + line(ring-1.42,0.018) + line(max(q.x,q.y)+min(q.x,q.y)*0.41-0.84,0.02);
-		col = mix(col, vec3(0.83,0.65,0.35), min(1.0,rays));
+	if (ring < 4.21) {
+		float a=atan(p.y,p.x+.0001);
+		float ticks=step(.988,cos(a*60.));
+		float hours=step(.991,cos(a*12.));
+		float pattern=line(ring-3.78,.023)+line(ring-3.89,.012)+line(ring-3.11,.015)
+			+line(ring-2.26,.02)+line(ring-2.11,.012)+line(ring-.28,.054);
+		pattern+=ticks*line(ring-3.62,.073)+hours*line(ring-3.41,.22);
+		vec2 star=vec2(cos(round(a*6./3.14159)*.523599),sin(round(a*6./3.14159)*.523599))*2.61;
+		vec2 delta=abs(p-star);
+		pattern+=1.-smoothstep(.38,.53,sqrt(delta.x)+sqrt(delta.y));
+		float moon=smoothstep(.78,.81,length(p+vec2(.55,.74)))*(1.-smoothstep(.89,.92,length(p+vec2(.86,.52))));
+		col=mix(col,brass,clamp(pattern*.89+.71*moon,0.,1.));
+		for (int i=0;i<2;i++){
+			float angle=TIME*(i==0?.038:.00317)+(i==0?-.73:3.42);
+			vec2 dir=vec2(cos(angle),sin(angle));
+			float along=dot(dir,p);
+			float width=abs(dot(dir,vec2(-p.y,p.x)));
+			float hand=line(width,.052)*(1.-step(i==0?3.57:2.45,along))*step(-.4,along);
+			col=mix(col,vec3(1.,.77,.39),hand);
+		}
 	}
 	vec2 v = p-center;
 	float r = length(v);

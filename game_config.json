@@ -1,5 +1,10 @@
 {
-  "version": "1.2.2",
+  "version": "1.2.3",
+  "lastLight": {
+    "protectionSeconds": 2.0,
+    "radius": 3.0,
+    "knockbackForce": 9.0
+  },
   "emergencySprint": {
     "moveSpeedMultiplier": 1.25,
     "durationSeconds": 1.2,
@@ -337,8 +342,8 @@
       "explodeConfig": {
         "prioritizePlacedLantern": true,
         "triggerRadius": 1.4,
-        "fuseDuration": 0.5,
-        "explosionRadius": 2.5,
+        "fuseDuration": 1.0,
+        "explosionRadius": 2.1,
         "explosionDamage": 20
       }
     },
@@ -414,6 +419,7 @@
   },
   "difficulties": {
     "easy": {
+      "lastLightEnabled": true,
       "protectionSeconds": 1.2,
       "enemyMoveSpeedMultiplier": 0.45,
       "enemyHealthMultiplier": 0.9,
@@ -452,6 +458,10 @@
       }
     },
     "normal": {
+      "lastLightEnabled": true,
+      "earlyPickupBonus": [0.55, 0.25],
+      "waveRates": [1.0, 1.1, 1.25, 0.5],
+      "mothsPerBatch": 1,
       "protectionSeconds": 1.0,
       "walkSpeedCaps": {
         "enemy_chaser": 1.6,
@@ -466,6 +476,8 @@
       "chargingBatchSize": [3, 4]
     },
     "hard": {
+      "waveRates": [1.0, 1.2, 1.5, 0.5],
+      "mothsPerBatch": 2,
       "protectionSeconds": 0.85,
       "walkSpeedCaps": {
         "enemy_chaser": 1.76,
@@ -489,6 +501,8 @@
       "fullCap": 31
     },
     "nightmare": {
+      "waveRates": [1.0, 1.2, 1.5, 0.5],
+      "mothsPerBatch": 3,
       "protectionSeconds": 0.75,
       "walkSpeedCaps": {
         "enemy_chaser": 1.9,

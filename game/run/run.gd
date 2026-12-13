@@ -32,6 +32,7 @@ const Charm = preload("res://game/combat/lamp_charm.gd")
 
 const CAMERA_DISTANCE := 10.0
 const EDGE_MARGIN := 0.6
+const Landscape = preload("res://game/world/landscapes/landscape.gd")
 const PRACTICE_SEED := 3202
 
 @export var run_seed: int = -1
@@ -117,6 +118,8 @@ func _ready() -> void:
 		_director.boss_scene = CityArena.BOSS_SCENE
 	_director.configure_difficulty(setup.difficulty_id, level_rules)
 	progression.simple_mode = simple_mode
+	if full_level:
+		progression.early_bonus = Config.difficulty(setup.difficulty_id).earlyPickupBonus
 	combat.simple_mode = simple_mode
 	progression.set_arena_bounds(_arena.half_size)
 	progression.set_starting_spell(Heroes.definition(pick.hero_id).primary_spell)
@@ -211,9 +214,22 @@ func _ready() -> void:
 
 
 func configure_survival(life: PlayerHealth, actor: PlayerBody) -> void:
-	life.protection_seconds = float(Config.difficulty(setup.difficulty_id).protectionSeconds)
+	var rules := Config.difficulty(setup.difficulty_id)
+	life.protection_seconds = float(rules.protectionSeconds)
+	life.last_light_ready = rules.lastLightEnabled and not life.last_light_spent
+	life.last_light_triggered.connect(_release_last_light.bind(actor))
 	life.damaged.connect(_record_damage)
 	life.damaged.connect(_try_sprint.bind(life, actor))
+
+
+func _release_last_light(actor: PlayerBody) -> void:
+	var rule := Config.last_light()
+	var radius := float(rule.radius)
+	for enemy: Chaser in _director.get_children():
+		if enemy.health > 0 and enemy.config_id not in [Config.GATEKEEPER, Config.ELITE] \
+				and actor.position.distance_squared_to(enemy.position) <= radius * radius:
+			enemy.push_away_from(actor.position, float(rule.knockbackForce))
+	combat.show_combat_ring(actor.position, radius, Color("#ffcd5c"), 0.65, "残灯 · 护身 2 秒")
 
 
 func _try_sprint(_lost: int, _source: StringName, life: PlayerHealth, actor: PlayerBody) -> void:
@@ -229,6 +245,9 @@ func _restore_expedition(trip: Dictionary, life: PlayerHealth, actor: PlayerBody
 	var build: Dictionary = trip.build
 	if build.is_empty():
 		return
+	life.last_light_spent = build.get("last_light_spent", false)
+	if life.last_light_spent:
+		life.last_light_ready = false
 	life.max_health = int(build.max_hp)
 	life.current_health = int(build.hp)
 	actor.move_speed = float(build.speed)
@@ -369,6 +388,8 @@ func _physics_process(delta: float) -> void:
 					if member.health.current_health > 0 and member.actor.position.x > FerryArena.RIVER_HALF_WIDTH:
 						stats.crossing_hp = member.health.current_health
 						break
+	var tide_danger := salt != null and salt.phase in [SaltArena.Phase.WARNING, SaltArena.Phase.FLOOD]
+	_director.update_wave(elapsed_ticks, objective.lit_count > previous_lit_count, tide_danger)
 	_director.advance(delta, _camera, objective)
 	var enemies := _director.get_children()
 	if tide_trial:
@@ -420,7 +441,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		if party == null:
 			var bonus := LampObjective.CARRY_PICKUP_BONUS if objective.carrying else 0.0
-			progression.collect_near(_player.position, bonus)
+			progression.collect_near(_player.position, bonus, false, progression.crystal_bonus())
 		else:
 			party.collect_experience()
 		if next_upgrade_round():
@@ -678,6 +699,11 @@ func _update_camera() -> void:
 		Vector2.ZERO
 	)
 	var focus := Vector2(_player.position.x, _player.position.z).clamp(-travel, travel)
+	if _arena is Landscape:
+		var extent := _arena.half_size - ground_half_view
+		var lateral := maxf(0.0, extent.x + _arena.side_margin)
+		focus.x = clampf(_player.position.x, -lateral, lateral)
+		focus.y = clampf(_player.position.z, minf(0., -extent.y - _arena.north_margin), maxf(0., extent.y + 1.4))
 	if cavern != null:
 		focus.y -= 0.65
 	_camera.position = Vector3(focus.x, 0.0, focus.y) + camera_back * CAMERA_DISTANCE

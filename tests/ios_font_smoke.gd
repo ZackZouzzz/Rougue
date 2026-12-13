@@ -1,0 +1,64 @@
+extends SceneTree
+## Also runs externally with --main-pack against the Xcode project's exported PCK.
+const FONT := "res://game/fonts/NotoSansSC-Regular.otf"
+var failed := false
+var shots := OS.get_environment("ROUGUE_FONT_SHOTS")
+
+
+func _initialize() -> void:
+	node_added.connect(func(node: Node):
+		if node.name == &"App":
+			node.profile_path = "user://font-test-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+			node._use_touch = true)
+	_verify.call_deferred()
+
+
+func _check(ok: bool, what: String) -> void:
+	print("PASS | " if ok else "FAIL | ", what)
+	failed = failed or not ok
+
+
+func _shot(tag: String) -> void:
+	for i in 3:
+		await process_frame
+	if not shots.is_empty() and DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		_check(root.get_texture().get_image().save_png(shots.path_join(tag + ".png")) == OK, tag)
+
+
+func _verify() -> void:
+	var font := ThemeDB.fallback_font as FontFile
+	if not font or font.resource_path != FONT:
+		push_error("Missing bundled Chinese font")
+		quit(1)
+		return
+	font.allow_system_fallback = false
+	var missing := ""
+	for ch in "生命击败级暂停返回菜单灯台靠近放灯收灯阵灯推波守灯人火矢霜针残灯喘息强袭升级拾荒闪电链→←↑↓·0123456789%":
+		if not font.has_char(ch.unicode_at(0)):
+			missing += ch
+	_check(missing.is_empty(), "Bundled glyphs without OS fallback, missing [%s]" % missing)
+	_check(FileAccess.file_exists("res://game/fonts/OFL.txt"), "Font license present")
+	change_scene_to_file("res://game/app/app.tscn")
+	await scene_changed
+	var app := current_scene
+	await _shot("menu")
+	_check(app.start_button.get_theme_font("font") == font, "Menu font")
+	app.start_button.pressed.emit()
+	await _shot("battle")
+	_check(app.touch_controls.get_theme_default_font() == font, "Touch control labels")
+	for widget in [app.health_label, app.defeated_label, app.xp_label, app.objective_label,
+			app.ability_hint, app.pause_button, app.return_button, app.spells_label]:
+		_check(widget.get_theme_font("font") == font, "HUD " + str(widget.name))
+	var label := app.active_run.objective.station.get_node("Name") as Label3D
+	_check(label.font == font or (label.font == null and ThemeDB.fallback_font == font), "3D lamp label")
+	app.active_run.progression.grant_experience(3)
+	await _shot("upgrade")
+	_check(paused and app.upgrade_cards[0].get_theme_font("font") == font, "Upgrade card font")
+	app._choose_upgrade(0)
+	await process_frame
+	app.pause_button.pressed.emit()
+	await _shot("pause")
+	_check(paused and app.overlay_title.get_theme_font("font") == font, "Pause overlay font")
+	print("iOS font check finished with %d failure(s)." % int(failed))
+	quit(int(failed))

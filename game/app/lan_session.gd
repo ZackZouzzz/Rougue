@@ -6,7 +6,7 @@ const Config = preload("res://game/content/combat_config.gd")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const PORT := 28721
 const DISCOVERY_PORT := 28722
-const DISCOVERY_TAG := "ROUGUE-LAN-19"
+const DISCOVERY_TAG := "ROUGUE-LAN-20"
 const Expedition = preload("res://game/app/party_expedition.gd")
 var expedition := Expedition.new()
 var _start_expedition: Button

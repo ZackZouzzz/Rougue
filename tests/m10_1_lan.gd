@@ -51,7 +51,7 @@ func _trial(app: Node) -> bool:
 		for member in run.party.members.values():
 			member.health.protection_ticks = 0
 			member.actor.sprint_ready_tick = 0
-			member.health.take_damage(1)
+			member.health.take_damage(1 if member.actor == run._player else 999)
 			member.health.shield = 9
 			member.health.shield_until = run.elapsed_ticks + 180
 		app._set_view(app.View.PAUSED)
@@ -66,6 +66,8 @@ func _trial(app: Node) -> bool:
 			_check(not app.lan._snapshot._ice_meshes.is_empty(), "Ice geometry replicated")
 	_check(run._player.sprint_until_tick > run.elapsed_ticks and run.health.protection_ticks > 0,
 		"Personal sprint and protection reach each peer")
+	_check(run.health.last_light_ready == host and run.health.last_light_spent != host,
+		"Each guest spent a personal light while the host kept theirs")
 	var tick := run.elapsed_ticks
 	await create_timer(5.8 if host else 5.1, true).timeout
 	_check(tick == run.elapsed_ticks and run.health.shield == 9, "Pause holds shield over five seconds")
@@ -78,7 +80,7 @@ func _trial(app: Node) -> bool:
 	if not await _until(func(): return app.active_run != null and app.active_run != run):
 		return _check(false, "All retry together")
 	var retry := app.active_run as Run
-	_check(retry.run_seed == seed_value and retry.tide_trial and retry.health.shield == 0 and retry._player.sprint_until_tick == 0 and retry.combat.elemental.wake.tracks.is_empty(), "Retry clears trail and guard")
+	_check(retry.run_seed == seed_value and retry.tide_trial and retry.health.last_light_ready and retry.health.shield == 0 and retry._player.sprint_until_tick == 0 and retry.combat.elemental.wake.tracks.is_empty(), "Retry clears trail and guard")
 	if host:
 		await create_timer(0.55, true).timeout
 	return true
