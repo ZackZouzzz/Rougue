@@ -170,7 +170,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Actions" type="VBoxContainer" parent="UI/MainMenu/Center"]
-custom_minimum_size = Vector2(396, 0)
+custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 theme_override_constants/separation = 7
 
@@ -240,6 +240,15 @@ mouse_default_cursor_shape = 2
 theme_override_font_sizes/font_size = 21
 tooltip_text = "先点西灯看无伤演示，涨潮前退上盐堤，退潮后返回续充"
 text = "潮汐盐场"
+
+[node name="City" type="Button" parent="UI/MainMenu/Center/Actions/Routes"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_font_sizes/font_size = 21
+tooltip_text = "点亮任意两区，切断对应支援。第二座充满前可收灯改选"
+text = "长夜灯城"
 
 [node name="Practice" type="Button" parent="UI/MainMenu/Center/Actions"]
 custom_minimum_size = Vector2(0, 44)

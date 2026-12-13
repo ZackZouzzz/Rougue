@@ -76,6 +76,7 @@ static func capture(run: Run, id: int) -> Dictionary:
 		"pickups": run.stats.pickups, "hits": member.health.hits_taken,
 		"bridge_shield": run.ferry != null and run.ferry.bridge_shield.active,
 		"tide": run.salt.tide_origin() if run.salt != null else [],
+		"city": run.city.snapshot(id) if run.city != null else [],
 		"health": [member.health.current_health, member.health.max_health],
 		"build": [progress.level, progress.experience, progress.offer_id, progress.offer_options,
 			progress._spell_levels, progress.upgrade_stacks, progress.free_offer],
@@ -138,6 +139,8 @@ func apply(run: Run, id: int, state: Dictionary) -> void:
 		run.salt.sync_start(state.tide[0], state.tide[1], state.tide[2], run.elapsed_ticks)
 	_apply_players(run, id, state.players)
 	_apply_enemies(run, state.enemies)
+	if run.city != null:
+		run.city.apply_snapshot(state.city, run.boss if is_instance_valid(run.boss) else null)
 	_apply_bolts(run, state.bolts)
 	_apply_drops(run, state.drops)
 	for event: Array in state.feedback:

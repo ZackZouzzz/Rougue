@@ -11,6 +11,7 @@ var charged_ticks := 0
 var guards_summoned := false
 var halfway_reached := false
 var locked := false
+var extinguished := false
 var submerged := false
 var lit := false
 
@@ -18,8 +19,9 @@ var lit := false
 func update_display(required: int) -> void:
 	_rim.visible = not locked
 	_label.modulate = Color("#b8c8ce") if locked else _ready_color
+	_crystal.visible = not extinguished
 	if locked:
-		_label.text = "%s · 未解锁" % display_name
+		_label.text = "%s · %s" % [display_name, "支援中" if extinguished else "未解锁"]
 	elif lit:
 		_crystal.material_override = _crown.material_override
 		_label.text = "%s · 已点亮" % display_name

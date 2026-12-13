@@ -58,6 +58,7 @@ var _actors: Dictionary[int, Chaser] = {}
 var _next_entity_id := 1
 var _spawn_left := 0.0
 var _charging_number := 0
+var boss_scene: PackedScene = BOSS_SCENE
 var _first_surges: Dictionary[int, bool] = {}
 
 
@@ -159,7 +160,7 @@ func _add_enemy(scene: PackedScene, point: Vector3) -> Chaser:
 
 
 func add_enemy(config_id: StringName, point: Vector3) -> Chaser:
-	var scene: PackedScene = SCENES[config_id]
+	var scene: PackedScene = boss_scene if config_id == Config.GATEKEEPER else SCENES[config_id]
 	var creature := scene.instantiate() as Chaser
 	var instance_id := _next_entity_id
 	_next_entity_id += 1

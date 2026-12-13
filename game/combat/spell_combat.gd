@@ -77,8 +77,8 @@ func advance(delta: float, origin: Vector3, enemies: Array[Node]) -> void:
 
 
 func _resolve_hit(enemy: Chaser, damage: int, show_number: bool = false, critical: bool = false) -> void:
-	var effective := roundi(damage * (1.0 + enemy.status.vulnerable_bonus)) if enemy.status.vulnerable_ticks > 0 else damage
 	if show_number:
+		var effective := enemy.effective_damage(damage)
 		_show_text(str(effective), enemy.position, Color("#ffd86a") if critical else Color.WHITE, 35 if critical else 27)
 	if enemy.apply_hit(damage):
 		_draw_ring(enemy.position, 0.4, Color("#ffb264"), 0.25)

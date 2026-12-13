@@ -21,6 +21,7 @@ var xp_value := 1
 var knockback_resist := 0.0
 var drops_relic := false
 var spell_cover: BridgeShield
+var armor_source: Node3D
 var navigation_waypoint := Vector3.INF
 var _area_victims: Dictionary[int, bool] = {}
 
@@ -133,13 +134,16 @@ func blocks_spell_from(source: Vector3) -> bool:
 	return spell_cover != null and spell_cover.intercepts(source, global_position)
 
 
+func effective_damage(damage: int) -> int:
+	if is_instance_valid(armor_source) and not armor_source.is_queued_for_deletion():
+		damage = roundi(damage * 0.7)
+	return roundi(damage * (1.0 + status.vulnerable_bonus)) if status.vulnerable_ticks > 0 else damage
+
+
 func apply_hit(damage: int) -> bool:
 	if health == 0 or damage <= 0:
 		return false
-	if status.vulnerable_ticks > 0:
-		damage = roundi(damage * (1.0 + status.vulnerable_bonus))
-
-	health = maxi(0, health - damage)
+	health = maxi(0, health - effective_damage(damage))
 	if health > 0:
 		_flash_remaining = HIT_FLASH_SECONDS
 		_body.material_overlay = _hit_flash_material

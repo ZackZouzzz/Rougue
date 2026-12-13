@@ -1,0 +1,30 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="PackedScene" path="res://game/world/gatekeeper.tscn" id="1"]
+[ext_resource type="Script" path="res://game/world/city_boss.gd" id="2"]
+
+[sub_resource type="StandardMaterial3D" id="Halo"]
+albedo_color = Color(1, 0.79, 0.36, 1)
+emission_enabled = true
+emission = Color(0.78, 0.38, 0.09, 1)
+
+[sub_resource type="TorusMesh" id="Ring"]
+material = SubResource("Halo")
+inner_radius = 0.39
+outer_radius = 0.46
+rings = 24
+ring_segments = 6
+
+[node name="Lamplord" instance=ExtResource("1")]
+script = ExtResource("2")
+damage_source = &"city"
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.95, 0)
+mesh = SubResource("Ring")
+
+[node name="Armor" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0.35, 0)
+scale = Vector3(1.5, 1.4, 1.5)
+mesh = SubResource("Ring")

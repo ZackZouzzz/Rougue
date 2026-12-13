@@ -13,6 +13,7 @@ var _disconnect := OS.get_environment("ROUGUE_LAN_DROP") == "1"
 var _ferry := OS.get_environment("ROUGUE_LAN_FERRY") == "1"
 var _mine := OS.get_environment("ROUGUE_LAN_MINE") == "1"
 var _salt := OS.get_environment("ROUGUE_LAN_SALT") == "1"
+var _city := OS.get_environment("ROUGUE_LAN_CITY") == "1"
 var _rechallenge := OS.get_environment("ROUGUE_LAN_RETRY") == "1"
 var _thunder := OS.get_environment("ROUGUE_LAN_THUNDER") == "1"
 var _difficulty_check := OS.get_environment("ROUGUE_LAN_DIFFICULTY") == "1"
@@ -31,6 +32,8 @@ func _verify() -> void:
 		success = await _host_cards(app) if _lan_role == "host" else await _guest_cards(app)
 	elif _difficulty_check:
 		success = await _host_difficulty(app) if _lan_role == "host" else await _guest_difficulty(app)
+	elif _city:
+		success = await _host_city(app) if _lan_role == "host" else await _guest_city(app)
 	elif _salt:
 		success = await _host_salt(app) if _lan_role == "host" else await _guest_salt(app)
 	elif _mine:
@@ -95,6 +98,70 @@ func _guest_cards(app: Node) -> bool:
 		and run.progression.offer_options.has(&"upg_resonance"), "Ice guest gets personal refraction and team reactions")
 	await create_timer(0.35, true).timeout
 	return true
+
+
+func _host_city(app: Node) -> bool:
+	app.lan._host("127.0.0.1")
+	if not await _until(func() -> bool: return app.lan.peer_selections.size() == _expected_peers):
+		return _check(false, "City peers reached lobby")
+	app.lan._start_city.pressed.emit()
+	var run := app.active_run as Run
+	var obj := run.objective
+	run._director.enabled = false
+	obj.guards_requested.disconnect(run._director.add_station_guards)
+	obj.charge_seconds = 0.95
+	for index in [0, 3, 1]:
+		run._player.position = obj.stations[index].position
+		run.request_lamp_toggle()
+		if index == 3:
+			await create_timer(0.44).timeout
+			_check(run.city.preview() == [1, 2], "First tentative route")
+		elif not await _until(func() -> bool: return obj.stations[index].lit):
+			return _check(false, "City beacon lit")
+		if index != 1:
+			run.request_lamp_toggle()
+			if not await _until(func() -> bool: return obj.carrying):
+				return _check(false, "Recall shared lamp")
+			await create_timer(0.25).timeout
+	_check(run.city.remaining == [2, 3] and run.boss_spawned, "Host locked changed route")
+	run.boss.health = 20000
+	run.boss.max_health = 20000
+	if not await _until(func() -> bool: return run.boss.armored):
+		return _check(false, "Armor starts")
+	app._set_view(app.View.PAUSED)
+	await create_timer(0.45, true).timeout
+	app._resume()
+	run.combat._resolve_hit(run.boss, 50000)
+	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):
+		return _check(false, "City victory")
+	await create_timer(0.55, true).timeout
+	app._restart_run()
+	await create_timer(0.6, true).timeout
+	return _check(app.active_run.city.remaining.size() == 4, "Host reopens all districts")
+
+
+func _guest_city(app: Node) -> bool:
+	_join_as_nightwatch(app)
+	if not await _until(func() -> bool: return app.active_run != null):
+		return _check(false, "Join city")
+	var run := app.active_run as Run
+	if not _check(run.is_replica and run.city != null, "Correct city replica"):
+		return false
+	for pair in [[1, 2], [2, 3]]:
+		if not await _until(func() -> bool: return run.city.preview() == pair):
+			return _check(false, "Host preview arrives")
+		_check(not run.boss_spawned and run.objective.lit_count == 1, "Preview %s is reversible" % [pair])
+	if not await _until(func() -> bool: return run.boss_spawned and paused and run.boss.armored):
+		return _check(false, "Receive paused workshop shield")
+	var frozen := run.city.battle.elapsed
+	await create_timer(0.16, true).timeout
+	_check(run.city.remaining == [2, 3] and run.objective.stations[3].locked and run.city.battle.elapsed == frozen,
+		"Guests share both active districts, the frozen warning and the closed inn")
+	if not await _until(func() -> bool: return run.outcome == Run.Outcome.WON):
+		return _check(false, "Receive city victory")
+	return _check(await _until(func() -> bool:
+		return (app.active_run != null and app.active_run != run and app.active_run.city.remaining.size() == 4
+			and not app.active_run.boss_spawned)), "No leftover support on guest restart")
 
 
 func _host_salt(app: Node) -> bool:

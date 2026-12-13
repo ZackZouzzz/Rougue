@@ -22,6 +22,7 @@ const Config = preload("res://game/content/combat_config.gd")
 const FerryArena = preload("res://game/world/ferry_arena.gd")
 const MineArena = preload("res://game/world/mine_arena.gd")
 const SaltArena = preload("res://game/world/salt_arena.gd")
+const CityArena = preload("res://game/world/city_arena.gd")
 
 const CAMERA_DISTANCE := 10.0
 const EDGE_MARGIN := 0.6
@@ -56,10 +57,11 @@ var simple_mode: bool:
 		return setup.difficulty_id == Config.EASY
 var full_level: bool:
 	get:
-		return level_id in [RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT]
+		return level_id in [RunSetup.WASTELAND, RunSetup.FERRY, RunSetup.MINE, RunSetup.SALT, RunSetup.CITY]
 var ferry: FerryArena
 var mine: MineArena
 var salt: SaltArena
+var city: CityArena
 var setup: RunSetup
 var local_peer_id := RunSetup.HOST_ID
 var is_hosted := false
@@ -91,11 +93,15 @@ func _ready() -> void:
 	_director.camera = _camera
 	mine = _arena as MineArena
 	salt = _arena as SaltArena
+	city = _arena as CityArena
 	var level_rules := {}
 	if mine != null:
 		level_rules = mine.spawn_rules(setup.difficulty_id)
 	elif salt != null:
 		level_rules = salt.spawn_rules(setup.difficulty_id)
+	elif city != null:
+		level_rules = city.spawn_rules(setup.difficulty_id)
+		_director.boss_scene = CityArena.BOSS_SCENE
 	_director.configure_difficulty(setup.difficulty_id, level_rules)
 	progression.simple_mode = simple_mode
 	combat.simple_mode = simple_mode
@@ -146,7 +152,12 @@ func _ready() -> void:
 	if salt != null:
 		salt.bind_objective(objective)
 		if not is_replica:
-			objective.station_lit.connect(_on_salt_station_lit)
+			objective.station_lit.connect(_restore_station_health)
+	if city != null:
+		city.bind_objective(objective)
+		if not is_replica:
+			objective.station_lit.connect(_restore_station_health)
+			objective.guards_requested.connect(city.begin_district.bind(self))
 	objective.advance(_player.position, false)
 	if is_hosted:
 		party = RunParty.new()
@@ -187,7 +198,7 @@ func _physics_process(delta: float) -> void:
 	_lamp_toggle_requested = false
 	if objective.lit_count > previous_lit_count:
 		_shake()
-	if full_level and not boss_spawned and (ferry.terminal_lit() if ferry != null else objective.lit):
+	if full_level and not boss_spawned and _boss_ready():
 		boss_spawned = true
 		stats.boss_tick = elapsed_ticks
 		_director.enabled = false
@@ -198,8 +209,12 @@ func _physics_process(delta: float) -> void:
 			spawn = MineArena.BOSS_SPAWN
 		elif salt != null:
 			spawn = SaltArena.BOSS_SPAWN
+		elif city != null:
+			spawn = Vector3.ZERO
 		boss = _director.add_boss(spawn)
 		_boss_id = boss.entity_id
+	if city != null:
+		city.advance(self)
 	if ferry != null and not boss_spawned:
 		var living: Array[Vector3] = []
 		if party != null:
@@ -295,12 +310,21 @@ func _on_lamp_recalled(point: Vector3) -> void:
 	caster.elemental.recall(point, _director.get_children())
 
 
-func _on_salt_station_lit(_station: Node3D) -> void:
+func _boss_ready() -> bool:
+	if ferry != null:
+		return ferry.terminal_lit()
+	if city != null:
+		return city.locked_in()
+	return objective.lit
+
+
+func _restore_station_health(_station: Node3D) -> void:
+	var heal := CityArena.HEAL if city != null else SaltArena.HEAL
 	if party == null:
-		health.restore_health(SaltArena.HEAL)
+		health.restore_health(heal)
 	else:
 		for member in party.members.values():
-			member.health.restore_health(SaltArena.HEAL)
+			member.health.restore_health(heal)
 
 
 func _on_mine_station_lit(station: Node3D) -> void:

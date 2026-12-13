@@ -7,6 +7,8 @@ const COOLDOWN_TICKS := [7, 9, 8, 12]
 var _voices: Array[AudioStreamPlayer] = []
 var _seen := [0, 0, 0, 0]
 var _ready_at := [0, 0, 0, 0]
+var _bell: AudioStreamPlayer
+var _beat := 0
 
 
 func _ready() -> void:
@@ -15,9 +17,19 @@ func _ready() -> void:
 	_add_voice([155.0, 98.0], 0.17, 0.013, -10.0, true)
 	_add_voice([659.3, 987.8, 1318.5], 0.26, 0.045, -14.0)
 	_add_voice([392.0, 493.9, 587.3, 784.0], 0.62, 0.095, -12.0)
+	_bell = _make_voice([329.63, 659.26, 987.77], 0.56, 0.015, -13.0, false)
+
+
+func update_bell(beat: int) -> void:
+	if beat != _beat and beat > 0 and AudioServer.get_driver_name() != "Dummy":
+		_bell.play()
+	_beat = beat
 
 
 func reset() -> void:
+	if _bell != null:
+		_bell.stop()
+	_beat = 0
 	for voice in _voices:
 		voice.stop()
 	_seen.fill(0)
@@ -46,6 +58,10 @@ func _observe(index: int, count: int, tick: int) -> void:
 
 
 func _add_voice(notes: Array, duration: float, spacing: float, volume: float, falling := false) -> void:
+	_voices.append(_make_voice(notes, duration, spacing, volume, falling))
+
+
+func _make_voice(notes: Array, duration: float, spacing: float, volume: float, falling: bool) -> AudioStreamPlayer:
 	var data := PackedByteArray()
 	data.resize(2 * ceili(duration * SAMPLE_RATE))
 	for i in data.size() / 2:
@@ -66,4 +82,4 @@ func _add_voice(notes: Array, duration: float, spacing: float, volume: float, fa
 	voice.stream = clip
 	voice.volume_db = volume
 	add_child(voice)
-	_voices.append(voice)
+	return voice

@@ -5,15 +5,19 @@ const FULL_RUN_SCENE: PackedScene = preload("res://game/run/full_run.tscn")
 const FERRY_RUN_SCENE: PackedScene = preload("res://game/run/ferry_run.tscn")
 const MINE_RUN_SCENE: PackedScene = preload("res://game/run/mine_run.tscn")
 const SALT_RUN_SCENE: PackedScene = preload("res://game/run/salt_run.tscn")
+const CITY_RUN_SCENE: PackedScene = preload("res://game/run/city_run.tscn")
 const RunSetup = preload("res://game/run/run_setup.gd")
 const LEVEL_SCENES := {
 	RunSetup.WASTELAND: FULL_RUN_SCENE,
 	RunSetup.FERRY: FERRY_RUN_SCENE,
 	RunSetup.MINE: MINE_RUN_SCENE,
 	RunSetup.SALT: SALT_RUN_SCENE,
+	RunSetup.CITY: CITY_RUN_SCENE,
 }
 const Run = preload("res://game/run/run.gd")
 const Salt = preload("res://game/world/salt_arena.gd")
+const City = preload("res://game/world/city_arena.gd")
+const CityBattle = preload("res://game/world/city_battle.gd")
 const Progression = preload("res://game/progression/run_progression.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const Heroes = preload("res://game/content/hero_catalog.gd")
@@ -42,6 +46,7 @@ enum View { MENU, PLAYING, PAUSED, RESULTS, UPGRADING, RETRY_SETUP }
 @onready var ferry_button: Button = $UI/MainMenu/Center/Actions/Routes/Ferry
 @onready var mine_button: Button = $UI/MainMenu/Center/Actions/Routes/Mine
 @onready var salt_button: Button = $UI/MainMenu/Center/Actions/Routes/Salt
+@onready var city_button: Button = $UI/MainMenu/Center/Actions/Routes/City
 @onready var difficulty_menu: OptionButton = $UI/MainMenu/Center/Actions/Difficulty
 @onready var easy_gear: Label = $UI/MainMenu/Center/Actions/EasyGear
 @onready var menu_loadout: LoadoutPicker = $UI/MainMenu/Center/Actions/Loadout
@@ -114,6 +119,7 @@ func _ready() -> void:
 	ferry_button.pressed.connect(_start_local.bind(RunSetup.FERRY))
 	mine_button.pressed.connect(_start_local.bind(RunSetup.MINE))
 	salt_button.pressed.connect(_start_local.bind(RunSetup.SALT))
+	city_button.pressed.connect(_start_local.bind(RunSetup.CITY))
 	return_button.pressed.connect(_return_to_menu)
 	pause_button.pressed.connect(_set_view.bind(View.PAUSED))
 	resume_button.pressed.connect(_resume)
@@ -263,6 +269,7 @@ func _start_run(setup: RunSetup) -> void:
 		active_run.is_replica = lan.guest
 		active_run.is_hosted = lan.hosting
 	run_container.add_child(active_run)
+	objective_label.get_parent().position = Vector2(18, 80)
 	_easy_start_position = active_run._player.position
 	_easy_has_moved = false
 	active_run.health.health_changed.connect(_update_health_display)
@@ -497,13 +504,16 @@ func _on_finished(result: Run.Outcome) -> void:
 	_save_playtest()
 	var seconds := floori(float(active_run.elapsed_ticks) / Engine.physics_ticks_per_second)
 	var elapsed := _format_time(seconds)
+	var boss_name := "长夜司灯官" if active_run.city != null else "守门兽"
 	match result:
 		Run.Outcome.WON:
-			_result_title = "守门兽已击败" if active_run.full_level else "灯台已点亮"
+			_result_title = boss_name + "已击败" if active_run.full_level else "灯台已点亮"
 			overlay_summary.text = "胜利  %s\n击败  %d" % [elapsed, active_run.defeated_count]
 		Run.Outcome.TIMED_OUT:
 			_result_title = "时间耗尽"
-			var reason := "守门兽尚未击败" if active_run.boss_spawned else "灯台尚未全部点亮"
+			var reason := boss_name + "尚未击败" if active_run.boss_spawned else "灯台尚未全部点亮"
+			if active_run.city != null and not active_run.boss_spawned:
+				reason = "尚未点亮两区"
 			if active_run.ferry != null and not active_run.boss_spawned:
 				reason = "渡口末台尚未点亮"
 			overlay_summary.text = "%s\n击败  %d" % [reason, active_run.defeated_count]
@@ -511,7 +521,13 @@ func _on_finished(result: Run.Outcome) -> void:
 			_result_title = "战败"
 			overlay_summary.text = "生存  %s\n击败  %d" % [elapsed, active_run.defeated_count]
 	if active_run.full_level:
-		if active_run.ferry != null:
+		if active_run.city != null:
+			var city := active_run.city
+			var route := "点亮 %d / 2" % active_run.objective.lit_count
+			if city.locked_in():
+				route = "支援 " + city.pair_text(city.remaining)
+			overlay_summary.text += "\n长夜灯城 · " + route
+		elif active_run.ferry != null:
 			overlay_summary.text += "\n断桥渡口 · %s" % _ferry_route_status()
 		else:
 			overlay_summary.text += "\n点亮灯台  %d / %d" % [
@@ -520,7 +536,7 @@ func _on_finished(result: Run.Outcome) -> void:
 		if not active_run.simple_mode:
 			overlay_summary.text += "\n元素反应  %d" % active_run.combat.reaction_count
 		if result == Run.Outcome.DEFEATED:
-			var sources := {&"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
+			var sources := {&"city": "长夜司灯官与城区机关", &"chaser": "噬暗魔", &"charger": "影袭者", &"gatekeeper": "守门兽",
 				&"ranged_projectile": "暗影射手弹体", &"bomber": "自爆灯蛾", &"elite": "精英·暗影重甲", &"tide": "盐场涨潮"}
 			overlay_summary.text += "\n致命伤害  %s" % sources.get(active_run.defeat_source, "怪物攻击")
 	var frost_unlocked := not active_run.practice and active_run.objective.lit_count > 0 and _profile.unlock_frost()
@@ -546,6 +562,8 @@ func _update_objective() -> void:
 	station_report.visible = active_run.full_level and not boss_stage
 	if boss_stage:
 		objective_label.text = "决战   ·   %s" % time_left
+	elif active_run.city != null:
+		objective_label.text = "长夜灯城  %d / 2   ·   %s" % [objective.lit_count, time_left]
 	elif active_run.salt != null:
 		objective_label.text = "潮汐盐场  %d / 3   ·   %s" % [objective.lit_count, time_left]
 		var salt_parts := PackedStringArray()
@@ -575,6 +593,8 @@ func _update_objective() -> void:
 	boss_hud.visible = is_instance_valid(boss) and boss.health > 0
 	if boss_hud.visible:
 		var boss_name := "守门兽 · 狂暴" if bool(boss.get("enraged")) else "守门兽"
+		if active_run.city != null:
+			boss_name = "长夜司灯官" + (" · 护甲" if boss.get("armored") else "")
 		boss_label.text = "%s  %d / %d" % [boss_name, boss.health, boss.max_health]
 		boss_bar.max_value = boss.max_health
 		boss_bar.value = boss.health
@@ -586,6 +606,9 @@ func _update_objective() -> void:
 		return
 	objective_bar.visible = not boss_stage
 	guide_arrow.hide()
+	if active_run.city != null:
+		_update_city_hud(percent)
+		return
 	if active_run.salt != null:
 		_update_salt_hud(percent, required)
 		return
@@ -632,6 +655,89 @@ func _update_objective() -> void:
 			"空格收灯", "点按「收灯」").replace("空格放灯", "点按「放灯」")
 		touch_controls.set_carrying(objective.carrying)
 	_update_ability_hint(required)
+
+
+func _update_city_hud(percent: int) -> void:
+	var city := active_run.city
+	var obj := active_run.objective
+	var battle := city.battle
+	var panel := objective_label.get_parent() as Control
+	var right_side := active_run._player.position.x < -5.8
+	panel.position.x = run_hud.size.x - panel.size.x - 18 if right_side else 18.0
+	panel.position.y = 80 if city.locked_in() else 172
+	var action_hint := ""
+	var beat := 0
+	match battle.action:
+		CityBattle.BELL:
+			action_hint = "波纹推开追兵 · 走缺口"
+			if battle.elapsed < battle.warning:
+				beat = 3 - floori(battle.progress() * 3)
+				action_hint = "钟声 %d · 走青色缺口" % beat
+		CityBattle.BEAM: action_hint = "侧移 · 引射线打断首领" if city.locked_in() else "离开红线或躲到青墙后"
+		CityBattle.ARMOR: action_hint = "护甲减伤 30% · 随后拾火星"
+		CityBattle.RECRUITS: action_hint = "驿站援军 · 注意右下方"
+		CityBattle.SWEEP: action_hint = "横扫 · 绕到背后"
+		CityBattle.MARK: action_hint = "落印 · 离开红圈"
+		CityBattle.REST:
+			if battle.smith_position.is_finite():
+				action_hint = "击败护甲工 · 解除重甲减伤"
+	cues.update_bell(beat)
+	touch_controls.set_carrying(obj.carrying)
+	ability_hint.visible = _view == View.PLAYING
+	objective_hint.visible = ability_hint.visible
+	if not ability_hint.visible:
+		return
+	if city.locked_in():
+		objective_hint.text = "支援 · " + city.pair_text(city.remaining)
+		ability_hint.text = action_hint if not action_hint.is_empty() else "击败中央的长夜司灯官"
+		if battle.interrupted:
+			ability_hint.text = "射线命中 · 司灯官被打断"
+		if panel.size.x > 300:
+			panel.reset_size()
+		return
+	var place := "点按「放灯」" if _use_touch else "空格放灯"
+	var recall := "点按「收灯」" if _use_touch else "空格收灯"
+	var near := -1
+	var distance := INF
+	var marks := PackedStringArray()
+	for i in City.DISTRICTS.size():
+		var station := obj.stations[i]
+		var gap := active_run._player.position.distance_to(station.position)
+		if not station.lit and gap < distance:
+			near = i
+			distance = gap
+		var status: String = "已断" if station.lit else City.SUPPORT[i]
+		marks.append(City.DIRECTIONS[i] + City.DISTRICTS[i] + " " + status)
+	station_report.text = "%s   %s\n%s   %s" % [marks[0], marks[1], marks[2], marks[3]]
+	var preview := city.preview()
+	var name_text := obj.station.display_name
+	if obj.carrying:
+		objective_hint.text = "任选两区 · 点亮切断支援" if obj.lit_count == 0 else "再选一区 · 放灯预览决战"
+		if lan.in_match and _teammate_carries_lamp():
+			ability_hint.text = "队友持灯 · 一起入阵"
+		else:
+			ability_hint.text = "%s · %s" % [City.DISTRICTS[near], place] if obj.near_station else "走到灯台旁 · " + place
+		objective_bar.value = obj.stations[near].charged_ticks
+	elif not obj.aligned:
+		objective_hint.text = "未对准灯台 · " + recall
+		ability_hint.text = "靠近城区灯台后再放灯"
+	elif obj.station.lit:
+		objective_hint.text = name_text + "支援已切断"
+		ability_hint.text = recall + " · 再选一区"
+	elif not preview.is_empty():
+		objective_hint.text = "决战预览 · " + city.pair_text(preview)
+		var charge := "%s %d%%" % [name_text, percent] if obj.charging else "回阵续充"
+		ability_hint.text = charge + " · " + recall + "可改选"
+	else:
+		objective_hint.text = "%s %d%% · %s" % [name_text, percent, "充能中" if obj.charging else "回阵续充"]
+		ability_hint.text = "点亮后切断" + City.SUPPORT[obj.stations.find(obj.station)]
+	if not action_hint.is_empty():
+		if obj.charging and preview.is_empty():
+			ability_hint.text = action_hint
+		else:
+			station_report.text = action_hint
+	if not obj.carrying and obj.aligned and not obj.charging and not obj.station.lit:
+		_point_at(obj.lamp.global_position, false)
 
 
 func _update_salt_hud(percent: int, required: int) -> void:

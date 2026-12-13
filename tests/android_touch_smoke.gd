@@ -142,6 +142,30 @@ func _verify() -> void:
 		await _wait_ticks(3)
 		_check(salt_run.salt.demonstration and salt_run.objective.charging, "Touch starts the safe tide preview")
 
+	_tap_control(app.return_button)
+	await process_frame
+	_tap_control(app.city_button)
+	await process_frame
+	var city_run := app.active_run as Run
+	if _check(city_run != null and city_run.city != null, "Touch opens Long Night City"):
+		city_run.objective.charge_seconds = 0.25
+		for district in [2, 0]:
+			city_run._player.position = city_run.objective.stations[district].position
+			await _wait_ticks(2)
+			_touch(0, controls._lamp_center(), true)
+			_touch(0, controls._lamp_center(), false)
+			await _wait_ticks(3)
+			if district == 0:
+				_check(app.objective_hint.text.contains("射线 + 援军") and city_run.city.preview() == [1, 3],
+					"Mobile previews the right pair before locking")
+			else:
+				await _wait_ticks(15)
+				_check(app.ability_hint.text.contains("点按「收灯」"), "City uses the touch recall hint")
+			_touch(0, controls._lamp_center(), true)
+			_touch(0, controls._lamp_center(), false)
+			await _wait_ticks(3)
+		_check(city_run.city.preview().is_empty() and city_run.objective.lit_count == 1, "Touch can change the second pick")
+
 	print("Android touch smoke finished with %d failure(s)." % _failures)
 	quit(1 if _failures else 0)
 
