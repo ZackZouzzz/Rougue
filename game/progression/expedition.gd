@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Lang = preload("res://game/ui/language.gd")
 ## Value-only expedition record. Stage 0 is the first map. At camp, stage denotes the next map.
 const Setup = preload("res://game/run/run_setup.gd")
 const Config = preload("res://game/content/combat_config.gd")
@@ -74,6 +76,7 @@ func finish_leg(run: Node, member = null) -> bool:
 	var combat = run.combat if member == null else member.combat
 	data.build = {"hp": life.current_health, "max_hp": life.max_health,
 		"speed": actor.move_speed, "pickup": p.pickup_radius, "level": p.level, "xp": p.experience,
+		"rerolls": p.rerolls, "skill_focus": p.skill_focus, "recipe": p.tracked_recipe,
 		"free": p.free_upgrades, "upgrades": p.upgrade_stacks.duplicate(), "spells": p._spell_levels.duplicate(),
 		"fire_hits": combat.elemental.fire_hits, "last_light_spent": life.last_light_spent}
 	data.history.append({"map": String(run.level_id), "ticks": run.elapsed_ticks, "kills": run.defeated_count,
@@ -120,10 +123,10 @@ func save() -> bool:
 	var text := JSON.stringify({"payload": payload, "digest": payload.sha256_text()})
 	error = ""
 	if not _replace(path, text):
-		error = "继续点写入失败，请检查剩余空间后重试"
+		error = Lang.t("继续点写入失败，请检查剩余空间后重试")
 		return false
 	if not _replace(path + ".bak", text):
-		error = "进度已保存，备份更新失败"
+		error = Lang.t("进度已保存，备份更新失败")
 	return true
 
 
@@ -139,7 +142,18 @@ func _replace(target: String, text: String) -> bool:
 	return DirAccess.rename_absolute(ProjectSettings.globalize_path(tmp), ProjectSettings.globalize_path(target)) == OK
 
 
-func restore() -> bool:
+# Menu previews must neither repair files nor mutate an active expedition.
+func preview() -> Dictionary:
+	if path.is_empty() or not (FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak")):
+		return {}
+	var copy = get_script().new()
+	copy.path = path
+	if not copy.restore(false):
+		return {"error": copy.error}
+	return {"stage": copy.data.stage + 1, "map": copy.level_id(), "ready": copy.data.ready}
+
+
+func restore(repair := true) -> bool:
 	data = {}
 	recovered = false
 	error = ""
@@ -163,7 +177,7 @@ func restore() -> bool:
 		if saved.get("content") in [CONTENT_1200, CONTENT_1201, CONTENT_1202, CONTENT_1204, CONTENT_1210, CONTENT_1220] and Config.fingerprint() == CONTENT_1222:
 			saved.content = CONTENT_1222
 		if saved.get("version") != VERSION or saved.get("content") != Config.fingerprint():
-			error = "继续点与当前版本或配置不一致，原档已保留"
+			error = Lang.t("继续点与当前版本或配置不一致，原档已保留")
 			return false
 		if not _valid(saved):
 			continue
@@ -172,11 +186,11 @@ func restore() -> bool:
 		data.seed = int(saved.seed)
 		if source != path:
 			recovered = true
-			if not _replace(path, original):
-				error = "已读入备份，主存档修复失败"
+			if repair and not _replace(path, original):
+				error = Lang.t("已读入备份，主存档修复失败")
 		return true
 	if FileAccess.file_exists(path) or FileAccess.file_exists(path + ".bak"):
-		error = "继续点与备份均无法读取，原档已保留"
+		error = Lang.t("继续点与备份均无法读取，原档已保留")
 	return false
 
 
@@ -216,7 +230,26 @@ func _valid(d: Dictionary) -> bool:
 	for result in d.history:
 		if not result is Dictionary or not result.get("ticks") is float or not result.get("kills") is float:
 			return false
+	var rolls: Variant = d.build.get("rerolls", 2.0)
+	if not rolls is float or rolls != floorf(rolls) or rolls < 0 or rolls > Config.FireTree.REROLLS:
+		return false
+	var limit := 1 if d.difficulty == "normal" else 2
+	if Config.Skills.evolutions(d.build.upgrades) > limit:
+		return false
+	var focus: Variant = d.build.get("skill_focus", d.build.get("fire_focus", ""))
+	if focus != "" and (not focus is String or Config.Skills.spell(focus) == &"" or not d.build.upgrades.has(focus)):
+		return false
+	var recipe: Variant = d.build.get("recipe", "")
+	if not recipe is String or (recipe != "" and StringName(recipe) not in Config.Skills.recipes(d.build.spells.keys())):
+		return false
 	for id in d.build.upgrades:
+		if Config.Skills.Fusion.base(id) != &"" and (d.build.upgrades[id] != 1.0
+				or not Config.Skills.fusion_unlocked(id, d.build.upgrades, d.build.spells.keys(), limit + 1)):
+			return false
+		var key := Config.Skills.spell(id)
+		if key != &"" and (not d.build.spells.has(key) or d.build.upgrades[id] != 1.0
+				or not Config.Skills.unlocked(StringName(id), d.build.upgrades, limit + 1)):
+			return false
 		var rule := Config.upgrade(StringName(id))
 		if rule.is_empty() or not d.build.upgrades[id] is float or not (0 < d.build.upgrades[id] and d.build.upgrades[id] <= rule.maxStacks):
 			return false

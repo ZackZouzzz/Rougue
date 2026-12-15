@@ -1,7 +1,7 @@
 extends "res://tests/m3_2_smoke.gd"
 ## Run with Godot --headless --fixed-fps 60 --script res://tests/m4_1_smoke.gd.
 
-const FULL_BUTTON := ^"UI/MainMenu/Center/Actions/Wasteland/FullLevel"
+const FULL_BUTTON := ^"UI/MainMenu/Entrance/Pages/maps/wasteland"
 const Gatekeeper = preload("res://game/world/gatekeeper.gd")
 const RangedEnemy = preload("res://game/world/ranged_enemy.gd")
 

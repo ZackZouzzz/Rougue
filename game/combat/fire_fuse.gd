@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Lang = preload("res://game/ui/language.gd")
 ## One timeline per caster. Neither the return pass nor recall schedules another cast.
 const Config = preload("res://game/content/combat_config.gd")
 const Lamp = preload("res://game/world/lamp_objective.gd")
@@ -69,7 +71,7 @@ func recall(point: Vector3) -> void:
 	_ready_at = _tick + _ticks(RULE.echoCooldown)
 	echoes += 1
 	_lay(point, _heading, true)
-	_owner.show_combat_ring(point, 0.65, Color("#ffcaff"), 0.4, "回响")
+	_owner.show_combat_ring(point, 0.65, Color("#ffcaff"), 0.4, Lang.t("回响"))
 
 
 func _lay(origin: Vector3, direction: Vector3, echo: bool) -> void:
@@ -148,7 +150,7 @@ func register_hit(enemy: Node, spell: StringName) -> void:
 	_marks[id] = {"ready": _tick + _ticks(RULE.pairCooldown)}
 	_coals[id] = {"target": enemy, "left": RULE.pairTicks, "next": _tick + _ticks(RULE.pairInterval)}
 	pairs += 1
-	_owner.show_combat_ring(enemy.position, 0.42, Color("#ff9646"), 0.36, "留薪")
+	_owner.show_combat_ring(enemy.position, 0.42, Color("#ff9646"), 0.36, Lang.t("留薪"))
 
 
 func _advance_coals() -> void:
@@ -197,10 +199,10 @@ func update_preview() -> void:
 
 func hint() -> String:
 	if _ready_at > _tick:
-		return "回响 %d 秒" % ceili(float(_ready_at - _tick) / Engine.physics_ticks_per_second)
+		return Lang.t("回响 %d 秒") % ceili(float(_ready_at - _tick) / Engine.physics_ticks_per_second)
 	if _lamp.carrying:
-		return "放灯后铺线"
-	return "沿紫线收灯回响" if _placement != 0 else "等待铺线"
+		return Lang.t("放灯后铺线")
+	return Lang.t("沿紫线收灯回响") if _placement != 0 else Lang.t("等待铺线")
 
 
 func stats() -> Array:
@@ -233,7 +235,7 @@ func sync(data: Array, rows: Array) -> void:
 		var key := Vector2i(row[0], s[0])
 		present[key] = true
 		if not _meshes.has(key):
-			_meshes[key] = _draw({"a": s[1], "b": s[2], "echo": s[3], "reverse": s[4]})
+			_meshes[key] = _draw({"id": s[0], "a": s[1], "b": s[2], "echo": s[3], "reverse": s[4]})
 		_meshes[key].material_override.set_shader_parameter("phase", s[5])
 	for key in _meshes.keys():
 		if not present.has(key):
@@ -251,6 +253,8 @@ func _draw(line: Dictionary) -> MeshInstance3D:
 	strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var mat := ShaderMaterial.new()
 	mat.shader = LineShader
+	mat.render_priority = -6
+	mat.set_shader_parameter("phase", -1.0)
 	mat.set_shader_parameter("echo", line.echo)
 	mat.set_shader_parameter("double_pass", line.reverse)
 	strip.material_override = mat
@@ -258,4 +262,6 @@ func _draw(line: Dictionary) -> MeshInstance3D:
 	strip.rotation.y = atan2(-path.z, path.x)
 	strip.position = (line.a + line.b) * 0.5 + Vector3.UP * (0.055 if line.echo else 0.045)
 	_owner.add_child(strip)
+	if line.has("id") and _owner.visuals:
+		_owner.visuals.fuse(strip, line.a, line.b, line.echo)
 	return strip

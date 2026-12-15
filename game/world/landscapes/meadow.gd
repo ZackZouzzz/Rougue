@@ -6,16 +6,17 @@ const Grass = preload("res://game/world/landscapes/meadow.gdshader")
 const LAMPS := [Vector2(-6.4,-3.5), Vector2(6.2,-3.8), Vector2(.7,5.2)]
 
 
-static func plant(arena: Node3D) -> void:
+static func plant(arena: Node3D, quality: int) -> ShaderMaterial:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 47531
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
 	batch.use_colors = true
 	batch.mesh = _tuft(rng)
-	batch.instance_count = 720
+	var clusters := [54, 96, 148][quality] as int
+	batch.instance_count = clusters*8
 	var count := 0
-	for cluster in 90:
+	for cluster in clusters:
 		var angle := rng.randf() * TAU
 		var radius := rng.randf_range(3.52, 8.48)
 		var center := Vector2(cos(angle)*1.54, sin(angle)) * radius
@@ -35,10 +36,12 @@ static func plant(arena: Node3D) -> void:
 	grass.name = "WindblownSedge"
 	grass.multimesh = batch
 	grass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	grass.extra_cull_margin = .7
 	var material := ShaderMaterial.new()
 	material.shader = Grass
 	grass.material_override = material
 	arena.add_child(grass)
+	return material
 
 
 static func _open(p: Vector2) -> bool:

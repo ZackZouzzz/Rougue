@@ -13,13 +13,13 @@ func _verify() -> void:
 	var base := Config.spell(Config.ICE).duplicate(true)
 	var picker = app.challenge_picker
 	app.select_difficulty(Config.EASY)
-	_click_button(app.challenge_button)
+	_click_button(app.entrance.actions.lone)
 	await process_frame
 	_check(picker.visible and app.active_run == null and paused, "A separate confirmation explains Normal challenge rules")
 	_click_button(picker.cancel)
 	await process_frame
 	_check(app.main_menu.visible and not paused and app.selected_difficulty() == Config.EASY, "Cancel preserves Easy")
-	_click_button(app.challenge_button)
+	_click_button(app.entrance.actions.lone)
 	await process_frame
 	var seed_value := -1
 	for i in Branch.IDS.size():
@@ -72,7 +72,7 @@ func _verify() -> void:
 				and fresh.run_seed != seed_value and fresh.progression.modifiers.is_empty(), "New seed keeps only the chosen branch")
 			app._return_to_menu()
 			await process_frame
-	_click_button(app.start_button)
+	_click_button(app.entrance.actions.main)
 	await process_frame
 	_check(app.active_run.simple_mode and app.active_run.time_limit_seconds == 180
 		and app.active_run.progression.equipped_spells() == [Config.FIRE], "Easy fireball trial still starts")
@@ -80,7 +80,7 @@ func _verify() -> void:
 	await process_frame
 	app.select_difficulty(Config.NORMAL)
 	app.menu_loadout.show_choices(app._profile, Heroes.NIGHTWATCH, &"")
-	_click_button(app.mine_button)
+	_click_button(app.entrance.actions.mine)
 	await process_frame
 	_check(not app.active_run.setup.lone_lamp and app.active_run.combat.elemental.frost_rule.is_empty()
 		and Config.spell(Config.ICE) == base, "Ordinary mine remains independent")

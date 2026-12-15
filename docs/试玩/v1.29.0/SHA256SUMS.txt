@@ -1,0 +1,6 @@
+c0c61425ffb43f3a66c6c06a7f99bbfee2d9a0850a868737fc74fcca83010e49  ShouDengRen-1.29.0-android-release-unsigned.apk
+bb8e8f897e86e23aab947bebb48c1284c4390f363b27ff778b5946dce6b2aa97  ShouDengRen-1.29.0-android.apk
+26282b2a4cdd3a59925c4fb447231305f70a6dba090583bd9b7e087fbab2a8ca  ShouDengRen-1.29.0-android.apk.idsig
+5be9bcc96622a306fa0dc8a6c10d3408a4f303d3cc668119c31afc6e18b0765e  ShouDengRen-1.29.0-ios-xcode.zip
+3c59aa43f555479e4bc6ab0597f065e568fd114380fa5396f504477628fd6e63  ShouDengRen-1.29.0-windows-x64.exe
+7f714e68a14475c6ef6ab6f2e0086ecf9550bd1ad47393afcf05882af30860c7  ShouDengRen-1.29.0-windows-x64.zip

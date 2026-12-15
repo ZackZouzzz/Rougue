@@ -42,6 +42,7 @@ func _boundary(point: Vector3, dimensions: Vector3) -> void:
 
 func _landscape(place: Place, model: PackedScene, texture: Texture2D, floor_mat: ShaderMaterial = null) -> void:
 	var size := half_size * 2.0
+	var quality := clampi(int(get_parent().get_meta(&"scene_quality", 1 if OS.has_feature("mobile") else 2)), 0, 2)
 	for sign_x: float in [-1.0, 1.0]:
 		_boundary(Vector3(0, WALL_HEIGHT*.5, sign_x*(half_size.y+WALL_THICKNESS*.5)),
 			Vector3(size.x+WALL_THICKNESS*2, WALL_HEIGHT, WALL_THICKNESS))
@@ -65,6 +66,13 @@ func _landscape(place: Place, model: PackedScene, texture: Texture2D, floor_mat:
 			part.material_override = wind
 		else:
 			part.material_override = shared
+	if place == Place.MOOR and quality > 0:
+		var grain := load("res://game/world/landscapes/heartwood.png") as Texture2D
+		for key in ["Wayside", "Thorn"]:
+			var timber := scenery.get_node(key).material_override as ShaderMaterial
+			timber.set_shader_parameter("has_timber",true)
+			timber.set_shader_parameter("heartwood",grain)
+		preload("res://game/world/landscapes/lodge.gd").install(self,scenery,quality)
 	if floor_mat == null:
 		floor_mat = _material(Ground)
 		floor_mat.set_shader_parameter("kind", place)
@@ -96,7 +104,8 @@ func _landscape(place: Place, model: PackedScene, texture: Texture2D, floor_mat:
 			_lamplight = _pool(Vector3(-1.4,1.36,-7.37), AMBER_LIGHT, 5.8, 2.45)
 			_halo(Vector3(.68,1.07,-7.78), AMBER_LIGHT, 3.)
 			_halo(Vector3(-3.9,2.,-7.98), AMBER_LIGHT, 2.2)
-			_swarm(Vector3(0,.43,0), half_size, 186, Color("#ffe383"), .28, .33, .36)
+			if quality == 0:
+				_swarm(Vector3(0,.43,0), half_size, 69, Color("#ffe383"), .28, .33, .36)
 		Place.FERRY:
 			_air(Vector3(0,.39,-4.78), Vector2(5.3,4.21), Color(.46,.82,1.,.65))
 			_sweep = Node3D.new()
@@ -153,7 +162,8 @@ func _landscape(place: Place, model: PackedScene, texture: Texture2D, floor_mat:
 			Waymarks.prop(self, Waymarks.Fence, wood, Vector3(-10.4,.08,-7.91), .13)
 			Waymarks.prop(self, Waymarks.Fence, wood, Vector3(6.22,.05,-8.34), -.09)
 			Waymarks.prop(self, Waymarks.Post, wood, Vector3(3.8,.13,-7.96), -.19, 1.21)
-			Waymarks.weather(self, half_size, Color("#efac5abd"), Vector3(6.,-2.55,1.2), .21, true, 83)
+			Waymarks.weather(self, half_size, Color("#efac5abd"), Vector3(6.,-2.55,1.2), .21, true, 32+quality*27)
+			preload("res://game/world/landscapes/moor_evening.gd").install(self, floor_mat, quality)
 		Place.FERRY:
 			Waymarks.prop(self, preload("res://game/world/landscapes/riverbank.glb"), wood, Vector3.ZERO)
 			Waymarks.prop(self, Waymarks.Mooring, wood, Vector3(-4.,.03,-5.46), .12)

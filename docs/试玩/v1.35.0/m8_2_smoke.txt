@@ -1,0 +1,68 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Card prompt replaces the field guide
+PASS | Placing is available on arrival
+ROUTE guide seed=96127 card=726 place=922 win=1403
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | Circling, pickup and first upgrade precede the lamp
+PASS | Victory shortcut does not change difficulty
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Card prompt replaces the field guide
+PASS | Placing is available on arrival
+PASS | Card prompt replaces the field guide
+ROUTE guide seed=3202 card=741 place=930 win=1411
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | Circling, pickup and first upgrade precede the lamp
+PASS | Victory shortcut does not change difficulty
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Card prompt replaces the field guide
+PASS | Placing is available on arrival
+PASS | Card prompt replaces the field guide
+ROUTE guide seed=713 card=726 place=922 win=1403
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | Circling, pickup and first upgrade precede the lamp
+PASS | Victory shortcut does not change difficulty
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Card prompt replaces the field guide
+PASS | Placing is available on arrival
+PASS | Card prompt replaces the field guide
+ROUTE guide seed=8042 card=740 place=936 win=1417
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | Circling, pickup and first upgrade precede the lamp
+PASS | Victory shortcut does not change difficulty
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Card prompt replaces the field guide
+PASS | Placing is available on arrival
+ROUTE guide seed=142 card=728 place=931 win=1412
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | Circling, pickup and first upgrade precede the lamp
+PASS | Victory shortcut does not change difficulty
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Placing is available on arrival
+ROUTE direct seed=96127 card=-1 place=128 win=609
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | No upgrade gate on the direct route
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Placing is available on arrival
+ROUTE direct seed=3202 card=-1 place=128 win=609
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | No upgrade gate on the direct route
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Placing is available on arrival
+ROUTE direct seed=713 card=-1 place=128 win=609
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | No upgrade gate on the direct route
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Placing is available on arrival
+ROUTE direct seed=8042 card=-1 place=128 win=609
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | No upgrade gate on the direct route
+PASS | Fresh trial shows only movement and automatic fire
+PASS | Placing is available on arrival
+ROUTE direct seed=142 card=-1 place=128 win=609
+PASS | Victory explains Frost Needle, including on repeat clears
+PASS | No upgrade gate on the direct route
+PASS | Returning to Normal offers Frost Needle to the starting hero
+PASS | Normal trial restores the regular objectives
+M8.2 smoke finished with 0 failure(s).

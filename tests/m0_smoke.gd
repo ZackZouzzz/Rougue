@@ -5,9 +5,9 @@ const ARENA_HALF_SIZE := Vector3(8.64, 0.0, 4.8)
 const EXPECTED_SPEED := 2.0
 const GROUND_TOLERANCE := 0.005
 const RUN_CONTAINER := ^"RunContainer"
-const START_BUTTON := ^"UI/MainMenu/Center/Actions/Start"
+const START_BUTTON := ^"UI/MainMenu/Entrance/Pages/home/main"
 const RETURN_BUTTON := ^"UI/RunHUD/Margin/Row/ReturnToMenu"
-const OVERLAY_RETURN := ^"UI/RunOverlay/Center/Panel/Actions/ReturnToMenu"
+const OVERLAY_RETURN := ^"UI/RunOverlay/Center/Panel/Actions/ExitRow/ReturnToMenu"
 const DifficultyConfig = preload("res://game/content/combat_config.gd")
 
 var _failures := 0
@@ -138,7 +138,22 @@ func _verify_walls(player: CharacterBody3D) -> void:
 			[OS.get_keycode_string(key), reached, edge])
 
 
+# Traverse the visible menu hierarchy with the same input as the target.
+func _navigate_to(control: Control, click: Callable) -> void:
+	var menu = current_scene.entrance
+	if control.is_visible_in_tree() or not menu.is_visible_in_tree() or not menu.is_ancestor_of(control):
+		return
+	if menu.page != "home":
+		click.call(menu.actions["back_" + menu.page])
+	for key in menu.pages:
+		if key != "home" and menu.pages[key].is_ancestor_of(control):
+			click.call(menu.actions[key])
+			break
+	_check(control.is_visible_in_tree(), "Reached menu control " + control.name)
+
+
 func _click_button(button: Button) -> void:
+	_navigate_to(button, _click_button)
 	var position := button.get_global_rect().get_center()
 	for pressed in [true, false]:
 		var event := InputEventMouseButton.new()

@@ -10,7 +10,7 @@ func _verify() -> void:
 	await scene_changed
 	await process_frame
 	var app := current_scene
-	_click_button(app.city_button)
+	_click_button(app.entrance.actions.city)
 	await process_frame
 	var run := app.active_run as Run
 	var obj := run.objective

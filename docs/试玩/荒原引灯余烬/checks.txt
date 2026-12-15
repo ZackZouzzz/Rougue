@@ -1,0 +1,126 @@
+
+fire
+PASS beacon_ember_smoke
+PASS beacon_ember_hud
+PASS beacon_ember_playthrough
+PASS m4_2_smoke
+PASS m3_1_smoke
+PASS m6_2_smoke
+PASS m6_4_smoke
+PASS m8_3_smoke
+PASS m10_1_2_smoke
+PASS m10_1_3_smoke
+PASS m12_1_smoke
+PASS m12_2_smoke
+PASS m11_7_smoke
+PASS m9_3_smoke
+
+frost
+PASS beacon_ember_playthrough
+PASS m8_2_smoke
+PASS m9_2_smoke
+PASS m11_8_smoke
+PASS solo_language_smoke
+PASS android_touch_smoke
+PASS m10_1_smoke
+PASS difficulty_smoke
+不适用 · m6_5_smoke 为旧 LAN 渡口测试。单机版没有 app.lan，调用 _open 时报错。未改动联机开关。
+
+packs
+PASS windows beacon_ember_smoke
+PASS windows beacon_ember_hud
+PASS windows ios_font_smoke
+PASS android beacon_ember_smoke
+PASS android beacon_ember_hud
+PASS android ios_font_smoke
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Excluded easy
+PASS | Excluded trial
+PASS | Excluded practice
+PASS | Excluded echo
+PASS | Excluded contract
+PASS | Excluded watch
+PASS | Excluded weekly
+PASS | Excluded mine
+PASS | First charge binds station 3
+PASS | No guide before threshold
+PASS | Guide at 35 percent
+PASS | No ambient RNG draws
+PASS | Guide visible on screen rim
+PASS | One drop for duplicate lethal hits
+PASS | Pickup outside grants exactly 20 percent
+PASS | Paused charge, single award and single halfway crossing
+PASS | Bonus crossing halfway saves the push for re-entry
+PASS | Returning slows local reinforcement clock
+PASS | Pending upgrade freezes relief
+PASS | Relief expires
+PASS | No early impact
+PASS | 75 percent directional warning
+PASS | Dodge preserves progress
+PASS | Lit once, no encounter UI
+PASS | No second encounter or late reward
+PASS | First charge binds station 1
+PASS | No guide before threshold
+PASS | Guide at 35 percent
+PASS | No ambient RNG draws
+PASS | Guide visible on screen rim
+PASS | No early impact
+PASS | 75 percent directional warning
+PASS | Dodge preserves progress
+PASS | Lit once, no encounter UI
+PASS | No second encounter or late reward
+PASS | First charge binds station 2
+PASS | No guide before threshold
+PASS | Guide at 35 percent
+PASS | No ambient RNG draws
+PASS | Guide visible on screen rim
+PASS | No early impact
+PASS | 75 percent directional warning
+PASS | Dodge preserves progress
+PASS | Lit once, no encounter UI
+PASS | No second encounter or late reward
+PASS | First charge binds station 3
+PASS | No guide before threshold
+PASS | Guide at 35 percent
+PASS | No ambient RNG draws
+PASS | Guide visible on screen rim
+PASS | Same seed restart resets event and repeats position
+PASS | No early impact
+PASS | 75 percent directional warning
+PASS | Dodge preserves progress
+PASS | Lit once, no encounter UI
+PASS | No second encounter or late reward
+PASS | Full cap blocks guard overflow and guide
+PASS | Free slot filled by a single guide
+PASS | Impact respects cap
+PASS | Wall drop inside arena
+PASS | Swapping lamps cannot redirect reward or relief
+PASS | First charge binds station 1
+PASS | No guide before threshold
+PASS | Guide at 35 percent
+PASS | No ambient RNG draws
+PASS | Guide visible on screen rim
+PASS | Capped bonus settles, records and cleans up exactly once
+PASS | First charge binds station 3
+PASS | No guide before threshold
+PASS | Guide at 35 percent
+PASS | No ambient RNG draws
+PASS | Guide visible on screen rim
+PASS | Capped specials switch to telegraphed flankers
+PASS | Full warning before pincer
+PASS | Only one pincer after warning
+Beacon ember smoke finished with 0 failure(s).
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+zh-guide → 引灯者 · 追击取余烬或守阵
+zh-ember ← 拾取余烬 · 充能 +20%
+zh-return → 返阵 · 充能 +20% · 增援减缓
+zh-impact → 冲锋 · 侧移躲红线
+en-guide → Ember Guide · Hunt or hold
+en-ember ← Grab ember · +20% charge
+en-return → Return · +20% · Fewer foes
+en-impact →← Flankers · Avoid red circles
+Beacon HUD finished with 0 failure(s).
+

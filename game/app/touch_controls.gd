@@ -1,5 +1,7 @@
 extends Control
 
+const Lang = preload("res://game/ui/language.gd")
+
 signal movement_changed(direction: Vector2)
 signal lamp_pressed
 
@@ -117,7 +119,7 @@ func _draw() -> void:
 	var fill := Color(0.31, 0.23, 0.11, 0.95) if _lamp_finger != -1 else PANEL
 	draw_circle(lamp_center, LAMP_RADIUS, fill, true, -1.0, true)
 	draw_arc(lamp_center, LAMP_RADIUS, 0.0, TAU, 48, GOLD, 2.0, true)
-	var caption := "放灯" if _carrying else "收灯"
+	var caption := Lang.t("放灯") if _carrying else Lang.t("收灯")
 	var font := get_theme_default_font()
 	var text_width := font.get_string_size(caption, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
 	draw_string(font, lamp_center + Vector2(-text_width * 0.5, 7.0), caption,

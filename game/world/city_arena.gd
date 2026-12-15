@@ -1,5 +1,7 @@
 extends "res://game/world/landscapes/landscape.gd"
 
+const Lang = preload("res://game/ui/language.gd")
+
 const Config = preload("res://game/content/combat_config.gd")
 const Objective = preload("res://game/world/lamp_objective.gd")
 const Battle = preload("res://game/world/city_battle.gd")
@@ -38,7 +40,7 @@ func bind_objective(objective: Objective) -> void:
 	_objective = objective
 	for i in DISTRICTS.size():
 		var station := objective.stations[i]
-		station.display_name = DISTRICTS[i]
+		station.display_name = Lang.t(DISTRICTS[i])
 		_build_gate(station.position)
 	_objective.station_lit.connect(func(_station): _sync_route())
 	_sync_route()
@@ -58,7 +60,7 @@ func preview() -> Array[int]:
 
 
 func pair_text(pair: Array[int]) -> String:
-	return SUPPORT[pair[0]] + " + " + SUPPORT[pair[1]] if pair.size() == 2 else ""
+	return Lang.t(SUPPORT[pair[0]]) + " + " + Lang.t(SUPPORT[pair[1]]) if pair.size() == 2 else ""
 
 
 func _sync_route() -> void:
@@ -75,7 +77,7 @@ func _sync_route() -> void:
 		station.locked = locked_in() and not station.lit
 		station.extinguished = station.locked
 		station.update_display(_objective.required_ticks())
-		_labels[i].text = "已切断" if station.lit else SUPPORT[i]
+		_labels[i].text = Lang.t("已切断") if station.lit else Lang.t(SUPPORT[i])
 		_labels[i].modulate = Color("#71ffd0") if station.lit else Color(COLORS[i])
 	_floor.set_shader_parameter("links", active)
 
@@ -125,7 +127,7 @@ func _ready() -> void:
 	_spark.material_override = _glow(Color("#61ffb9"))
 	_spark.hide()
 	add_child(_spark)
-	_smith_label.text = "护甲工"
+	_smith_label.text = Lang.t("护甲工")
 	_smith_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_smith_label.modulate = Color(COLORS[Battle.ARMOR])
 	_smith_label.pixel_size = 0.005

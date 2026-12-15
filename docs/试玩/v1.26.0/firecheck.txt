@@ -1,0 +1,6 @@
+ROUTE normal 9413 ticks=9640 hp=0 kills=238 fields=111 transfers=82 lv=11 fire_ignite@15.9,fire_embers@23.2,fire_spread@30.2,fire_chain@36.5,fire_flash@42.2,fire_expand@49.1,fire_lava@75.6,fire_inferno@92.1,fire_scorch@105.6,fire_deep@143.3
+ROUTE normal 11011 ticks=10800 hp=15 kills=268 fields=131 transfers=95 lv=10 fire_ignite@13.3,fire_embers@25.8,fire_spread@33.3,fire_chain@37.9,fire_flash@44.3,fire_expand@54.7,fire_lava@82.4,fire_inferno@101.8,fire_scorch@153.3
+ROUTE normal 1729 ticks=10800 hp=37 kills=270 fields=125 transfers=99 lv=11 fire_ignite@12.8,fire_embers@18.7,fire_spread@27.2,fire_chain@34.3,fire_flash@42.2,fire_expand@49.3,fire_lava@85.7,fire_inferno@101.3,fire_scorch@140.0,fire_deep@164.5
+ROUTE hard 9413 ticks=5907 hp=0 kills=221 fields=83 transfers=127 lv=12 fire_ignite@8.4,fire_embers@15.0,fire_spread@17.3,fire_chain@22.7,fire_flash@27.3,fire_expand@33.9,fire_lava@41.3,fire_inferno@46.3,fire_scorch@63.5,fire_deep@84.4,fire_melt@93.7
+ROUTE hard 11011 ticks=4048 hp=0 kills=150 fields=58 transfers=82 lv=10 fire_ignite@7.6,fire_embers@11.4,fire_spread@16.1,fire_chain@19.5,fire_flash@27.2,fire_expand@34.1,fire_lava@41.6,fire_inferno@48.9,fire_scorch@65.5
+ROUTE hard 1729 ticks=2286 hp=0 kills=78 fields=27 transfers=38 lv=7 fire_ignite@9.3,fire_embers@14.9,fire_spread@19.7,fire_chain@26.3,fire_flash@29.3,fire_expand@34.4

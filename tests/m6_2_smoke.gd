@@ -27,7 +27,7 @@ func _start_encounter(hero: StringName) -> Run:
 	var index: int = app._profile.unlocked_heroes.find(hero)
 	app.menu_loadout.hero_menu.select(index)
 	app.menu_loadout.hero_menu.item_selected.emit(index)
-	_click_button(app.full_button)
+	_click_button(app.entrance.actions.wasteland)
 	var run := app.active_run as Run
 	run._director.enabled = false
 	run.combat.auto_cast = false

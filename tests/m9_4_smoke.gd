@@ -8,7 +8,7 @@ func _verify() -> void:
 	var app := current_scene
 	var book = app.book
 	app.select_difficulty(Config.EASY)
-	_click_button(app.stamp_button)
+	_click_button(app.entrance.actions.stamps)
 	await process_frame
 	if not _check(book.visible and book.cards.size() == Profile.STAMPS.size() and book.title.text.contains("0 / %d" % Profile.STAMPS.size()), "Open clean stamp book"):
 		quit(1)
@@ -30,14 +30,14 @@ func _verify() -> void:
 	app._return_to_menu()
 	await process_frame
 	_check(app.selected_difficulty() == Config.EASY, "Easy setting unchanged after a visit")
-	_click_button(app.start_button)
+	_click_button(app.entrance.actions.trial)
 	await process_frame
 	_check(app.active_run.simple_mode and app.active_run.progression.equipped_spells() == [Config.FIRE], "One small fireball remains")
 	app.active_run._finish(Run.Outcome.WON)
 	app._return_to_menu()
 	await process_frame
 	_check(app._profile.stamps.size() == 1, "Trial gives no stamp")
-	_click_button(app.stamp_button)
+	_click_button(app.entrance.actions.stamps)
 	await process_frame
 	_click_button(book.cards[5])
 	_click_button(book.start)
@@ -57,7 +57,7 @@ func _verify() -> void:
 	file.close()
 	var recovered := Profile.new(app.profile_path)
 	_check(recovered.stamps == profile.stamps and recovered.selected_difficulty == Config.EASY, "Backup restores stamps and preference")
-	_click_button(app.stamp_button)
+	_click_button(app.entrance.actions.stamps)
 	await process_frame
 	_click_button(book.cards[7])
 	_click_button(book.start)
@@ -68,7 +68,7 @@ func _verify() -> void:
 	app.active_run._finish(Run.Outcome.WON)
 	app.itinerary.cancel.pressed.emit()
 	await process_frame
-	_click_button(app.stamp_button)
+	_click_button(app.entrance.actions.stamps)
 	await process_frame
 	_click_button(book.cards[6])
 	_click_button(book.start)

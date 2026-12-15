@@ -19,6 +19,11 @@ const CAVERN := &"cavern"
 const TRIAL := &"wasteland_trial"
 const PRACTICE := &"beacon_practice"
 const HOST_ID := 1
+const REVERSE := "reverse_tide"
+const BANKS := "both_banks"
+const VIGIL := "shell_vigil"
+const CONTRACTS := {REVERSE: SALT, BANKS: FERRY, VIGIL: WASTELAND}
+const CONTRACT_DIFFICULTIES := [Config.NORMAL, Config.HARD, Config.NIGHTMARE]
 const LEVEL_NAMES := {WASTELAND: "荒原灯站", FERRY: "断桥渡口", MINE: "熄风矿道",
 	ECHO_FIELD: "荒原 · 引火索＋火矢", ECHO_MINE: "矿道 · 引火索＋火矢",
 	ECHO_FIELD_ICE: "荒原 · 引火索＋霜针", ECHO_MINE_ICE: "矿道 · 引火索＋霜针",
@@ -35,6 +40,13 @@ var seed: int
 var difficulty_id: StringName
 var selections: Dictionary[int, Dictionary] = {}
 var is_rechallenge := false
+var watch_mode := ""
+var contract := ""
+var weekly_index := -1
+var weekly: bool:
+	get:
+		return weekly_index >= 0
+var specialized := false
 var expedition: Dictionary = {}
 var team_builds: Dictionary = {}
 var journey: bool:
@@ -47,10 +59,13 @@ var lone_lamp: bool:
 
 
 func _init(level: StringName = TRIAL, run_seed: int = -1, players: Dictionary = {},
-		difficulty: StringName = Config.NORMAL, branch: StringName = &"") -> void:
+		difficulty: StringName = Config.NORMAL, branch: StringName = &"", challenge := "") -> void:
 	level_id = level
 	seed = run_seed
 	difficulty_id = Config.NORMAL if level == PRACTICE else Config.normalize_difficulty(difficulty)
+	if (challenge in CONTRACTS and CONTRACTS[challenge] == level and difficulty in CONTRACT_DIFFICULTIES
+			and (players.is_empty() or (players.size() == 1 and players.has(HOST_ID)))):
+		contract = challenge
 	if echo_trial:
 		difficulty_id = Config.NORMAL
 		var secondary := Config.FIRE if level in [ECHO_FIELD, ECHO_MINE] else Config.ICE
@@ -85,7 +100,7 @@ static func player_pick(hero_id: StringName, secondary_spell: StringName, charm:
 	var hero := hero_id if Heroes.DEFINITIONS.has(hero_id) else Heroes.LAMPLIGHTER
 	var secondary := secondary_spell if Heroes.allows_secondary(hero, secondary_spell, true) else &""
 	var pick := {"hero_id": hero, "secondary_spell": secondary}
-	if charm in [Charm.COPPER, Charm.KNOT]:
+	if charm in [Charm.COPPER, Charm.KNOT, Charm.CENSER]:
 		pick.charm = charm
 	return pick
 

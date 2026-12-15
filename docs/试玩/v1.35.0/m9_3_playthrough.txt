@@ -1,0 +1,98 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"ticks":1237,"xp":0},"reload":false}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":15,"level":5,"lit":2,"map":"salt","offers":[["ice_shatter","volt_shock","upg_split"]],"result":"WON","route":0,"seed":96127,"stage":1,"ticks":1777,"xp":4},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":28},"ember":0,"hp":72,"ice":30,"level":7,"lit":2,"map":"city","offers":[["ice_pierce","volt_shock","upg_recall_nova"],["ice_shuttle","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":96127,"stage":2,"ticks":2345,"xp":5},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"ticks":1237,"xp":0},"reload":true}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":15,"level":5,"lit":2,"map":"salt","offers":[["ice_shatter","volt_shock","upg_split"]],"result":"WON","route":0,"seed":96127,"stage":1,"ticks":1777,"xp":4},"reload":true}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":28},"ember":0,"hp":72,"ice":30,"level":7,"lit":2,"map":"city","offers":[["ice_pierce","volt_shock","upg_recall_nova"],["ice_shuttle","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":96127,"stage":2,"ticks":2345,"xp":5},"reload":true}
+PASS | Same route after both camp reloads including upgrade candidates and HP
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"elite":27},"ember":0,"hp":73,"ice":0,"level":3,"lit":2,"map":"mine","offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":3202,"stage":0,"ticks":1304,"xp":4},"reload":false}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":13,"level":4,"lit":2,"map":"salt","offers":[["ice_freeze","volt_shock","upg_multicast"]],"result":"WON","route":0,"seed":3202,"stage":1,"ticks":1817,"xp":1},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"bomber":10,"city":28},"ember":0,"hp":72,"ice":36,"level":6,"lit":2,"map":"city","offers":[["ice_shatter","volt_shock","upg_resonance"],["ice_pierce","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":3202,"stage":2,"ticks":2456,"xp":7},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"elite":18},"ember":0,"hp":82,"ice":0,"level":3,"lit":2,"map":"mine","offers":[["ice_chill","volt_shock","upg_resonance"],["ice_cold","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":713,"stage":0,"ticks":1227,"xp":5},"reload":false}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":14,"level":4,"lit":2,"map":"salt","offers":[["ice_freeze","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":713,"stage":1,"ticks":1815,"xp":2},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":42},"ember":0,"hp":58,"ice":35,"level":6,"lit":2,"map":"city","offers":[["ice_shatter","volt_shock","upg_resonance"],["ice_pierce","volt_shock","upg_recall_nova"]],"result":"WON","route":0,"seed":713,"stage":2,"ticks":2519,"xp":9},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"elite":18},"ember":0,"hp":82,"ice":0,"level":5,"lit":2,"map":"mine","offers":[["ice_chill","volt_shock","upg_resonance"],["ice_cold","volt_shock","upg_resonance"],["ice_freeze","volt_shock","upg_bright_lantern"],["ice_shatter","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":8042,"stage":0,"ticks":1243,"xp":2},"reload":false}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":14,"level":6,"lit":2,"map":"salt","offers":[["ice_pierce","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":8042,"stage":1,"ticks":1746,"xp":5},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"bomber":10,"city":28},"ember":0,"hp":72,"ice":30,"level":8,"lit":2,"map":"city","offers":[["ice_shuttle","volt_shock","upg_boomerang"],["ice_split","volt_shock","upg_split"]],"result":"WON","route":0,"seed":8042,"stage":2,"ticks":2348,"xp":8},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":3,"lit":2,"map":"mine","offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_split"]],"result":"WON","route":0,"seed":142,"stage":0,"ticks":1227,"xp":2},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{"elite":10},"ember":0,"hp":90,"ice":14,"level":5,"lit":2,"map":"salt","offers":[["ice_freeze","volt_shock","upg_resonance"],["ice_shatter","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":142,"stage":1,"ticks":1776,"xp":4},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":28},"ember":0,"hp":72,"ice":29,"level":7,"lit":2,"map":"city","offers":[["ice_pierce","volt_shock","upg_recall_nova"],["ice_shuttle","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":142,"stage":2,"ticks":2275,"xp":5},"reload":false}
+PASS | Cleared route 0 on 5 seeds
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"ticks":1947,"xp":6},"reload":false}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"ticks":1917,"xp":1},"reload":false}
+TRIP_RUN {"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"chaser":5,"city":42,"elite":2},"ember":11,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","offers":[],"result":"WON","route":1,"seed":96127,"stage":2,"ticks":2949,"xp":5},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"ticks":1947,"xp":6},"reload":true}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"ticks":1917,"xp":1},"reload":true}
+TRIP_RUN {"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"chaser":5,"city":42,"elite":2},"ember":11,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","offers":[],"result":"WON","route":1,"seed":96127,"stage":2,"ticks":2949,"xp":5},"reload":true}
+PASS | Same route after both camp reloads including upgrade candidates and HP
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_multicast"]],"result":"WON","route":1,"seed":3202,"stage":0,"ticks":1754,"xp":5},"reload":false}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","offers":[["fire_spread","volt_shock","upg_multicast"]],"result":"WON","route":1,"seed":3202,"stage":1,"ticks":1896,"xp":0},"reload":false}
+TRIP_RUN {"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"bomber":10,"chaser":5,"city":42,"elite":2},"ember":10,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","offers":[],"result":"WON","route":1,"seed":3202,"stage":2,"ticks":2749,"xp":7},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"chaser":9,"ranged_projectile":11},"ember":0,"hp":80,"ice":0,"level":4,"lit":2,"map":"ferry","offers":[["fire_ignite","volt_shock","upg_boomerang"],["fire_embers","volt_shock","upg_multicast"],["fire_spread","volt_shock","upg_boomerang"]],"result":"WON","route":1,"seed":713,"stage":0,"ticks":1653,"xp":0},"reload":false}
+TRIP_RUN {"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":1,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","offers":[],"result":"WON","route":1,"seed":713,"stage":1,"ticks":1917,"xp":2},"reload":false}
+TRIP_RUN {"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":42,"elite":2},"ember":11,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","offers":[],"result":"WON","route":1,"seed":713,"stage":2,"ticks":2977,"xp":8},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":22},"ember":0,"hp":78,"ice":0,"level":5,"lit":2,"map":"ferry","offers":[["fire_ignite","volt_shock","upg_multicast"],["fire_embers","volt_shock","upg_resonance"],["fire_spread","volt_shock","upg_multicast"],["fire_chain","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":8042,"stage":0,"ticks":1653,"xp":8},"reload":false}
+TRIP_RUN {"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":20},"ember":5,"hp":80,"ice":0,"level":5,"lit":2,"map":"salt","offers":[],"result":"WON","route":1,"seed":8042,"stage":1,"ticks":1866,"xp":8},"reload":false}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":42,"elite":2},"ember":13,"hp":58,"ice":0,"level":6,"lit":2,"map":"city","offers":[["fire_flash","volt_shock","upg_boomerang"]],"result":"WON","route":1,"seed":8042,"stage":2,"ticks":2785,"xp":3},"reload":false}
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"chaser":9,"ranged_projectile":22},"ember":0,"hp":69,"ice":0,"level":3,"lit":2,"map":"ferry","offers":[["fire_ignite","volt_shock","upg_refract"],["fire_embers","volt_shock","upg_chain_react"]],"result":"WON","route":1,"seed":142,"stage":0,"ticks":1653,"xp":5},"reload":false}
+TRIP_RUN {"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":3,"lit":2,"map":"salt","offers":[],"result":"WON","route":1,"seed":142,"stage":1,"ticks":1917,"xp":6},"reload":false}
+PASS | Upgrade prompt
+TRIP_RUN {"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":42,"elite":2},"ember":12,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","offers":[["fire_spread","volt_shock","upg_recall_nova"]],"result":"WON","route":1,"seed":142,"stage":2,"ticks":3128,"xp":3},"reload":false}
+PASS | Cleared route 1 on 5 seeds
+M9.3 playthrough finished with 0 failure(s).

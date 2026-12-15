@@ -33,12 +33,12 @@ func _ready() -> void:
 	rig.equip(hero_id)
 
 
-func apply_movement(direction: Vector2, objective: LampObjective, tick: int, delta: float) -> void:
+func apply_movement(direction: Vector2, objective: LampObjective, tick: int, delta: float, skill_speed := 1.0) -> void:
 	var heading := direction.limit_length()
 	var factor := _boost_factor if tick < boost_until_tick else 1.0
 	if tick < sprint_until_tick:
 		factor = maxf(factor, _sprint_factor)
-	var speed := move_speed * factor
+	var speed := move_speed * factor * skill_speed
 	var intended_velocity := Vector3(heading.x, 0.0, heading.y) * speed
 	var can_cross := (hero_id == Heroes.NIGHTWATCH and tick >= boost_ready_tick
 		and not objective.carrying and not heading.is_zero_approx())

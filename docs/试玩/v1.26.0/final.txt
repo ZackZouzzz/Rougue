@@ -1,0 +1,9 @@
+ROUTE volt 9413 ticks=8351 hp=0 kills=193 lv=11 volt_shock@10.6,volt_field@17.9,volt_pulse@25.8,volt_guard@30.7,volt_jumps@34.3,volt_relay@45.4,volt_storm@75.0,volt_avatar@90.5,volt_mark@106.7,volt_discharge@136.3
+ROUTE volt 11011 ticks=4135 hp=0 kills=91 lv=8 volt_shock@8.9,volt_field@17.7,volt_pulse@25.7,volt_guard@30.2,volt_jumps@37.5,volt_relay@42.9,volt_storm@49.3
+ROUTE volt 1729 ticks=10800 hp=19 kills=270 lv=12 volt_shock@12.4,volt_field@18.5,volt_pulse@21.6,volt_guard@31.0,volt_jumps@37.7,volt_relay@42.6,volt_storm@67.5,volt_avatar@85.5,volt_mark@97.3,volt_discharge@127.6,volt_burst@152.0
+ROUTE ice 9413 ticks=9923 hp=0 kills=245 lv=11 ice_chill@10.6,ice_cold@17.9,ice_freeze@25.5,ice_shatter@31.3,ice_pierce@37.0,ice_shuttle@45.6,ice_split@64.9,ice_age@90.5,ice_steps@106.0,ice_trail@147.1
+ROUTE ice 11011 ticks=10800 hp=1 kills=267 lv=12 ice_chill@8.9,ice_cold@17.6,ice_freeze@25.7,ice_shatter@30.9,ice_pierce@37.9,ice_shuttle@45.1,ice_split@72.3,ice_age@101.7,ice_steps@121.0,ice_trail@149.4,ice_domain@166.4
+ROUTE ice 1729 ticks=9888 hp=0 kills=245 lv=12 ice_chill@12.4,ice_cold@18.0,ice_freeze@21.4,ice_shatter@30.6,ice_pierce@36.8,ice_shuttle@43.6,ice_split@59.6,ice_age@89.4,ice_steps@102.1,ice_trail@137.6,ice_domain@161.7
+ROUTE wind 9413 ticks=2772 hp=0 kills=68 lv=7 wind_pressure@14.2,wind_orbit@19.9,wind_blades@27.2,wind_shield@32.1,wind_pull@40.5,wind_vortex@46.0
+ROUTE wind 11011 ticks=9185 hp=0 kills=220 lv=12 wind_pressure@13.4,wind_orbit@16.8,wind_blades@22.0,wind_shield@28.3,wind_pull@37.6,wind_vortex@42.6,wind_gather@47.0,wind_eye@71.8,wind_speed@90.7,wind_stride@103.7,wind_echo@119.3
+ROUTE wind 1729 ticks=5711 hp=0 kills=134 lv=9 wind_pressure@15.9,wind_orbit@19.6,wind_blades@27.0,wind_shield@30.8,wind_pull@36.8,wind_vortex@42.6,wind_gather@47.0,wind_eye@83.2

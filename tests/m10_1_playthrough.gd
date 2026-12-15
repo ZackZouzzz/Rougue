@@ -24,7 +24,7 @@ func _verify() -> void:
 
 func _play(hero: StringName) -> bool:
 	var app := current_scene
-	_click_button(app.tide_button)
+	_click_button(app.entrance.actions.tide)
 	await process_frame
 	var run := app.active_run as Run
 	if not _check(run != null and run.salt != null and run._player.hero_id == hero, "Enter salt flats with %s" % hero):

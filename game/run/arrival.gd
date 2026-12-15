@@ -5,7 +5,7 @@ const Setup = preload("res://game/run/run_setup.gd")
 const DURATION := 1.2
 # Focus X/Z and vertical size at 16:9.
 const SHOTS := {
-	Setup.WASTELAND: Vector3(0, -1.67, 16.0),
+	Setup.WASTELAND: Vector3(0, -2.64, 16.0),
 	Setup.FERRY: Vector3(0, -.81, 12.5),
 	Setup.MINE: Vector3(0, -.53, 13.5),
 	Setup.SALT: Vector3(0, -1.1, 14.15),
@@ -26,7 +26,10 @@ func _init(camera: Camera3D, level: StringName) -> void:
 	_pose = camera.transform
 	_size = camera.size
 	_shot = SHOTS[level]
-	var axis := Basis(Vector3.RIGHT, deg_to_rad(-51.0 if level == Setup.CAVERN else -44.0))
+	var pitch := -51.0 if level == Setup.CAVERN else -44.0
+	if level == Setup.WASTELAND:
+		pitch = -34.0
+	var axis := Basis(Vector3.RIGHT, deg_to_rad(pitch))
 	_wide = Transform3D(axis, Vector3(_shot.x, 0, _shot.y) + axis.z * 17.0)
 	advance(0, false)
 

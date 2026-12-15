@@ -1,5 +1,7 @@
 extends Node3D
 
+const Lang = preload("res://game/ui/language.gd")
+
 signal guards_requested(station_position: Vector3, station_number: int)
 signal halfway_reached(lamp_position: Vector3)
 signal recalled(previous_position: Vector3)
@@ -38,6 +40,7 @@ var placement_refracted := false
 var aligned := false
 var lit_count := 0
 var first_charge_station := 0
+var _pending_wave: LampStation
 var charge_interruptions := 0
 var replica_charge_ticks := 0
 var lit: bool:
@@ -63,7 +66,7 @@ func _ready() -> void:
 		var altar := STATION_SCENE.instantiate() as LampStation
 		altar.position = station_positions[index]
 		if station_positions.size() > 1:
-			altar.display_name = "%d 号灯台" % (index + 1)
+			altar.display_name = Lang.t("%d 号灯台") % (index + 1)
 		add_child(altar)
 		stations.append(altar)
 		altar.update_display(required_ticks())
@@ -119,18 +122,33 @@ func advance(player_position: Vector3, toggle_lamp: bool, participants: Array[Ve
 		if not station.guards_summoned:
 			station.guards_summoned = true
 			guards_requested.emit(station.position, station_number)
+	add_charge(station, 1)
+
+
+# A field pickup belongs to its original station even if the lantern has moved.
+func add_charge(target: LampStation, ticks: int) -> void:
+	if target.lit or target.locked or target.submerged or ticks <= 0:
+		return
 	var required := required_ticks()
-	var previous_ticks := station.charged_ticks
-	station.charged_ticks += 1
-	if not station.halfway_reached and previous_ticks * 2 < required and station.charged_ticks * 2 >= required:
-		station.halfway_reached = true
+	var previous_ticks := target.charged_ticks
+	target.charged_ticks = mini(required, previous_ticks + ticks)
+	if not target.halfway_reached and previous_ticks * 2 < required and target.charged_ticks * 2 >= required:
+		target.halfway_reached = true
+		if target == station and charging:
+			halfway_reached.emit(lamp.position)
+		elif target.charged_ticks < required:
+			# A bonus can cross halfway outside the circle. Save the pulse for re-entry.
+			_pending_wave = target
+	elif _pending_wave == target and target == station and charging:
+		_pending_wave = null
 		halfway_reached.emit(lamp.position)
-	if station.charged_ticks >= required:
-		station.lit = true
+	if target.charged_ticks >= required:
+		target.lit = true
 		lit_count += 1
-		charging = false
-		station_lit.emit(station)
-	station.update_display(required)
+		if target == station:
+			charging = false
+		station_lit.emit(target)
+	target.update_display(required)
 
 
 func drop_carried_lamp(point: Vector3) -> void:

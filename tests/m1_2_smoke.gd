@@ -18,6 +18,7 @@ func _verify() -> void:
 	current_scene.menu_loadout.secondary_spell_menu.select(0)
 	_click_button(start_button)
 	var run := current_scene.get_node(^"RunContainer/Run") as Run
+	run.progression.grant_upgrade(run.progression.FireTree.ROOT)
 	var director := run.get_node(^"Enemies") as SpawnDirector
 	var combat := run.combat
 	director.enabled = false

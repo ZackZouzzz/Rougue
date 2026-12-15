@@ -32,7 +32,7 @@ func _verify() -> void:
 
 func _play(index: int) -> bool:
 	var app := current_scene
-	_click_button(app.challenge_button)
+	_click_button(app.entrance.actions.lone)
 	await process_frame
 	_click_button(app.challenge_picker.cards[index])
 	_click_button(app.challenge_picker.confirm)

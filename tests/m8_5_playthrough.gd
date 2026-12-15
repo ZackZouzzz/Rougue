@@ -28,7 +28,7 @@ func _verify() -> void:
 func _play(hero: StringName, route: Array) -> void:
 	var app := current_scene
 	app.menu_loadout.show_choices(app._profile, hero, Heroes.DEFAULT_SECONDARY)
-	_click_button(app.city_button)
+	_click_button(app.entrance.actions.city)
 	await process_frame
 	var run := app.active_run as Run
 	if not _check(run != null and run.city != null and run._player.hero_id == hero, "Enter with %s" % hero):

@@ -1,0 +1,8 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ROUTE normal 9413 ticks=10800 hp=2 kills=272 fields=111 transfers=0 lv=12 upg_resonance@15.9,upg_recall_nova@23.2,upg_bright_lantern@27.8,upg_resonance@36.1,upg_bright_lantern@42.1,upg_resonance@49.8,upg_bright_lantern@79.2,upg_multicast@93.1,upg_boomerang@105.6,upg_resonance@149.4,upg_chain_react@168.5
+ROUTE normal 11011 ticks=10800 hp=34 kills=268 fields=131 transfers=0 lv=10 upg_chain_react@13.3,upg_resonance@27.2,upg_boomerang@35.1,upg_bright_lantern@38.8,upg_bright_lantern@46.7,upg_bright_lantern@78.5,upg_resonance@101.3,upg_multicast@134.9,upg_resonance@156.0
+ROUTE normal 1729 ticks=9748 hp=0 kills=242 fields=128 transfers=2 lv=11 upg_multicast@12.8,upg_recall_nova@18.7,upg_multicast@27.2,upg_resonance@33.0,upg_boomerang@37.6,upg_multicast@46.7,upg_bright_lantern@72.6,upg_resonance@94.6,upg_refract@106.6,upg_resonance@138.6
+ROUTE hard 9413 ticks=2480 hp=0 kills=92 fields=28 transfers=0 lv=8 upg_resonance@8.4,upg_recall_nova@14.6,upg_bright_lantern@18.9,upg_resonance@25.6,upg_bright_lantern@30.2,upg_resonance@34.9,upg_bright_lantern@39.0
+ROUTE hard 11011 ticks=10800 hp=45 kills=428 fields=169 transfers=1 lv=14 upg_chain_react@7.6,upg_resonance@10.9,upg_boomerang@16.6,upg_bright_lantern@25.4,upg_bright_lantern@33.5,upg_bright_lantern@42.3,upg_resonance@49.7,upg_multicast@67.4,upg_resonance@86.8,upg_resonance@102.5,upg_multicast@128.3,upg_recall_nova@150.3,upg_multicast@169.5
+ROUTE hard 1729 ticks=2363 hp=0 kills=82 fields=41 transfers=0 lv=7 upg_multicast@9.3,upg_recall_nova@14.3,upg_multicast@19.7,upg_resonance@23.4,upg_boomerang@29.3,upg_multicast@37.7

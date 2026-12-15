@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Lang = preload("res://game/ui/language.gd")
 ## One emitter per caster. Each footprint owns its hit set. Peer identity is implicit.
 const Config = preload("res://game/content/combat_config.gd")
 const Ice = preload("res://game/combat/frost_surface.gdshader")
@@ -131,7 +133,7 @@ func register_hit(enemy: Node, spell: StringName) -> void:
 	else:
 		freezes += 1
 		enemy.status.freeze_ticks = roundi(0.6 * hz)
-	_owner.show_combat_ring(enemy.position, 0.49, Color("#9af5ff"), 0.42, "凝霜 · 缓速" if boss else "凝霜")
+	_owner.show_combat_ring(enemy.position, 0.49, Color("#9af5ff"), 0.42, Lang.t("凝霜 · 缓速") if boss else Lang.t("凝霜"))
 
 
 func snapshot() -> Array:
@@ -142,41 +144,56 @@ func snapshot() -> Array:
 
 
 func draw_track(path: PackedVector3Array, radius: float) -> MeshInstance3D:
-	if DisplayServer.get_name() == "headless":
+	if DisplayServer.get_name() == "headless" or path.is_empty():
 		return null
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for i in path.size():
-		var center := path[i]
-		var start := 0.0
-		var slices := 24
-		if path.size() > 1:
-			if i > 0:
-				var prev := path[i - 1]
-				var normal := (center - prev).normalized().cross(Vector3.UP) * radius
-				for sign_value in [-1.0, 1.0]:
-					var side: Vector3 = normal * sign_value
-					var a := _clip(center, center + side)
-					var b := _clip(prev, prev + side)
-					_triangle(surface, prev, center, a, 0)
-					_triangle(surface, prev, a, b, 1)
-			if i > 0 and i + 1 < path.size() and (center - path[i - 1]).normalized().dot((path[i + 1] - center).normalized()) > 0.99:
-				continue
-		var edge := _clip(center, center + Vector3.RIGHT * radius)
-		for j in slices:
-			var angle := start + TAU * (j + 1) / slices
-			var next := _clip(center, center + Vector3(cos(angle), 0, sin(angle)) * radius)
-			_triangle(surface, center, edge, next, 1)
-			edge = next
+	# Join consecutive cross sections once. Only cap the ends so translucent
+	# disks cannot accumulate at every sample on a curve.
+	if path.size() == 1:
+		_cap(surface, path[0], Vector3.RIGHT, radius, 24)
+	else:
+		var heading := path[0].direction_to(path[1])
+		_cap(surface, path[0], -heading, radius, 12)
+		for i in range(1, path.size()):
+			var prev := path[i - 1]
+			var center := path[i]
+			var forward := prev.direction_to(center)
+			var outgoing := center.direction_to(path[i + 1]) if i + 1 < path.size() else forward
+			var hairpin := forward.dot(outgoing) < -0.65
+			var next := forward if hairpin else (forward + outgoing).normalized()
+			if hairpin:
+				_cap(surface, center, forward, radius, 12)
+			for side: float in [-radius, radius]:
+				var a := _clip(center, center + next.cross(Vector3.UP) * side)
+				var b := _clip(prev, prev + heading.cross(Vector3.UP) * side)
+				_triangle(surface, prev, center, a, 0)
+				_triangle(surface, prev, a, b, 1)
+			heading = outgoing if hairpin else next
+		_cap(surface, path[-1], heading, radius, 12)
 	var strip := MeshInstance3D.new()
 	strip.mesh = surface.commit()
 	var material := ShaderMaterial.new()
 	material.shader = Ice
+	material.render_priority = -6
+	material.set_shader_parameter("fade", 1.0)
 	strip.material_override = material
 	strip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	strip.position.y = 0.036
 	_owner.add_child(strip)
+	if _owner.visuals:
+		_owner.visuals.wake(strip, path, radius)
 	return strip
+
+
+func _cap(surface: SurfaceTool, center: Vector3, outward: Vector3, radius: float, slices: int) -> void:
+	var side := outward.cross(Vector3.UP)
+	var edge := _clip(center, center - side * radius)
+	for j in slices:
+		var angle := -PI * .5 + TAU * (j + 1) / 24.
+		var next := _clip(center, center + (outward * cos(angle) + side * sin(angle)) * radius)
+		_triangle(surface, center, edge, next, 1)
+		edge = next
 
 
 func _triangle(surface: SurfaceTool, a: Vector3, b: Vector3, c: Vector3, edge: float) -> void:

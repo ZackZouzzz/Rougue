@@ -10,9 +10,16 @@ func _verify() -> void:
 	current_scene.menu_loadout.secondary_spell_menu.select(0)
 	_click_button(current_scene.get_node(FULL_BUTTON) as Button)
 	var run := current_scene.get_node(RUN_PATH) as Run
+	run.progression.grant_upgrade(run.progression.FireTree.ROOT)
 	var director := run.get_node(^"Enemies") as SpawnDirector
 	director.enabled = false
 	run.combat.auto_cast = false
+	# Rendered sessions hold the combat clock during the opening camera move.
+	for frame in 240:
+		if run.arrival == null:
+			break
+		await physics_frame
+	_check(run.arrival == null, "Opening shot finished before combat checks")
 	await _test_fire_and_ice(run, director)
 	await _test_lightning_and_wind(run, director)
 	await _test_modifiers(run, director)

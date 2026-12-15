@@ -12,7 +12,7 @@ func _verify() -> void:
 	app.select_difficulty(Config.NORMAL)
 	_check(app.charm_menu.selected == 0 and app.charm_menu.visible, "Wasteland gear is optional")
 	app.charm_menu.item_selected.emit(1)
-	_click_button(app.full_button)
+	_click_button(app.entrance.actions.wasteland)
 	await process_frame
 	var run := app.active_run as Run
 	_prepare(run)
@@ -70,7 +70,7 @@ func _verify() -> void:
 	await process_frame
 	await _beam(app)
 	app.select_difficulty(Config.EASY)
-	_click_button(app.full_button)
+	_click_button(app.entrance.actions.wasteland)
 	await process_frame
 	run = app.active_run
 	_check(not app.charm_menu.visible and run.simple_mode and run.progression.equipped_spells() == [Config.FIRE]

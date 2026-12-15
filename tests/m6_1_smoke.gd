@@ -48,7 +48,7 @@ func _verify() -> void:
 	_check(loadout.primary_spell_label.text.contains("火矢")
 		and Config.ICE not in loadout.secondary_ids and Config.FIRE not in loadout.secondary_ids,
 		"Lamplighter has fixed Fire Bolt and a filtered secondary list")
-	_click_button(app.start_button)
+	_click_button(app.entrance.actions.main)
 	await process_frame
 	_check_opening(Heroes.LAMPLIGHTER, [Config.FIRE, Config.VOLT], RunSetup.TRIAL)
 	var original := app.active_run as Run
@@ -72,7 +72,7 @@ func _verify() -> void:
 	_check(loadout.secondary_ids[loadout.secondary_spell_menu.selected] == &"",
 		"An old secondary matching the new primary becomes empty")
 	_select_hero(Heroes.NIGHTWATCH)
-	_click_button(app.full_button)
+	_click_button(app.entrance.actions.wasteland)
 	_check_opening(Heroes.NIGHTWATCH, [Config.ICE], RunSetup.WASTELAND)
 	var run := app.active_run as Run
 	_check(run._player.get_node("Mage/Cloak").material_override != null and not app._profile.frost_unlocked,
@@ -87,7 +87,7 @@ func _verify() -> void:
 	await process_frame
 
 	_select_secondary(Config.WIND)
-	_click_button(app.practice_button)
+	_click_button(app.entrance.actions.practice)
 	await process_frame
 	_check_opening(Heroes.LAMPLIGHTER, [Config.FIRE, Config.ICE], RunSetup.PRACTICE)
 	run = app.active_run
@@ -103,14 +103,14 @@ func _verify() -> void:
 	_write_profile(_profile_path, "broken")
 	var recovered := Profile.new(_profile_path)
 	_check(recovered.selected_hero == Heroes.NIGHTWATCH and recovered.secondary_spell == Config.WIND
-		and _read_schema() == 2, "A damaged primary is recovered and rewritten from its backup")
+		and _read_schema() == Profile.SCHEMA_VERSION, "A damaged primary is recovered and rewritten from its backup")
 	_clear_profile()
 	for unlocked in [false, true]:
 		_write_profile(_profile_path, JSON.stringify({"schema_version": 1, "frost_unlocked": unlocked}))
 		var migrated := Profile.new(_profile_path)
 		_check(migrated.frost_unlocked == unlocked and migrated.selected_hero == Heroes.LAMPLIGHTER
 			and migrated.secondary_spell == Config.VOLT and migrated.selected_difficulty == Config.EASY
-			and _read_schema() == 2,
+			and _read_schema() == Profile.SCHEMA_VERSION,
 			"V1 Frost Needle unlock %s survives migration with the default opening and difficulty" % unlocked)
 		_clear_profile()
 	_write_profile(_profile_path, "broken")

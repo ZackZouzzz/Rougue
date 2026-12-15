@@ -1,4 +1,6 @@
 extends Button
+
+const Lang = preload("res://game/ui/language.gd")
 ## App updates the detailed labels first. Collapse their parent only, so each
 ## level, the tutorial and the LAN replica keep their own instructions.
 
@@ -45,7 +47,7 @@ func _process(_delta: float) -> void:
 		button_pressed = false
 	_details.visible = button_pressed
 	_update_timer(run)
-	_action.text = "收起目标进度" if button_pressed else _instruction(run)
+	_action.text = Lang.t("收起目标进度") if button_pressed else _instruction(run)
 	_warning.text = "" if button_pressed else _alert(run)
 	_warning.visible = not _warning.text.is_empty()
 	_place(run)
@@ -61,11 +63,18 @@ func _update_timer(run: Run) -> void:
 		_time.offset_left = -82.0 - extra
 		_action.offset_right = -83.0 - extra
 	var seconds := run.remaining_seconds()
+	if run.watch:
+		seconds = floori(float(run.elapsed_ticks) / Engine.physics_ticks_per_second)
 	_time.text = ("" if pace.is_empty() else pace + "  ") + "%02d:%02d" % [floori(seconds / 60.0), seconds % 60]
 
 
 func _instruction(run: Run) -> String:
+	if run.watch:
+		return _app.objective_hint.text
 	var objective := run.objective
+	if (run.beacon_ember != null and run.beacon_ember.station == objective.station
+			and objective.aligned and not objective.charging and not objective.station.lit):
+		return Lang.t("返阵续充  %d%%") % floori(100.0 * objective.charged_ticks / objective.required_ticks())
 	var hint: String = _app.objective_hint.text
 	if not _app.objective_hint.visible:
 		# The first trial uses its ability line to explain movement and lamp input.
@@ -75,16 +84,28 @@ func _instruction(run: Run) -> String:
 	elif run.ferry != null and run.ferry.beam.remaining > 0:
 		return hint.replace(" · ", " ")
 	elif run.city != null and not run.boss_spawned and objective.carrying:
-		if objective.near_station or _app.ability_hint.text.begins_with("队友持灯"):
+		if objective.near_station or _app.ability_hint.text.begins_with(Lang.t("队友持灯")):
 			hint = _app.ability_hint.text
 	elif objective.charging and not run.boss_spawned and run.city == null and run.salt == null:
-		hint = "守住灯阵  %d%%" % floori(100.0 * objective.charged_ticks / objective.required_ticks())
+		hint = Lang.t("守住灯阵  %d%%") % floori(100.0 * objective.charged_ticks / objective.required_ticks())
+	# English uses more, narrower glyphs. Keep the input prompt when it fits.
+	if Lang.english and hint.contains("·"):
+		if hint.length() <= 21:
+			return hint
+		var prompt := hint.get_slice("·", 1).strip_edges()
+		if prompt.begins_with("Tap ") or prompt.begins_with("Space "):
+			return prompt
+		return hint.get_slice("·", 0).strip_edges()
 	if hint.length() > 13 and hint.contains("·") and not hint.begins_with("WASD"):
 		hint = hint.get_slice("·", 0).strip_edges()
 	return hint
 
 
 func _alert(run: Run) -> String:
+	if run.beacon_ember != null:
+		return run.beacon_ember.hint(run._player.position)
+	if run.watch:
+		return _app.ability_hint.text
 	# Keep timed hazards visible even when the full station report is closed.
 	if run.salt != null and run.salt.phase in [Salt.Phase.WARNING, Salt.Phase.FLOOD]:
 		return _app.ability_hint.text
@@ -98,6 +119,13 @@ func _alert(run: Run) -> String:
 			return _app.station_report.text
 	if run.boss_spawned:
 		return _app.ability_hint.text
+	if run.setup.contract == Run.RunSetup.VIGIL and run.elapsed_ticks < run.vigil_hint_until:
+		return Lang.t("裂壳 · 每 2 秒转向，绕背增伤")
+	if run.setup.contract == Run.RunSetup.REVERSE and run.salt.phase == Salt.Phase.IDLE and run.elapsed_ticks < 240:
+		return Lang.t("逆流 · 首潮方向对调")
+	if run.setup.contract == Run.RunSetup.BANKS and run.objective.lit_count < 2:
+		if run.objective.station.locked or (not run.objective.carrying and run.objective.station.lit):
+			return _app._banks_hint()
 	return ""
 
 
@@ -122,7 +150,7 @@ func _place(run: Run) -> void:
 		_right = left.grow(46.0 if _right else 10.0).intersects(actor)
 	var edge := get_parent_area_size().x - INSET
 	position = Vector2(edge - size.x if _right else INSET, top)
-	if run.level_id == Run.RunSetup.WASTELAND and run.full_level and not button_pressed and not _right and camera:
+	if not run.watch and run.level_id == Run.RunSetup.WASTELAND and run.full_level and not button_pressed and not _right and camera:
 		# The first lamp sits directly under the usual top-left panel at spawn.
 		var station := camera.unproject_position(run.objective.stations[0].global_position)
 		if left.grow(26.).has_point(station):

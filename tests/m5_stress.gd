@@ -19,6 +19,7 @@ var _window_us: Array[int] = []
 var _physics_us: Array[int] = []
 var _window_started := 0
 var _draw_calls := 0
+var _peak_calls := 0
 
 
 func _ready() -> void:
@@ -60,15 +61,24 @@ func _process(_delta: float) -> void:
 	var real_seconds := (Time.get_ticks_msec() - _started_at) / 1000.0
 	if _run.elapsed_ticks < (_duration + 2) * 60 and real_seconds < (_duration + 2) * 2:
 		return
+	var path := OS.get_environment("ROUGUE_STRESS_RESULT")
+	if _diagnostics and not path.is_empty():
+		var samples := FileAccess.open(path + ".us.csv", FileAccess.WRITE)
+		if samples:
+			samples.store_line("frame_us")
+			for length_us in _frame_us:
+				samples.store_line(str(length_us))
+			samples.close()
 	_frame_us.sort()
 	var report := {
-		"p50_ms": _percentile(0.50), "p95_ms": _percentile(0.95),
+		"p50_ms": _percentile(0.50), "p95_ms": _percentile(0.95), "p99_ms": _percentile(0.99),
+		"peak_draw_calls": _peak_calls, "memory": OS.get_static_memory_usage(),
 		"frames": _frame_us.size(), "simulated_seconds": _run.elapsed_ticks / 60.0,
+		"drops": _run.progression.drop_count(), "drop_nodes": _run.progression.get_child_count(),
 		"real_seconds": real_seconds, "max_enemies": _maximum_enemies, "max_bolts": _maximum_bolts,
 		"resolution": str(get_window().size), "engine": Engine.get_version_info().string,
 	}
 	var output := JSON.stringify(report)
-	var path := OS.get_environment("ROUGUE_STRESS_RESULT")
 	if not path.is_empty():
 		var file := FileAccess.open(path, FileAccess.WRITE)
 		if file != null:
@@ -88,12 +98,13 @@ func _sample_window(frame_time: int) -> void:
 	var now := Time.get_ticks_msec()
 	if now - _window_started < 5000:
 		return
+	_peak_calls = maxi(_peak_calls, _draw_calls)
 	_window_us.sort()
 	_physics_us.sort()
 	print("sample sec=%.1f frames=%d frame p50/p95/max=%.2f/%.2f/%.2f ms physics p95=%.2f ms max draw calls=%d drops=%d" % [
 		(now - _started_at) / 1000.0, _window_us.size(), _percentile_of(_window_us, 0.50),
 		_percentile_of(_window_us, 0.95), _window_us.back() / 1000.0, _percentile_of(_physics_us, 0.95),
-		_draw_calls, _run.progression.get_child_count()])
+		_draw_calls, _run.progression.drop_count()])
 	_window_started = now
 	_window_us.clear()
 	_physics_us.clear()

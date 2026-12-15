@@ -24,7 +24,7 @@ func _verify() -> void:
 func _journey(route: int, seed_id: int, reload_camps: bool) -> Array:
 	var app := current_scene
 	var panel = app.itinerary
-	app.expedition_button.pressed.emit()
+	app.entrance.actions.trip.pressed.emit()
 	panel.seed_value = seed_id
 	panel.hero.select(1 - route)
 	panel.hero.item_selected.emit(1 - route)
@@ -103,13 +103,13 @@ func _journey(route: int, seed_id: int, reload_camps: bool) -> Array:
 		if reload_camps:
 			panel.cancel.pressed.emit()
 			await process_frame
-			app.expedition_button.pressed.emit()
+			app.entrance.actions.trip.pressed.emit()
 		panel.cards[(0 if route == 0 else 1) if stage == 0 else 0].pressed.emit()
 		panel.confirm.pressed.emit()
 		if reload_camps:
 			panel.cancel.pressed.emit()
 			await process_frame
-			app.expedition_button.pressed.emit()
+			app.entrance.actions.trip.pressed.emit()
 		panel.confirm.pressed.emit()
 		await process_frame
 	app._return_to_menu()

@@ -37,7 +37,7 @@ func _route(route: String) -> bool:
 	var ferry := route in ["tower", "bridge"]
 	app.menu_loadout.show_choices(app._profile, Heroes.NIGHTWATCH if bait else Heroes.LAMPLIGHTER, Config.VOLT)
 	app.charm_menu.item_selected.emit(1 if route == "copper" else (2 if route == "knot" else 0))
-	_click_button(app.ferry_button if ferry else app.full_button)
+	_click_button(app.entrance.actions.ferry if ferry else app.entrance.actions.wasteland)
 	await process_frame
 	var run := app.active_run as Run
 	var obj := run.objective

@@ -22,6 +22,7 @@ const SALT := Color("#80f8ff")
 @export var species: StringName = &"chaser"
 var crowd: ChaserBatch
 var pose := Vector4.ZERO
+var expression := Vector2(0.0, 0.5)
 var _actor: Node3D
 var _model: Node3D
 var _paint: ShaderMaterial
@@ -94,6 +95,7 @@ func _ready() -> void:
 		return
 	_model = MODELS[species].instantiate()
 	_paint = Fx.material(ENAMEL)
+	_paint.set_shader_parameter("brush_map", preload("res://game/world/bestiary/brushing.png"))
 	for mesh: MeshInstance3D in _model.find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = _paint
 	add_child(_model)
@@ -118,7 +120,8 @@ func _ready() -> void:
 			_glow.position = Vector3(0, 0.51, 0.21)
 		&"shell":
 			_glow = Fx.glow(_model, 1.38, SALT)
-			_glow.position = Vector3(0, 0.55, 0.23)
+			_glow.position = Vector3(0, 0.60, 0.13)
+			_glow.material_override.set_shader_parameter("power", .63)
 		&"gatekeeper":
 			_glow = Fx.glow(_model.get_node("Heart"), 0.84, AMBER, true)
 			_trail = Fx.motes(_model, 45, AMBER, true)
@@ -161,9 +164,14 @@ func _process(delta: float) -> void:
 	var breath := sin(3.2 * _time)
 	_strike = maxf(_strike - delta * 1.8, 0.0)
 	var lunge := sin(PI * smoothstep(0.36, 1.0, _strike))
+	# Use the same paused clock as the walk cycle. No blinking during attack cues.
+	var blink := absf(fmod(_time, 4.73) - 1.85)
+	expression.x = (1.0 - smoothstep(.012, .094, blink)) * (1.0 - _power) * (1.0 - lunge)
+	expression.y = .5 + .46 * tanh(sin(_time * 1.84) * 3.0) * (1.0 - run) * (1.0 - _power)
 	if species == &"chaser":
 		pose = Vector4(step, breath, lunge, 0.087 * sin(_time * 2.8))
 		return
+	_paint.set_shader_parameter("expression", expression)
 	_model.position.y = absf(step) * 0.038
 	_model.rotation.z = -step * 0.038
 	_model.rotation.x = -0.12 * _hurt
@@ -199,7 +207,9 @@ func _charge(step: float, delta: float) -> void:
 	var warned: bool = _actor.get_node("Warning").visible
 	_power = move_toward(_power, 1.0 if warned else 0.0, delta * (2.4 if warned else 5.0))
 	_trail.emitting = _speed > 5.0
-	_head.rotation.x = -0.18 + 0.42 * _power + 0.035 * sin(_time * 22.0)
+	_head.rotation.x = -0.27 + 0.51 * _power + 0.035 * sin(_time * 22.0)
+	var ripple := 0.022 + 0.05 * _power + 0.011 * absf(step)
+	_paint.set_shader_parameter("bend", Vector3(sin(_time * 6.0), cos(_time * 8.0), 0) * ripple)
 	_left.rotation.x = -step * 0.67 + sin(24.0 * _time) * 0.31 * _power
 	_right.rotation.x = step * 0.67
 	_model.rotation.x += 0.14 * _power
@@ -211,7 +221,10 @@ func _charge(step: float, delta: float) -> void:
 func _aim(step: float, breath: float, delta: float) -> void:
 	var aiming: bool = _actor.get_node("AimMark").visible
 	_power = move_toward(_power, 1.0 if aiming else 0.0, delta * (2.6 if aiming else 12.0))
-	_head.rotation.x = -0.34 + 0.23 * _power + 0.051 * breath
+	_head.rotation.x = -0.43 + 0.32 * _power + 0.051 * breath
+	_head.rotation.z = .11 * sin(_time * 2.1) * (1.0 - _power)
+	_head.rotation.y = (expression.y - .5) * .19
+	_paint.set_shader_parameter("bend", Vector3(0, -.026 * _power, .035 * sin(_time*4.7) - .065 * _power))
 	_left.rotation.x = -0.41 * _power - 0.15 * step
 	_right.rotation.x = -0.41 * _power + 0.15 * step
 	var orb: Node3D = _model.get_node("Orb")
@@ -228,9 +241,12 @@ func _flutter(breath: float, delta: float) -> void:
 	_flame = fmod(_flame + delta * (21.0 + _power * 19.0), TAU)
 	_model.position.y = 0.11 + 0.058 * breath
 	_model.position.z = 0.24
-	_model.rotation.x -= 0.51
-	_left.rotation.y = 0.76 * sin(_flame)
+	_model.rotation.x -= 0.58
+	_model.rotation.z += .065 * sin(_time * 3.2)
+	_left.rotation.y = 0.58 * sin(_flame)
 	_right.rotation.y = -_left.rotation.y
+	# Wing tips lag the leading edges by a quarter stroke.
+	_paint.set_shader_parameter("bend", Vector3(0, .024 * sin(_flame), .088 * cos(_flame)))
 	var pulse := 0.67 + 0.33 * sin(_flame)
 	_glow.scale = Vector3.ONE * (0.56 + _power * (0.71 + pulse))
 	_paint.set_shader_parameter("flare", _power * pulse * 2.7)
@@ -254,9 +270,10 @@ func _scuttle(step: float, delta: float) -> void:
 	_left.rotation.x = sin(_time * 7.0) * 0.28
 	_right.rotation.x = -_left.rotation.x
 	_model.rotation.z = step * 0.083
+	_model.rotation.x += .046 * sin(_time * 4.8) * (1.0 - absf(_closed))
 	_glow.visible = sealed or warning
 	_glow.scale = Vector3.ONE * (0.85 if sealed else 0.6 + 0.38 * sin(14.0 * _time))
-	_paint.set_shader_parameter("frost", 0.51 if sealed else 0.0)
+	_paint.set_shader_parameter("frost", 0.35 if sealed else 0.0)
 
 
 func _enrage(active: bool) -> void:
@@ -322,12 +339,14 @@ func _conduct(breath: float, delta: float) -> void:
 	_power = move_toward(_power, _city_cast, 3.8 * delta)
 	var angle := -1.57 * _power + 0.068 * breath
 	_left.rotation.z = angle
-	_model.get_node("CapeL").rotation.z = 0.66 * angle
-	_model.get_node("CapeR").rotation.z = -0.56 * angle
+	var billow := .045 * sin(_time * 2.5 - .73)
+	_paint.set_shader_parameter("bend", Vector3(.03*sin(_time*2.5), .04*_power, .048*breath - .07*_power))
+	_model.get_node("CapeL").rotation.z = 0.66 * angle - billow
+	_model.get_node("CapeR").rotation.z = -0.56 * angle + billow
 	_left.get_node("Lantern").rotation.z = -angle + sin(_time * 4.2) * 0.11
 	_right.rotation = Vector3(-0.27 * _power, -_city_sweep, 0.95 * _power - 0.055 * breath)
 	_model.position.y = 0.078 + sin(2.5 * _time) * 0.055 + 0.055 * _power
-	_head.rotation = Vector3(-0.29 + 0.04 * breath, 0.12 * breath, 0.062)
+	_head.rotation = Vector3(-0.39 + 0.04 * breath, 0.12 * breath, 0.062)
 	var dial: Node3D = _model.get_node("Dial")
 	dial.rotation.x = lerp_angle(dial.rotation.x, PI * 0.5 if _clock_angle != INF else -0.16, minf(1.0, delta * 8.0))
 	dial.rotation.z = _clock_angle if _clock_angle != INF else 0.14 * breath

@@ -8,6 +8,25 @@ const ExperienceDrop = preload("res://game/progression/experience_drop.gd")
 const ExperienceField = preload("res://game/progression/experience_field.gd")
 const Config = preload("res://game/content/combat_config.gd")
 
+const FireTree = Config.FireTree
+const Skills = Config.Skills
+var trees_enabled := false
+var chapter_pool: Array[StringName] = []
+var _last_chapter_level := -1
+var _chapter_cursor := 0
+var evolution_limit := 1
+var fire_growth: bool:
+	get:
+		return trees_enabled and spell_level(FIRE) > 0
+	set(value):
+		trees_enabled = value
+var rerolls := FireTree.REROLLS
+var skill_focus: StringName = &""
+var tracked_recipe: StringName = &""
+var _base_offer: Array[StringName] = []
+var _skip_once: StringName = &""
+var _roll_offset := 0
+
 const VITALITY := &"vitality"
 const HASTE := &"haste"
 const REACH := &"reach"
@@ -19,6 +38,7 @@ const HEALTH_GAIN := 10
 const SPEED_FACTOR := 1.05
 const PICKUP_GAIN := 0.12
 
+var compact_drops := true
 var level := 1
 var experience := 0
 var pickup_radius := 0.48
@@ -37,7 +57,8 @@ var _upgrade_rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	add_child(_experience_field, false, Node.INTERNAL_MODE_BACK)
+	# Internal nodes stay ahead of a long, constantly changing list of drops.
+	add_child(_experience_field, false, Node.INTERNAL_MODE_FRONT)
 	child_entered_tree.connect(_experience_field.register_drop)
 	child_exiting_tree.connect(_experience_field.unregister_drop)
 	for drop in get_children():
@@ -98,7 +119,14 @@ func experience_needed() -> int:
 
 
 func drop_experience(point: Vector3, value: int, relic: bool = false) -> void:
+	if compact_drops and not relic and get_child_count() >= 2 * ExperienceField.PAGE_SIZE:
+		_experience_field.add_stacked(point, value)
+		return
 	add_child(create_drop(point, value, relic))
+
+
+func drop_count() -> int:
+	return get_child_count() - _experience_field.stacks.size() + _experience_field.stacked_count
 
 
 static func create_drop(point: Vector3, value: int, relic: bool) -> ExperienceDrop:
@@ -120,7 +148,12 @@ func collect_near(player_position: Vector3, radius_bonus: float = 0.0, xp_only :
 	for drop in _experience_field.nearby(player_position, radius + extra_xp_radius):
 		if drop.relic and (xp_only or drop.position.distance_squared_to(player_position) > radius * radius):
 			continue
-		collected += drop.value
+		if drop is ExperienceField.Stack:
+			collected += _experience_field.collect_stack(drop, player_position, radius + extra_xp_radius)
+			if not drop.points.is_empty():
+				continue
+		else:
+			collected += drop.value
 		relic_count += int(drop.relic)
 		remove_child(drop)
 		drop.queue_free()
@@ -151,9 +184,133 @@ func open_next_offer(team_elements: Array[StringName] = []) -> bool:
 	if simple_mode:
 		offer_options.assign(GENERIC_OPTIONS)
 		return true
-	offer_options.assign([&"", &"", &""])
-	_fill_offer(team_elements)
+	_roll_offset = 0
+	_deal(team_elements)
 	return true
+
+
+func _deal(team_elements: Array[StringName], previous: Array[StringName] = []) -> void:
+	offer_options.assign([&"", &"", &""])
+	if trees_enabled:
+		var keys := equipped_spells()
+		var focus := Skills.spell(skill_focus)
+		if focus in keys:
+			keys.erase(focus)
+			keys.push_front(focus)
+		var picks: Array[StringName] = []
+		var spare: Array[StringName] = []
+		for key in keys:
+			if not Skills.TREES.has(key):
+				continue
+			var legal := Skills.candidates(key, upgrade_stacks, skill_focus, evolution_limit)
+			if legal.is_empty():
+				continue
+			picks.append(legal.pop_at(_roll_offset % legal.size()))
+			spare.append_array(legal)
+		if picks.size() == 1 and not spare.is_empty():
+			var unseen := spare.find_custom(func(id): return id not in previous)
+			if not previous.is_empty() and unseen >= 0:
+				picks.push_front(spare[unseen])
+			else:
+				picks.append(spare[0])
+		for i in picks.size():
+			offer_options[i] = picks[i]
+	_fill_offer(team_elements)
+	# The two element slots and the normal RNG stream stay intact. A reroll always
+	# returns to the regular pool. Leave a full round free between chapter cards.
+	if trees_enabled and _roll_offset == 0 and level > _last_chapter_level + 1:
+		for offset in chapter_pool.size():
+			var index := (_chapter_cursor + offset) % chapter_pool.size()
+			if can_learn(chapter_pool[index]):
+				offer_options[2] = chapter_pool[index]
+				_chapter_cursor = index + 1
+				_last_chapter_level = level
+				break
+	_base_offer = offer_options.duplicate()
+	_apply_recipe()
+	if not previous.is_empty() and offer_options.all(func(id): return id in previous):
+		for id in GENERIC_OPTIONS:
+			if id not in previous:
+				offer_options[2] = id
+				break
+
+
+func track(expected: int, key: StringName) -> bool:
+	if not trees_enabled or simple_mode or expected == 0 or expected != offer_id or key not in Skills.recipes(equipped_spells()):
+		return false
+	tracked_recipe = &"" if key == tracked_recipe else key
+	offer_options.assign(_base_offer)
+	_apply_recipe()
+	offer_id = _next_offer_id
+	_next_offer_id += 1
+	return true
+
+
+func _apply_recipe() -> void:
+	if not trees_enabled or _roll_offset > 0:
+		return
+	var recipes := Skills.recipes(equipped_spells())
+	if tracked_recipe in recipes:
+		recipes.erase(tracked_recipe)
+		recipes.push_front(tracked_recipe)
+		for need in Skills.Fusion.RECIPES[tracked_recipe].needs:
+			if upgrade_stacks.has(need):
+				continue
+			var next: StringName = need
+			while not can_learn(next):
+				next = Skills.row(next)[2]
+				if next == &"":
+					break
+			if next == &"" or next in offer_options:
+				continue
+			for i in 2:
+				if Skills.spell(offer_options[i]) == Skills.spell(next):
+					offer_options[i] = next
+					break
+	for key in recipes:
+		var option: StringName = Skills.Fusion.RECIPES[key].legend if upgrade_stacks.has(key) else key
+		if option != _skip_once and can_learn(option):
+			offer_options[1] = option
+			return
+
+
+func reroll(expected_offer: int) -> bool:
+	if not trees_enabled or rerolls <= 0 or offer_id == 0 or offer_id != expected_offer:
+		return false
+	var previous := offer_options.duplicate()
+	if GENERIC_OPTIONS.all(func(id): return id in previous):
+		return false
+	rerolls -= 1
+	_roll_offset += 1
+	offer_id = _next_offer_id
+	_next_offer_id += 1
+	_deal([], previous)
+	return true
+
+
+func can_learn(id: StringName) -> bool:
+	if Config.Chapters.knows(id):
+		return trees_enabled and not simple_mode and id in chapter_pool and Config.Chapters.eligible(id, upgrade_stacks)
+	if Skills.Fusion.base(id) != &"":
+		return (trees_enabled and not simple_mode and not upgrade_stacks.has(id)
+			and Skills.fusion_unlocked(id, upgrade_stacks, equipped_spells(), evolution_limit))
+	return (trees_enabled and not simple_mode and spell_level(Skills.spell(id)) > 0
+		and not upgrade_stacks.has(id) and Skills.unlocked(id, upgrade_stacks, evolution_limit))
+
+
+func restore_upgrades(saved: Dictionary) -> void:
+	for id in saved:
+		if Skills.spell(id) == &"" and Skills.Fusion.base(id) == &"":
+			for stack in int(saved[id]):
+				grant_upgrade(StringName(id))
+	for tree in Skills.TREES.values():
+		for id in tree:
+			if saved.has(id):
+				grant_upgrade(id)
+	for key in Skills.Fusion.RECIPES:
+		for id in [key, Skills.Fusion.RECIPES[key].legend]:
+			if saved.has(id):
+				grant_upgrade(id)
 
 
 func refresh_team_offer(team_elements: Array[StringName]) -> bool:
@@ -220,6 +377,12 @@ func accept_choice(expected_offer: int, option: StringName) -> bool:
 	if offer_id == 0 or expected_offer != offer_id or option not in offer_options:
 		return false
 
+	if (Config.Chapters.knows(option) or Skills.spell(option) != &"" or Skills.Fusion.base(option) != &"") and not can_learn(option):
+		return false
+	_skip_once = &""
+	for id in offer_options:
+		if Skills.Fusion.base(id) != &"" and id != option:
+			_skip_once = id
 	if free_offer:
 		free_upgrades -= 1
 	else:
@@ -234,6 +397,12 @@ func accept_choice(expected_offer: int, option: StringName) -> bool:
 
 
 func grant_upgrade(option: StringName) -> void:
+	if (Config.Chapters.knows(option) or Skills.Fusion.base(option) != &"") and not can_learn(option):
+		return
+	if Skills.spell(option) != &"":
+		if not can_learn(option):
+			return
+		skill_focus = option
 	var upgrade := Config.upgrade(option)
 	if simple_mode or upgrade.is_empty() or int(upgrade_stacks.get(option, 0)) >= int(upgrade.maxStacks):
 		return

@@ -33,7 +33,7 @@ func _verify() -> void:
 	app.menu_loadout.hero_menu.select(hero_index)
 	app.menu_loadout.hero_menu.item_selected.emit(hero_index)
 	_pick_difficulty(BattleConfig.EASY)
-	_click_button(app.start_button)
+	_click_button(app.entrance.actions.main)
 	var easy := app.active_run as Run
 	_check(easy.setup.difficulty_id == BattleConfig.EASY and easy.time_limit_seconds == 180
 		and easy._player.hero_id == Heroes.LAMPLIGHTER and easy.progression.equipped_spells() == [BattleConfig.FIRE],
@@ -49,7 +49,7 @@ func _verify() -> void:
 	var roster_stats: Array[Vector3] = []
 	for difficulty: StringName in DIFFICULTIES.slice(1):
 		_pick_difficulty(difficulty)
-		_click_button(app.full_button)
+		_click_button(app.entrance.actions.wasteland)
 		var run := app.active_run as Run
 		_check(run.setup.difficulty_id == difficulty and run.time_limit_seconds == 720
 			and run.objective.stations.size() == 3 and run._player.hero_id == Heroes.NIGHTWATCH
@@ -70,7 +70,7 @@ func _verify() -> void:
 	_check(app.selected_difficulty() == BattleConfig.NIGHTMARE
 		and app.difficulty_menu.get_selected_metadata() == BattleConfig.NIGHTMARE,
 		"A new application scene restores the last selected difficulty")
-	_click_button(app.practice_button)
+	_click_button(app.entrance.actions.practice)
 	var practice := app.active_run as Run
 	_check(practice.run_seed == Run.PRACTICE_SEED and practice.setup.difficulty_id == BattleConfig.NORMAL
 		and practice.progression.equipped_spells() == [BattleConfig.FIRE, BattleConfig.ICE]

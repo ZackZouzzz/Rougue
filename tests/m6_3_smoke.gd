@@ -40,7 +40,7 @@ func _open_ferry(hero: StringName) -> Run:
 	var index: int = app._profile.unlocked_heroes.find(hero)
 	app.menu_loadout.hero_menu.select(index)
 	app.menu_loadout.hero_menu.item_selected.emit(index)
-	_click_button(app.ferry_button)
+	_click_button(app.entrance.actions.ferry)
 	await process_frame
 	var run := app.active_run as Run
 	run.health.protection_ticks = 999999

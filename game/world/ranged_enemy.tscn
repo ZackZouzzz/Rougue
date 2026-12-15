@@ -28,7 +28,7 @@ move_speed = 0.86
 max_health = 24
 
 [node name="Body" parent="." index="1"]
-scale = Vector3(0.68, 0.68, 0.68)
+scale = Vector3(0.73, 0.73, 0.73)
 species = &"shooter"
 
 [node name="AimMark" type="MeshInstance3D" parent="." index="4"]

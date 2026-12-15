@@ -27,7 +27,7 @@ func _verify() -> void:
 	app.select_difficulty(BattleConfig.NORMAL)
 	_check(app.menu_loadout.visible and BattleConfig.ICE in app.menu_loadout.secondary_ids,
 		"Returning to Normal offers Frost Needle to the starting hero")
-	_click_button(app.start_button)
+	_click_button(app.entrance.main)
 	await _wait_ticks(3)
 	_check(app.objective_hint.visible and app.objective_bar.visible and not app.guide_arrow.visible,
 		"Normal trial restores the regular objectives")
@@ -36,7 +36,7 @@ func _verify() -> void:
 
 
 func _play(app: Node, direct: bool) -> void:
-	_click_button(app.start_button)
+	_click_button(app.entrance.main)
 	await _wait_ticks(3)
 	var run := app.active_run as Run
 	var objective := run.objective
@@ -92,7 +92,7 @@ func _play(app: Node, direct: bool) -> void:
 	print("ROUTE %s seed=%d card=%d place=%d win=%d" % [
 		"direct" if direct else "guide", run.run_seed, first_card, placed, run.elapsed_ticks])
 	_check(run.outcome == Run.Outcome.WON and placed > 0 and progress.equipped_spells() == [BattleConfig.FIRE]
-		and app.overlay_summary.text.contains("返回菜单") and app.overlay_summary.text.contains("普通难度可装备霜针")
+		and app.gear_return.visible and app.overlay_summary.text.contains("出战配置") and app.overlay_summary.text.contains("普通难度可装备霜针")
 		and root.get_visible_rect().encloses(app.overlay_return.get_global_rect()),
 		"Victory explains Frost Needle, including on repeat clears")
 	if direct:
@@ -100,6 +100,13 @@ func _play(app: Node, direct: bool) -> void:
 	else:
 		_check(circled and pickup and guided and first_card > 0 and first_card < placed,
 			"Circling, pickup and first upgrade precede the lamp")
-	_click_button(app.overlay_return)
+	if direct:
+		_click_button(app.overlay_return)
+	else:
+		_click_button(app.gear_return)
+		await process_frame
+		_check(app.entrance.page == "gear" and app.entrance.easy_note.text.contains("霜针")
+			and app.selected_difficulty() == BattleConfig.EASY, "Victory shortcut does not change difficulty")
+		_click_button(app.entrance.actions.back_gear)
 	await process_frame
 	await process_frame

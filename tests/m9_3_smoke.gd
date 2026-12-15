@@ -19,26 +19,26 @@ func _verify() -> void:
 	var trip := app.expedition as Trip
 	var menu = app.itinerary
 	if step in ["", "first"]:
-		_click_button(app.expedition_button)
+		_click_button(app.entrance.actions.trip)
 		await process_frame
 		_check(menu.mode == "message" and paused, "Locked until a Normal or higher full clear")
 		_click_button(menu.cancel)
 		await process_frame
 		app.select_difficulty(Config.EASY)
-		_click_button(app.full_button)
+		_click_button(app.entrance.actions.wasteland)
 		await process_frame
 		app.active_run._finish(Run.Outcome.WON)
 		_check(not app._profile.expedition_unlocked, "Easy victory leaves the unlock gate intact")
 		app._return_to_menu()
 		await process_frame
 		app.select_difficulty(Config.NORMAL)
-		_click_button(app.mine_button)
+		_click_button(app.entrance.actions.mine)
 		await process_frame
 		app.active_run._finish(Run.Outcome.WON)
 		app._return_to_menu()
 		await process_frame
 		_check(Profile.new(app.profile_path).expedition_unlocked, "Expedition unlocked and persisted")
-		_click_button(app.expedition_button)
+		_click_button(app.entrance.actions.trip)
 		await process_frame
 		_check(menu.mode == "route" and menu.cards.size() == 2 and root.get_visible_rect().encloses(menu.confirm.get_global_rect()), "Choose one of two starting maps")
 		menu.seed_value = 96127
@@ -68,6 +68,12 @@ func _verify() -> void:
 		_check(run.health.last_light_spent and run.health.current_health == 1, "Spend the expedition last light")
 		run.health.max_health = 110
 		run.health.current_health = 61
+		run.progression.grant_upgrade(&"volt_shock")
+		run.progression.grant_upgrade(Config.FireTree.ROOT)
+		run.progression.grant_upgrade(Config.FireTree.EMBERS)
+		run.progression.grant_upgrade(&"fusion_overload")
+		run.progression.tracked_recipe = &"fusion_overload"
+		run.progression.rerolls = 1
 		run.progression.level = 5
 		run.progression.experience = 7
 		run.progression.pickup_radius = 0.72
@@ -132,7 +138,7 @@ func _verify() -> void:
 		_check(not trip.restore() and not trip.error.is_empty() and FileAccess.get_file_as_string(trip.path + ".bak") == backup, "Incompatible primary preserved, no silent reroll")
 		_write(trip.path, backup)
 	if step in ["", "claim"]:
-		_click_button(app.expedition_button)
+		_click_button(app.entrance.actions.trip)
 		await process_frame
 		if not _check(menu.mode == "claim" and trip.data.seed == 96127 and menu.cards.size() == 3, "Reopen unclaimed camp"):
 			quit(1)
@@ -146,7 +152,7 @@ func _verify() -> void:
 		if step == "claim":
 			_done()
 			return
-	_click_button(app.expedition_button)
+	_click_button(app.entrance.actions.trip)
 	await process_frame
 	if not _check(menu.mode == "ready" and trip.data.branch == "ember", "Restore claimed fire branch"):
 		quit(1)
@@ -157,6 +163,9 @@ func _verify() -> void:
 	_check(salt.salt != null and salt.health.current_health == 61 and salt.health.max_health == 110
 		and salt.health.protection_ticks in [59, 60] and salt.health.charm.id == &"return_knot", "HP, one-second protection and personal charm")
 	_check(salt.health.last_light_spent and not salt.health.last_light_ready, "Camp reload does not renew a spent light")
+	_check(salt.progression.upgrade_stacks.has(Config.FireTree.ROOT) and salt.progression.upgrade_stacks.has(Config.FireTree.EMBERS)
+		and salt.progression.upgrade_stacks.has(&"volt_shock") and salt.progression.skill_focus == Config.FireTree.EMBERS and salt.progression.rerolls == 1, "Fire prerequisites, focus and reroll budget survive camp")
+	_check(salt.progression.tracked_recipe == &"fusion_overload" and salt.progression.upgrade_stacks.has(&"fusion_overload"), "Fusion and tracking restored after camp")
 	_check(salt.progression.level == 5 and salt.progression.experience == 7 and is_equal_approx(salt._player.move_speed, 2.3)
 		and is_equal_approx(salt.progression.pickup_radius, 0.72) and salt.progression.modifiers.bonusProjectileCount == 2
 		and salt.progression.modifiers.enableLanternRefract and salt.progression.equipped_spells() == [Config.FIRE, Config.VOLT],
@@ -211,7 +220,7 @@ func _verify() -> void:
 	OS.delay_msec(100)
 	await process_frame
 	app.select_difficulty(Config.EASY)
-	_click_button(app.start_button)
+	_click_button(app.entrance.actions.trial)
 	await process_frame
 	var easy := app.active_run as Run
 	_check(easy.simple_mode and not easy.setup.journey and easy.time_limit_seconds == 180

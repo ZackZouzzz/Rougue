@@ -1,4 +1,6 @@
 extends CenterContainer
+
+const Lang = preload("res://game/ui/language.gd")
 ## Solo and party itinerary, camp choices and departure review share one layout.
 signal mark_route(index: int)
 signal depart
@@ -58,8 +60,8 @@ func _ready() -> void:
 		equipment.add_child(picker)
 		_style_button(picker)
 		picker.alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hero.add_item("守灯人  ·  火矢")
-	hero.add_item("巡夜人  ·  霜针")
+	hero.add_item(Lang.t("守灯人  ·  火矢"))
+	hero.add_item(Lang.t("巡夜人  ·  霜针"))
 	hero.item_selected.connect(func(_index: int): _secondary(secondary.get_selected_metadata()))
 	stack.add_child(row)
 	row.add_theme_constant_override("separation", 12)
@@ -110,33 +112,33 @@ func _begin(next_mode: String, heading: String, stage: int, route := "") -> void
 	equipment.visible = mode == "route"
 	confirm.visible = stage >= 0
 	reset.visible = mode in ["claim", "ready"]
-	reset.text = "放弃远征"
-	cancel.text = "返回菜单" if not reset.visible else "保存并退出"
+	reset.text = Lang.t("放弃远征")
+	cancel.text = Lang.t("返回菜单") if not reset.visible else Lang.t("保存并退出")
 	for i in 3:
 		var label := _trail_labels[i]
-		var origin := "矿道 / 渡口" if route.is_empty() else ("熄风矿道" if route == "mine" else "断桥渡口")
-		label.text = ("✓  " if i < stage else "0%d   " % (i + 1)) + [origin, "潮汐盐场", "长夜灯城"][i]
+		var origin := Lang.t("矿道 / 渡口") if route.is_empty() else (Lang.t("熄风矿道") if route == "mine" else Lang.t("断桥渡口"))
+		label.text = ("✓  " if i < stage else "0%d   " % (i + 1)) + [origin, Lang.t("潮汐盐场"), Lang.t("长夜灯城")][i]
 		label.add_theme_color_override("font_color", GOLD if i == stage else (MINT if i < stage else MUTED))
 
 
 func message(heading: String, text: String) -> void:
 	_begin("message", heading, -1)
 	status.text = text
-	hint.text = "三分钟试玩和单图模式仍可从主菜单进入"
+	hint.text = Lang.t("三分钟试玩和单图模式仍可从主菜单进入")
 	cancel.grab_focus()
 
 
 func routes(profile: RefCounted, seed_id: int, diff: StringName, hero_id: StringName, spell: StringName) -> void:
-	_begin("route", "三段远征  ·  选择起点", 0)
+	_begin("route", Lang.t("三段远征  ·  选择起点"), 0)
 	seed_value = seed_id
 	difficulty = diff
 	_frost = profile.frost_unlocked
 	hero.select(1 if hero_id == Heroes.NIGHTWATCH else 0)
 	_secondary(spell)
-	status.text = "单人  ·  %s  ·  种子 %d      终点四区选二，未点亮的两区支援司灯官" % [Config.DIFFICULTY_NAMES[diff], seed_id]
-	_card("熄风矿道", "点亮长廊与岔路灯，击败两名精英\n小心两翼射手，借灯芯折射", "归途结  ·  返阵收取经验", MINT)
-	_card("断桥渡口", "开桥或撤防，过河点末台，击败两名精英\n留意桥头挡板与浅滩追兵", "铜漏  ·  守圈抵挡伤害", GOLD)
-	hint.text = "终点支援   钟楼波纹  ·  炮台射线  ·  工坊护甲  ·  驿站援军"
+	status.text = Lang.t("单人  ·  %s  ·  种子 %d      终点四区选二，未点亮的两区支援司灯官") % [Lang.t(Config.DIFFICULTY_NAMES[diff]), seed_id]
+	_card(Lang.t("熄风矿道"), Lang.t("点亮长廊与岔路灯，击败两名精英\n小心两翼射手，借灯芯折射"), Lang.t("归途结  ·  返阵收取经验"), MINT)
+	_card(Lang.t("断桥渡口"), Lang.t("开桥或撤防，过河点末台，击败两名精英\n留意桥头挡板与浅滩追兵"), Lang.t("铜漏  ·  守圈抵挡伤害"), GOLD)
+	hint.text = Lang.t("终点支援   钟楼波纹  ·  炮台射线  ·  工坊护甲  ·  驿站援军")
 	_select(0)
 
 
@@ -144,7 +146,7 @@ func _secondary(preferred: StringName) -> void:
 	secondary.clear()
 	for id: StringName in [&""] + Config.spell_ids():
 		if Heroes.allows_secondary(Heroes.initial_heroes()[hero.selected], id, _frost):
-			secondary.add_item("副法术  ·  " + ("无" if id == &"" else String(Config.spell(id).name)))
+			secondary.add_item(Lang.t("副法术  ·  ") + (Lang.t("无") if id == &"" else String(Lang.t(Config.spell(id).name))))
 			secondary.set_item_metadata(secondary.item_count - 1, id)
 			if id == preferred:
 				secondary.select(secondary.item_count - 1)
@@ -152,36 +154,36 @@ func _secondary(preferred: StringName) -> void:
 
 func camp(trip: Trip) -> void:
 	var d := trip.data
-	var next := "潮汐盐场" if d.stage == 1 else "长夜灯城"
-	_begin("ready" if d.ready else "claim", "整备完成  ·  " + next if d.ready else "补给站  ·  任选一项", int(d.stage), d.route)
-	var spell_name := "火矢" if d.hero == "lamplighter" else "霜针"
-	var side := "" if d.secondary == "" else " + " + String(Config.spell(d.secondary).name)
-	status.text = "%s%s  ·  %s     %d 级    生命 %d / %d     灯饰  %s    ·    种子 %d" % [
-		spell_name, side, Trip.NAMES[d.branch], d.build.level, d.build.hp, d.build.max_hp, Trip.NAMES[d.charm], d.seed]
+	var next := Lang.t("潮汐盐场") if d.stage == 1 else Lang.t("长夜灯城")
+	_begin("ready" if d.ready else "claim", Lang.t("整备完成  ·  ") + next if d.ready else Lang.t("补给站  ·  任选一项"), int(d.stage), d.route)
+	var spell_name := Lang.t("火矢") if d.hero == "lamplighter" else Lang.t("霜针")
+	var side := "" if d.secondary == "" else " + " + String(Lang.t(Config.spell(d.secondary).name))
+	status.text = Lang.t("%s%s  ·  %s     %d 级    生命 %d / %d     灯饰  %s    ·    种子 %d") % [
+		spell_name, side, Lang.t(Trip.NAMES[d.branch]), d.build.level, d.build.hp, d.build.max_hp, Lang.t(Trip.NAMES[d.charm]), d.seed]
 	_choices = d.candidates
 	if not d.ready:
 		for id in _choices:
 			match id:
 				"swap":
 					var other := trip.other_charm()
-					_card("换成" + Trip.NAMES[other], Trip.DETAILS[other] + "\n替换当前灯饰", "更换灯饰", MINT)
+					_card(Lang.t("换成") + Lang.t(Trip.NAMES[other]), Lang.t(Trip.DETAILS[other]) + Lang.t("\n替换当前灯饰"), Lang.t("更换灯饰"), MINT)
 				"switch":
 					var fork := trip.other_branch()
-					_card("改为" + Trip.NAMES[fork], Trip.DETAILS[fork], "替换当前分支", MINT)
+					_card(Lang.t("改为") + Lang.t(Trip.NAMES[fork]), Lang.t(Trip.DETAILS[fork]), Lang.t("替换当前分支"), MINT)
 				"heal":
-					_card("恢复 25 生命", "保留当前分支与灯饰\n治疗不超过生命上限", "补充生命", GOLD)
+					_card(Lang.t("恢复 25 生命"), Lang.t("保留当前分支与灯饰\n治疗不超过生命上限"), Lang.t("补充生命"), GOLD)
 				_:
-					_card(Trip.NAMES[id], Trip.DETAILS[id], "维持原装" if id == "stock" else spell_name + "分支", MINT if id != "stock" else GOLD)
-		hint.text = ("已获得" + Trip.NAMES[d.charm] + "  ·  " + Trip.DETAILS[d.charm] if d.stage == 1 else "灯城决战前最后一次补给  ·  只能选择一项")
+					_card(Lang.t(Trip.NAMES[id]), Lang.t(Trip.DETAILS[id]), Lang.t("维持原装") if id == "stock" else spell_name + Lang.t("分支"), MINT if id != "stock" else GOLD)
+		hint.text = (Lang.t("已获得") + Lang.t(Trip.NAMES[d.charm]) + "  ·  " + Lang.t(Trip.DETAILS[d.charm]) if d.stage == 1 else Lang.t("灯城决战前最后一次补给  ·  只能选择一项"))
 	else:
-		var detail := "先点西灯，再点南北任一低地灯\n涨潮时上中央盐堤，退潮返阵，最后击败两名精英"
+		var detail := Lang.t("先点西灯，再点南北任一低地灯\n涨潮时上中央盐堤，退潮返阵，最后击败两名精英")
 		if d.stage == 2:
-			detail = "四区点亮两区，击败中央的长夜司灯官\n未点亮的钟楼、炮台、工坊、驿站分别提供波纹、射线、护甲、援军"
-		_card(next, detail, Trip.NAMES[d.charm] + "  ·  " + Trip.DETAILS[d.charm], MINT)
-		hint.text = "已保存段间进度  ·  进入下一段后，中途退出会回到这里"
+			detail = Lang.t("四区点亮两区，击败中央的长夜司灯官\n未点亮的钟楼、炮台、工坊、驿站分别提供波纹、射线、护甲、援军")
+		_card(next, detail, Lang.t(Trip.NAMES[d.charm]) + "  ·  " + Lang.t(Trip.DETAILS[d.charm]), MINT)
+		hint.text = Lang.t("已保存段间进度  ·  进入下一段后，中途退出会回到这里")
 	_select(0)
 	if trip.recovered:
-		hint.text = "已从备份恢复  ·  " + hint.text
+		hint.text = Lang.t("已从备份恢复  ·  ") + hint.text
 	if not trip.error.is_empty():
 		hint.text = trip.error
 
@@ -221,23 +223,23 @@ func _select(index: int) -> void:
 			cards[i].add_theme_stylebox_override(key, style)
 	cards[index].grab_focus()
 	if mode == "route":
-		confirm.text = "出发  ·  " + ["熄风矿道", "断桥渡口"][index]
+		confirm.text = Lang.t("出发  ·  ") + [Lang.t("熄风矿道"), Lang.t("断桥渡口")][index]
 	elif mode == "party_route":
 		mark_route.emit(index)
 	elif mode == "claim":
-		confirm.text = "确认  ·  " + Trip.NAMES[_choices[index]]
+		confirm.text = Lang.t("确认  ·  ") + Lang.t(Trip.NAMES[_choices[index]])
 	else:
-		confirm.text = "进入下一段"
+		confirm.text = Lang.t("进入下一段")
 
 
 func _ask_abandon() -> void:
 	mode = "abandon"
-	title.text = "放弃本次远征？"
-	hint.text = "会清除本次远征的段间进度、装备和奖励"
+	title.text = Lang.t("放弃本次远征？")
+	hint.text = Lang.t("会清除本次远征的段间进度、装备和奖励")
 	row.hide()
 	reset.hide()
-	confirm.text = "确认放弃"
-	cancel.text = "保留进度"
+	confirm.text = Lang.t("确认放弃")
+	cancel.text = Lang.t("保留进度")
 	cancel.grab_focus()
 
 

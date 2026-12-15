@@ -1,16 +1,129 @@
 extends "res://tests/m4_1_smoke.gd"
 
 
+var _touch_profile := "user://touch-profile-%d-%d.json" % [OS.get_process_id(), Time.get_ticks_usec()]
+
+
+func _use_normal_difficulty(app: Node) -> void:
+	# Reloading after a language change must use the same disposable profile.
+	app.profile_path = _touch_profile
+	app._use_touch = true
+	super(app)
+
+
 func _verify() -> void:
 	change_scene_to_file("res://game/app/app.tscn")
 	await scene_changed
 	await process_frame
 	var app := current_scene
-	app._use_touch = true
+	_tap_control(app.entrance.actions.options)
+	await process_frame
+	_tap_control(app.quality_menu)
+	await process_frame
+	_check(app.quality_menu.get_popup().visible, "Show quality popup")
+	app.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await process_frame
+	_check(app.entrance.page == "options" and not app.quality_menu.get_popup().visible,
+		"Back dismisses only the foreground popup")
+	if not await _choose_option(app.entrance.volume_menus[app.Preferences.MUSIC], 4):
+		quit(1)
+		return
+	if not await _choose_option(app.entrance.volume_menus[app.Preferences.EFFECTS], 1):
+		quit(1)
+		return
+	if not await _choose_option(app.entrance.actions.camera, 1):
+		quit(1)
+		return
+	for english in [true, false]:
+		if not app.language_button.is_visible_in_tree():
+			_tap_control(app.entrance.actions.options)
+		await process_frame
+		_tap_control(app.language_button)
+		await scene_changed
+		await process_frame
+		app = current_scene
+		_check(app.Lang.english == english and app.preferences.volume(app.Preferences.MUSIC) == 0
+			and app.preferences.volume(app.Preferences.EFFECTS) == 75 and app.preferences.reduced_motion(), "Touch language switch retains sound and camera")
+	_tap_control(app.entrance.actions.watch)
+	await process_frame
+	await process_frame
+	_tap_control(app.watch_panel.modes[2])
+	await process_frame
+	_check(app.watch_panel.visible and app.watch_panel.mode == "endless" and app.watch_panel.start.disabled, "Watch touch preview")
+	var previous: Dictionary = app._profile.codex.ranks.duplicate()
+	for key in previous:
+		app._profile.codex.ranks[key] = 3
+	_tap_control(app.watch_panel.hero_button)
+	await process_frame
+	_tap_control(app.watch_panel.start)
+	await process_frame
+	var watch_run := app.active_run as Run
+	_check(watch_run._player.hero_id == Run.Heroes.NIGHTWATCH, "Touch changes watch hero")
+	watch_run.set_physics_process(false)
+	for wave in [3, 6]:
+		watch_run.watch.wave = wave
+		watch_run.watch.pending.clear()
+		watch_run.watch.after_combat(watch_run)
+		await process_frame
+		await process_frame
+		_check(paused and app.watch_panel.visible, "Camp holds combat")
+		if wave == 3:
+			_tap_control(app.watch_panel.start)
+			_check(not paused and watch_run.watch.wave == 4, "Continue at wave four")
+		else:
+			_tap_control(app.watch_panel.cancel)
+			_check(watch_run.outcome == Run.Outcome.WON and app._profile.watch.extracted == 6, "Tap to extract")
+		await process_frame
+	_tap_control(app.overlay_return)
+	await process_frame
+	app._profile.codex.ranks = previous
+	app.select_difficulty(BattleConfig.HARD)
+	await process_frame
+	_tap_control(app.entrance.actions.wasteland)
+	await process_frame
+	var event_run := app.active_run as Run
+	event_run._shake()
+	_check(event_run.arrival == null and event_run._shake_left == 0.0, "Steady camera skips both pan and shake")
+	event_run.elapsed_ticks = 1799
+	var held: Vector2 = app.touch_controls._move_center() + Vector2.RIGHT * 57.0
+	_touch(0, held, true)
+	await _wait_ticks(4)
+	await process_frame
+	_check(app.event_button.visible, "Touch event invitation")
+	_tap_control(app.event_button)
+	await process_frame
+	_check(paused and app.event_panel.visible and app.event_panel.accept.disabled, "No default acceptance")
+	_tap_control(app.event_panel.options[0])
+	await process_frame
+	_check(paused and event_run.events.contracts.is_empty(), "Tap only previews")
+	_tap_control(app.event_panel.accept)
+	await _wait_ticks(3)
+	_check(not paused and event_run.events.contracts.size() == 1 and event_run.touch_movement.x > 0.7, "Pact resumes held stick")
+	_touch(0, held, false)
+	_tap_control(app.return_button)
+	await process_frame
 	if not await _choose_option(app.difficulty_menu, 0):
 		quit(1)
 		return
-	_tap_control(app.start_button)
+	_tap_control(app.entrance.actions.codex)
+	await process_frame
+	await process_frame
+	_tap_control(app.codex_panel.tabs[1])
+	_check(app.codex_panel.visible and app.codex_panel.page == 1 and app.codex_panel.confirm.disabled, "Touch opens codex feats")
+	_tap_control(app.codex_panel.cancel)
+	await process_frame
+	_tap_control(app.entrance.actions.journey)
+	await process_frame
+	await process_frame
+	_tap_control(app.chapters.cards.city)
+	_check(app.chapters.start.disabled, "Locked chapter can preview its reward")
+	_tap_control(app.chapters.cards.wasteland)
+	_tap_control(app.chapters.start)
+	await process_frame
+	_check(app.active_run != null and not app.active_run.simple_mode, "Touch starts a Normal chapter")
+	_tap_control(app.return_button)
+	await process_frame
+	_tap_control(app.entrance.actions.main)
 	await process_frame
 	await process_frame
 	var easy := app.active_run as Run
@@ -96,11 +209,11 @@ func _verify() -> void:
 
 	_click_button(app.return_button)
 	await process_frame
-	_check(root.get_visible_rect().encloses(app.ferry_button.get_global_rect()), "Ferry selection fits the touch viewport")
+	_check(root.get_visible_rect().encloses(app.entrance.actions.ferry.get_global_rect()), "Ferry selection fits the touch viewport")
 	if not await _choose_option(app.menu_loadout.hero_menu, 1):
 		quit(1)
 		return
-	_tap_control(app.ferry_button)
+	_tap_control(app.entrance.actions.ferry)
 	await process_frame
 	run = app.active_run
 	_check(run.ferry != null and controls.visible and run.progression.spell_level(BattleConfig.ICE) == 1,
@@ -137,7 +250,7 @@ func _verify() -> void:
 
 	_tap_control(app.return_button)
 	await process_frame
-	_tap_control(app.salt_button)
+	_tap_control(app.entrance.actions.salt)
 	await process_frame
 	var salt_run := app.active_run as Run
 	if _check(salt_run != null and salt_run.salt != null, "Touch opens Salt Flats"):
@@ -152,7 +265,7 @@ func _verify() -> void:
 
 	_tap_control(app.return_button)
 	await process_frame
-	_tap_control(app.city_button)
+	_tap_control(app.entrance.actions.city)
 	await process_frame
 	var city_run := app.active_run as Run
 	if _check(city_run != null and city_run.city != null, "Touch opens Long Night City"):
@@ -188,12 +301,12 @@ func _verify() -> void:
 		return
 	_tap_control(app.return_button)
 	await process_frame
-	_tap_control(app.tide_button)
+	_tap_control(app.entrance.actions.tide)
 	await process_frame
 	_check(app.active_run != null and app.active_run.tide_trial and app.active_run.combat.elemental.wake != null, "Touch starts the Salt trial")
 	_tap_control(app.return_button)
 	await process_frame
-	_tap_control(app.stamp_button)
+	_tap_control(app.entrance.actions.stamps)
 	await process_frame
 	_check(app.book.visible, "Touch opens map stamps")
 	_tap_control(app.book.cards[5])
@@ -210,7 +323,7 @@ func _verify() -> void:
 
 func _touch_expedition(app: Node) -> void:
 	app._profile.unlock_expedition()
-	_tap_control(app.expedition_button)
+	_tap_control(app.entrance.actions.trip)
 	await process_frame
 	var panel = app.itinerary
 	if not await _choose_option(panel.hero, 1):
@@ -227,7 +340,7 @@ func _touch_expedition(app: Node) -> void:
 	await process_frame
 	_tap_control(panel.cancel)
 	await process_frame
-	_tap_control(app.expedition_button)
+	_tap_control(app.entrance.actions.trip)
 	await process_frame
 	_check(panel.mode == "ready" and root.get_visible_rect().encloses(panel.confirm.get_global_rect()), "Touch reopens claimed camp")
 	_tap_control(panel.confirm)
@@ -246,7 +359,7 @@ func _touch_charms(app: Node) -> void:
 	await process_frame
 	if not await _choose_option(app.charm_menu, 1):
 		return
-	_tap_control(app.full_button)
+	_tap_control(app.entrance.actions.wasteland)
 	await _wait_ticks(3)
 	var run := app.active_run as Run
 	_check(run.health.charm.id == &"copper" and app.station_report.text.contains("铜漏"),
@@ -268,7 +381,7 @@ func _touch_charms(app: Node) -> void:
 
 
 func _touch_lone_lamp(app: Node) -> void:
-	_tap_control(app.challenge_button)
+	_tap_control(app.entrance.actions.lone)
 	await process_frame
 	var picker = app.challenge_picker
 	_tap_control(picker.cards[2])
@@ -307,12 +420,16 @@ func _choose_card_with_touch(app: Node) -> void:
 
 
 func _tap_control(control: Control) -> void:
+	_navigate_to(control, _tap_control)
 	var point := control.get_global_rect().get_center()
 	_touch(1, point, true)
 	_touch(1, point, false)
 
 
 func _choose_option(button: BaseButton, index: int) -> bool:
+	_navigate_to(button, _tap_control)
+	await process_frame
+	await process_frame
 	_tap_control(button)
 	await process_frame
 	var popup: PopupMenu = button.get_popup()

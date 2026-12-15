@@ -1,0 +1,28 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ROUTE {"chase":false,"drop":-1,"guide":425,"hp":69,"impact":617,"kills":5,"leave":-1,"lit":737,"origin":"(0.67, 0.0, -6.01)","pickup":-1,"place":257,"return":-1,"secondary":"","seed":3202,"station":1,"wave":"pincer"}
+ROUTE {"chase":true,"drop":741,"guide":425,"hp":46,"impact":742,"kills":10,"leave":532,"lit":895,"origin":"(0.67, 0.0, -6.01)","pickup":742,"place":257,"return":786,"secondary":"","seed":3202,"station":1,"wave":"pincer"}
+ROUTE {"chase":false,"drop":681,"guide":425,"hp":82,"impact":617,"kills":4,"leave":-1,"lit":682,"origin":"(6.73, 0.0, -0.58)","pickup":682,"place":257,"return":-1,"secondary":"","seed":3202,"station":2,"wave":"pincer"}
+ROUTE {"chase":true,"drop":680,"guide":425,"hp":64,"impact":617,"kills":5,"leave":-1,"lit":681,"origin":"(6.73, 0.0, -0.58)","pickup":681,"place":257,"return":-1,"secondary":"","seed":3202,"station":2,"wave":"pincer"}
+ROUTE {"chase":false,"drop":-1,"guide":364,"hp":71,"impact":556,"kills":4,"leave":-1,"lit":676,"origin":"(6.77, 0.0, 1.79)","pickup":-1,"place":196,"return":-1,"secondary":"","seed":3202,"station":3,"wave":"pincer"}
+ROUTE {"chase":true,"drop":688,"guide":364,"hp":46,"impact":689,"kills":13,"leave":466,"lit":836,"origin":"(6.77, 0.0, 1.79)","pickup":689,"place":196,"return":722,"secondary":"","seed":3202,"station":3,"wave":"pincer"}
+ROUTE {"chase":false,"drop":-1,"guide":425,"hp":69,"impact":617,"kills":3,"leave":-1,"lit":737,"origin":"(0.66, 0.0, -4.33)","pickup":-1,"place":257,"return":-1,"secondary":"","seed":9413,"station":1,"wave":"pincer"}
+ROUTE {"chase":true,"drop":751,"guide":425,"hp":55,"impact":752,"kills":5,"leave":540,"lit":880,"origin":"(0.66, 0.0, -4.33)","pickup":752,"place":257,"return":779,"secondary":"","seed":9413,"station":1,"wave":"pincer"}
+ROUTE {"chase":false,"drop":-1,"guide":425,"hp":64,"impact":617,"kills":2,"leave":-1,"lit":737,"origin":"(-1.55, 0.0, -2.95)","pickup":-1,"place":257,"return":-1,"secondary":"","seed":9413,"station":2,"wave":"pincer"}
+ROUTE {"chase":true,"drop":740,"guide":425,"hp":46,"impact":831,"kills":8,"leave":494,"lit":951,"origin":"(-1.55, 0.0, -2.95)","pickup":741,"place":257,"return":804,"secondary":"","seed":9413,"station":2,"wave":"pincer"}
+ROUTE {"chase":false,"drop":-1,"guide":364,"hp":82,"impact":556,"kills":3,"leave":-1,"lit":676,"origin":"(6.77, 0.0, 3.47)","pickup":-1,"place":196,"return":-1,"secondary":"","seed":9413,"station":3,"wave":"pincer"}
+ROUTE {"chase":true,"drop":683,"guide":364,"hp":28,"impact":684,"kills":9,"leave":478,"lit":839,"origin":"(6.77, 0.0, 3.47)","pickup":684,"place":196,"return":737,"secondary":"","seed":9413,"station":3,"wave":"charge"}
+ROUTE {"chase":false,"drop":-1,"guide":425,"hp":69,"impact":617,"kills":4,"leave":-1,"lit":737,"origin":"(0.66, 0.0, -5.13)","pickup":-1,"place":257,"return":-1,"secondary":"","seed":8042,"station":1,"wave":"pincer"}
+ROUTE {"chase":true,"drop":748,"guide":425,"hp":55,"impact":749,"kills":7,"leave":536,"lit":890,"origin":"(0.66, 0.0, -5.13)","pickup":749,"place":257,"return":785,"secondary":"","seed":8042,"station":1,"wave":"pincer"}
+ROUTE {"chase":false,"drop":-1,"guide":425,"hp":60,"impact":617,"kills":1,"leave":-1,"lit":737,"origin":"(5.36, 0.0, -0.58)","pickup":-1,"place":257,"return":-1,"secondary":"","seed":8042,"station":2,"wave":"pincer"}
+ROUTE {"chase":true,"drop":-1,"guide":425,"hp":55,"impact":617,"kills":1,"leave":-1,"lit":737,"origin":"(5.36, 0.0, -0.58)","pickup":-1,"place":257,"return":-1,"secondary":"","seed":8042,"station":2,"wave":"pincer"}
+ROUTE {"chase":false,"drop":-1,"guide":364,"hp":60,"impact":556,"kills":0,"leave":-1,"lit":676,"origin":"(6.77, 0.0, 2.66)","pickup":-1,"place":196,"return":-1,"secondary":"","seed":8042,"station":3,"wave":"charge"}
+ROUTE {"chase":true,"drop":679,"guide":364,"hp":37,"impact":680,"kills":10,"leave":470,"lit":874,"origin":"(6.77, 0.0, 2.66)","pickup":680,"place":196,"return":764,"secondary":"","seed":8042,"station":3,"wave":"charge"}
+ROUTE {"chase":false,"drop":-1,"guide":425,"hp":82,"impact":617,"kills":5,"leave":-1,"lit":737,"origin":"(0.66, 0.0, -3.52)","pickup":-1,"place":257,"return":-1,"secondary":"","seed":1729,"station":1,"wave":"charge"}
+ROUTE {"chase":true,"drop":733,"guide":425,"hp":46,"impact":734,"kills":5,"leave":540,"lit":867,"origin":"(0.66, 0.0, -3.52)","pickup":734,"place":257,"return":766,"secondary":"","seed":1729,"station":1,"wave":"pincer"}
+ROUTE {"chase":false,"drop":-1,"guide":425,"hp":69,"impact":617,"kills":4,"leave":-1,"lit":737,"origin":"(2.5, 0.0, -0.58)","pickup":-1,"place":257,"return":-1,"secondary":"","seed":1729,"station":2,"wave":"charge"}
+ROUTE {"chase":true,"drop":729,"guide":425,"hp":37,"impact":767,"kills":10,"leave":518,"lit":887,"origin":"(2.5, 0.0, -0.58)","pickup":730,"place":257,"return":764,"secondary":"","seed":1729,"station":2,"wave":"charge"}
+ROUTE {"chase":false,"drop":666,"guide":364,"hp":91,"impact":556,"kills":6,"leave":-1,"lit":676,"origin":"(6.77, 0.0, 4.28)","pickup":-1,"place":196,"return":-1,"secondary":"","seed":1729,"station":3,"wave":"charge"}
+ROUTE {"chase":true,"drop":666,"guide":364,"hp":46,"impact":667,"kills":11,"leave":483,"lit":819,"origin":"(6.77, 0.0, 4.28)","pickup":667,"place":196,"return":722,"secondary":"","seed":1729,"station":3,"wave":"charge"}
+Cleared without ember: 11. Left, collected, returned and lit: 10.
+Beacon routes finished with 0 failure(s).

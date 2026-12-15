@@ -353,6 +353,8 @@ func _apply_bolts(run: Run, rows: Array) -> void:
 			if row[4]:
 				scene = run.combat.HOSTILE_BOLT
 			bolt = scene.instantiate() as Node3D
+			if not row[4]:
+				bolt.set_meta(&"spell_element", row[3])
 			run.combat.bolts.add_child(bolt)
 			bolt.position = row[1]
 			_bolts[id] = bolt

@@ -1,9 +1,10 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://game/app/app.gd" id="1_app"]
 [ext_resource type="Script" path="res://game/app/touch_controls.gd" id="2_touch"]
 [ext_resource type="PackedScene" path="res://game/app/loadout_picker.tscn" id="3_loadout"]
 [ext_resource type="Script" path="res://game/ui/objective_hud.gd" id="4_goal"]
+[ext_resource type="Script" path="res://game/ui/quality_settings.gd" id="5_quality"]
 
 [sub_resource type="Gradient" id="Gradient_menu"]
 offsets = PackedFloat32Array(0, 0.5, 1)
@@ -162,174 +163,46 @@ mouse_filter = 2
 texture = SubResource("GradientTexture2D_menu")
 expand_mode = 1
 
-[node name="Center" type="CenterContainer" parent="UI/MainMenu"]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Actions" type="VBoxContainer" parent="UI/MainMenu/Center"]
-custom_minimum_size = Vector2(460, 0)
-layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="Title" type="Label" parent="UI/MainMenu/Center/Actions"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.993, 0.907, 0.719, 1)
-theme_override_font_sizes/font_size = 42
-text = "守灯人"
-horizontal_alignment = 1
-
-[node name="TideTrial" type="Button" parent="UI/MainMenu/Center/Actions/Title"]
-layout_mode = 1
-anchor_top = 0.5
-anchor_bottom = 0.5
-offset_top = -22.0
-offset_right = 134.0
-offset_bottom = 22.0
-theme_override_colors/font_color = Color(0.55, 0.88, 1, 1)
-theme_override_font_sizes/font_size = 17
-text = "听潮试用"
-tooltip_text = "普通盐场 · 听潮人带霜径与霜针，不改变档案"
-
-[node name="Stamps" type="Button" parent="UI/MainMenu/Center/Actions/Title"]
-layout_mode = 1
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -134.0
-offset_top = -22.0
-offset_bottom = 22.0
-theme_override_colors/font_color = Color(0.53, 0.89, 0.8, 1)
-theme_override_font_sizes/font_size = 17
-text = "地图印章"
-
-[node name="Difficulty" type="OptionButton" parent="UI/MainMenu/Center/Actions"]
+[node name="Difficulty" type="OptionButton" parent="UI/MainMenu"]
 custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
+layout_mode = 0
 mouse_default_cursor_shape = 2
 alignment = 1
 
-[node name="EasyGear" type="Label" parent="UI/MainMenu/Center/Actions"]
-layout_mode = 2
-horizontal_alignment = 1
-theme_override_font_sizes/font_size = 16
-text = "守灯人 · 小火球自动攻击\n初次游玩推荐三分钟试玩，绕圈躲怪就能上手"
-
-[node name="Loadout" parent="UI/MainMenu/Center/Actions" instance=ExtResource("3_loadout")]
-layout_mode = 2
+[node name="Loadout" parent="UI/MainMenu" instance=ExtResource("3_loadout")]
+layout_mode = 0
 theme_override_constants/separation = 6
 
-[node name="Start" type="Button" parent="UI/MainMenu/Center/Actions"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 22
-text = "三分钟试玩"
-
-[node name="Wasteland" type="HBoxContainer" parent="UI/MainMenu/Center/Actions"]
-layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="FullLevel" type="Button" parent="UI/MainMenu/Center/Actions/Wasteland"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 21
-text = "荒原灯站"
-
-[node name="Charm" type="OptionButton" parent="UI/MainMenu/Center/Actions/Wasteland"]
-layout_mode = 2
+[node name="Charm" type="OptionButton" parent="UI/MainMenu"]
+layout_mode = 0
 size_flags_horizontal = 3
 
-[node name="Routes" type="HBoxContainer" parent="UI/MainMenu/Center/Actions"]
-layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="Ferry" type="Button" parent="UI/MainMenu/Center/Actions/Routes"]
+[node name="Quality" type="OptionButton" parent="UI/MainMenu"]
 custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
+layout_mode = 0
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 21
-text = "断桥渡口"
+theme_override_colors/font_color = Color(0.66, 0.91, 0.97, 1)
+alignment = 1
+fit_to_longest_item = false
+script = ExtResource("5_quality")
 
-[node name="Mine" type="Button" parent="UI/MainMenu/Center/Actions/Routes"]
+[node name="EchoTrial" type="MenuButton" parent="UI/MainMenu"]
 custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 21
-tooltip_text = "普通及以上可用霜针试穿透和折射，纯闪电链可借灯芯中继"
-text = "熄风矿道"
-
-[node name="Salt" type="Button" parent="UI/MainMenu/Center/Actions/Routes"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 21
-tooltip_text = "先点西灯看无伤演示，涨潮前退上盐堤，退潮后返回续充"
-text = "潮汐盐场"
-
-[node name="City" type="Button" parent="UI/MainMenu/Center/Actions/Routes"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_font_sizes/font_size = 21
-tooltip_text = "点亮任意两区，切断对应支援。第二座充满前可收灯改选"
-text = "长夜灯城"
-
-[node name="Cavern" type="Button" parent="UI/MainMenu/Center/Actions/Routes"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.46, 1)
-theme_override_font_sizes/font_size = 21
-tooltip_text = "沿溪点灯，穿过熔炉古桥，在沉眠祭坛唤醒守门兽"
-text = "烬火幽窟"
-
-[node name="Practice" type="Button" parent="UI/MainMenu/Center/Actions"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-mouse_default_cursor_shape = 2
-tooltip_text = "固定普通难度 · 火矢与霜针"
-text = "末段充能练习"
-
-[node name="Extras" type="HBoxContainer" parent="UI/MainMenu/Center/Actions"]
-layout_mode = 2
-theme_override_constants/separation = 7
-
-[node name="LoneLamp" type="Button" parent="UI/MainMenu/Center/Actions/Extras"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(0.62, 0.92, 0.99, 1)
-text = "矿道孤灯"
-
-[node name="Expedition" type="Button" parent="UI/MainMenu/Center/Actions/Extras"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_default_cursor_shape = 2
-theme_override_colors/font_color = Color(1, 0.83, 0.53, 1)
-text = "三段远征"
-
-[node name="EchoTrial" type="MenuButton" parent="UI/MainMenu/Center/Actions/Extras"]
-custom_minimum_size = Vector2(0, 44)
-layout_mode = 2
+layout_mode = 0
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
 theme_override_colors/font_color = Color(1, 0.64, 0.47, 1)
 flat = false
 text = "回声试用"
+
+[node name="Language" type="Button" parent="UI/MainMenu"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 0
+size_flags_horizontal = 3
+mouse_default_cursor_shape = 2
+theme_override_colors/font_color = Color(0.70, 0.93, 0.86, 1)
+text = "English"
 
 [node name="ArrivalTitle" type="Label" parent="UI"]
 visible = false
@@ -693,7 +566,27 @@ layout_mode = 2
 mouse_default_cursor_shape = 2
 text = "重新开始"
 
-[node name="ReturnToMenu" type="Button" parent="UI/RunOverlay/Center/Panel/Actions"]
+[node name="ExitRow" type="HBoxContainer" parent="UI/RunOverlay/Center/Panel/Actions"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Loadout" type="Button" parent="UI/RunOverlay/Center/Panel/Actions/ExitRow"]
+visible = false
+layout_mode = 2
+custom_minimum_size = Vector2(0, 44)
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.6, 0.92, 1, 1)
+text = "出战配置"
+
+[node name="Continue" type="Button" parent="UI/RunOverlay/Center/Panel/Actions/ExitRow"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.85, 0.55, 1)
+text = "灯火之旅"
+
+[node name="ReturnToMenu" type="Button" parent="UI/RunOverlay/Center/Panel/Actions/ExitRow"]
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
 mouse_default_cursor_shape = 2

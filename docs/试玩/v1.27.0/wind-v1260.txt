@@ -1,0 +1,6 @@
+ROUTE twister 9413 ticks=3588 hp=0 kills=85 triggers=-1 lv=8 wind_pressure@15.2,wind_pull@23.8,fire_ignite@30.4,fire_embers@33.4,wind_vortex@34.9,fire_spread@42.3,fire_chain@49.0
+ROUTE twister 11011 ticks=2501 hp=0 kills=58 triggers=-1 lv=6 wind_pressure@16.9,wind_pull@19.9,fire_ignite@25.6,fire_embers@37.8,wind_vortex@41.6
+ROUTE twister 1729 ticks=2247 hp=0 kills=48 triggers=-1 lv=6 wind_pressure@15.7,wind_pull@19.6,fire_ignite@25.2,fire_embers@27.2,wind_vortex@33.9
+ROUTE storm 9413 ticks=2913 hp=0 kills=73 triggers=-1 lv=7 wind_pressure@10.8,wind_orbit@17.9,volt_shock@25.8,volt_field@31.9,volt_pulse@37.8,wind_blades@45.4
+ROUTE storm 11011 ticks=7200 hp=34 kills=180 triggers=-1 lv=10 wind_pressure@9.6,wind_orbit@17.9,volt_shock@25.8,volt_field@31.6,volt_pulse@38.5,wind_blades@45.3,wind_shield@58.5,wind_pull@93.3,wind_vortex@105.6
+ROUTE storm 1729 ticks=7200 hp=1 kills=181 triggers=-1 lv=10 wind_pressure@12.7,wind_orbit@18.1,volt_shock@25.8,volt_field@30.6,volt_pulse@37.0,wind_blades@45.1,wind_shield@74.1,wind_pull@87.4,wind_vortex@98.7

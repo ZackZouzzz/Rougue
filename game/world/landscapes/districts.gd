@@ -4,7 +4,6 @@ extends Node
 const Objective = preload("res://game/world/lamp_objective.gd")
 const Paint = preload("res://game/world/landscapes/pigment.gdshader")
 const Halo = preload("res://game/world/heroes/spark.gdshader")
-const Meadow = preload("res://game/world/landscapes/meadow.gd")
 var _objective: Objective
 var _city := false
 var _lit := Vector4.ZERO
@@ -36,8 +35,6 @@ static func install(arena: Node3D, scenery: Node3D, ground: ShaderMaterial, city
 				if city and child.position.z > 0.:
 					sector += 2
 				driver._halos[mat] = sector
-	if not city:
-		Meadow.plant(arena)
 	arena.add_child(driver)
 	driver._apply()
 

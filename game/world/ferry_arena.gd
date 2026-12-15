@@ -1,5 +1,7 @@
 extends "res://game/world/landscapes/landscape.gd"
 
+const Lang = preload("res://game/ui/language.gd")
+
 const LampObjective = preload("res://game/world/lamp_objective.gd")
 const LampStation = preload("res://game/world/lamp_station.gd")
 const SpawnDirector = preload("res://game/world/spawn_director.gd")
@@ -27,6 +29,7 @@ const TOWER_SENTRY_POSITIONS := [Vector3(2.42, 0.0, 2.35), Vector3(2.93, 0.0, 4.
 const FORD_PATROL_POSITIONS := [Vector3(2.75, 0.0, 3.1), Vector3(3.45, 0.0, 4.3)]
 
 var bridge_open := false
+var both_banks := false
 var beam := FerryBeam.new()
 var tower_cleared := false
 var first_crossing: StringName = &""
@@ -77,12 +80,12 @@ func _ready() -> void:
 	trim.position = Vector3(0, .032, BRIDGE_Z)
 	_deck.add_child(trim)
 	_set_spans(false, false)
-	_bridge_sign = _sign(Vector3(0.0, 0.68, BRIDGE_Z), "吊桥收起", Color("#ffddaa"))
+	_bridge_sign = _sign(Vector3(0.0, 0.68, BRIDGE_Z), Lang.t("吊桥收起"), Color("#ffddaa"))
 	bridge_shield = SHIELD_SCENE.instantiate() as BridgeShield
 	bridge_shield.position = BRIDGE_SHIELD
 	add_child(bridge_shield)
-	_sign(Vector3(0.0, 0.28, FORD_Z), "浅滩", Color("#daf4eb"))
-	_tower_sign = _sign(Vector3(3.3, 0.86, FORD_Z + 0.12), "塔楼射线", Color("#ffc3a7"))
+	_sign(Vector3(0.0, 0.28, FORD_Z), Lang.t("浅滩"), Color("#daf4eb"))
+	_tower_sign = _sign(Vector3(3.3, 0.86, FORD_Z + 0.12), Lang.t("塔楼射线"), Color("#ffc3a7"))
 
 
 func _set_spans(open: bool, animate: bool) -> void:
@@ -99,7 +102,7 @@ func _set_spans(open: bool, animate: bool) -> void:
 func bind_objective(objective: LampObjective) -> void:
 	_objective = objective
 	for index in objective.stations.size():
-		objective.stations[index].display_name = ["桥头灯", "塔下灯", "渡口末台"][index]
+		objective.stations[index].display_name = [Lang.t("桥头灯"), Lang.t("塔下灯"), Lang.t("渡口末台")][index]
 	objective.stations[TERMINAL].locked = true
 	for station in objective.stations:
 		station.update_display(objective.required_ticks())
@@ -114,7 +117,7 @@ func populate(director: SpawnDirector) -> void:
 		bridge_sentry.spell_cover = bridge_shield
 		bridge_sentry.tree_exiting.connect(bridge_shield.set_active.bind(false), CONNECT_ONE_SHOT)
 		bridge_shield.broken.connect(func(point: Vector3) -> void:
-			director.attack_feedback.emit(point, 0.85, Color("#7ce7da"), "挡板撞碎"))
+			director.attack_feedback.emit(point, 0.85, Color("#7ce7da"), Lang.t("挡板撞碎")))
 	for point: Vector3 in TOWER_SENTRY_POSITIONS.slice(0, int(settings.ferryTowerSentries)):
 		_tower_shooters.append(_add_sentry(director, point))
 	_ford_patrol_count = int(settings.ferryPatrolCount)
@@ -144,19 +147,19 @@ func sync_objective() -> void:
 		_bridge_gate.visible = not bridge_open
 		_bridge_gate.collision_layer = 0 if bridge_open else 1
 		_closed_channel.collision_layer = 0 if bridge_open else WATER_LAYER
-		_bridge_sign.text = "吊桥已放下" if bridge_open else "吊桥收起"
+		_bridge_sign.text = Lang.t("吊桥已放下") if bridge_open else Lang.t("吊桥收起")
 	if tower_cleared != stations[TOWER].lit:
 		tower_cleared = stations[TOWER].lit
 		_sweep.visible = not tower_cleared
 		_lamplight.light_color = Color("#8debd7") if tower_cleared else AMBER_LIGHT
 		_tower_sign.modulate = Color("#8debd7") if tower_cleared else Color("#ffc3a7")
-		_tower_sign.text = "塔楼已撤防" if tower_cleared else "塔楼射线"
+		_tower_sign.text = Lang.t("塔楼已撤防") if tower_cleared else Lang.t("塔楼射线")
 		if tower_cleared:
 			for shooter in _tower_shooters:
 				if is_instance_valid(shooter):
 					shooter.queue_free()
 	var terminal := stations[TERMINAL]
-	terminal.locked = not (bridge_open or tower_cleared)
+	terminal.locked = not ((bridge_open and tower_cleared) if both_banks else (bridge_open or tower_cleared))
 	terminal.update_display(_objective.required_ticks())
 
 

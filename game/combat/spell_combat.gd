@@ -4,12 +4,14 @@ signal enemy_died(entity_id: int, ground_position: Vector3)
 signal reaction_triggered(id: StringName)
 signal shake_requested
 signal spell_cast(element: StringName)
+signal solar_impact(point: Vector3)
 
 const Fx = preload("res://game/world/heroes/hero_fx.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const Chaser = preload("res://game/world/chaser.gd")
 const Projectile = preload("res://game/combat/straight_projectile.gd")
 const Elemental = preload("res://game/combat/elemental_combat.gd")
+const SpellDisplay = preload("res://game/combat/fx/spell_display.gd")
 const FIRE_BOLT: PackedScene = preload("res://game/combat/fire_bolt.tscn")
 const FIREBALL: PackedScene = preload("res://game/combat/small_fireball.tscn")
 const FROST_NEEDLE: PackedScene = preload("res://game/combat/frost_needle.tscn")
@@ -23,6 +25,7 @@ const REACTION_COLORS := {
 	&"react_blizzard": Color("#99e5ff"), &"react_storm": Color("#b4d0ff"),
 }
 const FEEDBACK_LIMIT := 64
+const FUSION_SHADER = preload("res://game/combat/fusion_field.gdshader")
 const PULSE_SHADER = preload("res://game/combat/volt_pulse.gdshader")
 const LANTERN_WAVE := &"lantern_wave"
 
@@ -33,6 +36,8 @@ const LANTERN_WAVE := &"lantern_wave"
 @onready var _effects: Node3D = $Effects
 
 var simple_mode := false
+var spell_scale := 1.0
+var visuals: SpellDisplay
 var elemental := Elemental.new()
 var steam_burst_count := 0
 var reaction_count := 0
@@ -45,6 +50,9 @@ static var _feedback_id := 0
 
 
 func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		visuals = SpellDisplay.new(bolts)
+		add_child(visuals, false, Node.INTERNAL_MODE_BACK)
 	_query.collision_mask = 5
 	_query.hit_from_inside = true
 	_hostile_query.collision_mask = 3
@@ -80,6 +88,8 @@ func advance(delta: float, origin: Vector3, enemies: Array[Node]) -> void:
 
 
 func _resolve_hit(enemy: Chaser, damage: int, show_number: bool = false, critical: bool = false) -> void:
+	if spell_scale != 1.0:
+		damage = roundi(damage * spell_scale)
 	if show_number and _effects.get_child_count() < FEEDBACK_LIMIT:
 		var effective := enemy.effective_damage(damage)
 		_show_text(str(effective), enemy.position, Color("#ffd86a") if critical else Color.WHITE, 35 if critical else 27)
@@ -157,13 +167,22 @@ func _record_feedback(kind: StringName, from: Vector3, to: Vector3, radius: floa
 func _draw_ring(point: Vector3, radius: float, color: Color, duration: float, kind := &"ring") -> Node3D:
 	if DisplayServer.get_name() == "headless" or _effects.get_child_count() >= FEEDBACK_LIMIT:
 		return null
-	if kind == &"volt_pulse":
+	if kind in [&"frost_hit", &"frost_gold"]:
+		visuals.impact(point, radius, true, kind == &"frost_gold")
+		return null
+	if kind in [&"solar", &"solar_gold"]:
+		visuals.impact(point, radius, false, kind == &"solar_gold")
+		solar_impact.emit(point)
+		return null
+	if kind in [&"volt_pulse", &"fusion_mist", &"fusion_whirl"]:
 		var plane := PlaneMesh.new()
 		plane.size = Vector2.ONE * radius * 2.08
-		var pulse := Fx.surface(_effects, plane, PULSE_SHADER)
+		var pulse := Fx.surface(_effects, plane, PULSE_SHADER if kind == &"volt_pulse" else FUSION_SHADER)
 		pulse.position = point + Vector3.UP * 0.065
 		var mat := pulse.material_override as ShaderMaterial
 		mat.set_shader_parameter("tint", color)
+		if kind == &"fusion_mist":
+			mat.set_shader_parameter("steam", true)
 		var flash := pulse.create_tween()
 		flash.tween_method(func(age: float): mat.set_shader_parameter("age", age), 0.0, 1.0, duration)
 		flash.tween_callback(pulse.queue_free)
@@ -195,6 +214,7 @@ func _draw_ring(point: Vector3, radius: float, color: Color, duration: float, ki
 func _draw_lightning(from: Vector3, to: Vector3, color: Color, duration: float) -> Node3D:
 	if DisplayServer.get_name() == "headless" or _effects.get_child_count() >= FEEDBACK_LIMIT:
 		return null
+	visuals.lightning(from, to, color)
 	var horizontal := Vector3(to.x - from.x, 0.0, to.z - from.z)
 	var beam := Fx.arc(_effects, maxf(0.16, horizontal.length()), 0.43, color)
 	beam.position = (from + to) * 0.5
@@ -202,7 +222,7 @@ func _draw_lightning(from: Vector3, to: Vector3, color: Color, duration: float) 
 	beam.rotation.y = atan2(horizontal.x, horizontal.z)
 	var mat := beam.material_override as ShaderMaterial
 	var tween := beam.create_tween()
-	tween.tween_method(func(t: float): mat.set_shader_parameter("power", t), 1.2, 0.0, duration)
+	tween.tween_method(func(t: float): mat.set_shader_parameter("power", t), 0.42, 0.0, duration)
 	tween.tween_callback(beam.queue_free)
 	return beam
 

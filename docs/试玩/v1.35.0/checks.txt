@@ -1,0 +1,164 @@
+守灯人 1.35.0 · 2026-12-15 · Godot 4.8
+测试档与玩家存档隔离。移动端部分在 Windows 上读取导出资源。
+
+工程无窗口回归，55 项
+battle_spells_smoke.gd   Battle spells smoke finished with 0 failure(s).
+crystal_pickup_smoke.gd   Crystal pickup 576 comparisons finished with 0 failure(s).
+difficulty_smoke.gd   Difficulty smoke finished with 0 failure(s).
+entrance_smoke.gd   Entrance smoke finished with 0 failure(s).
+ios_font_smoke.gd   iOS font check finished with 0 failure(s).
+landscape_smoke.gd   Landscape smoke finished with 0 failure(s).
+m0_smoke.gd   M0 smoke finished with 0 failure(s).
+m10_1_1_smoke.gd   M10.1.1 smoke finished with 0 failure(s).
+m10_1_2_smoke.gd   M10.1.2 smoke finished with 0 failure(s).
+m10_1_3_smoke.gd   M10.1.3 smoke finished with 0 failure(s).
+m10_1_smoke.gd   M10.1 smoke finished with 0 failure(s).
+m10_2_1_smoke.gd   M10.2.1 smoke finished with 0 failure(s).
+m10_2_2_smoke.gd   M10.2.2 smoke finished with 0 failure(s).
+m10_2_3_smoke.gd   M10.2.3 smoke finished with 0 failure(s).
+m10_2_4_smoke.gd   M10.2.4 smoke finished with 0 failure(s).
+m11_1_smoke.gd   M11.1 smoke finished with 0 failure(s).
+m11_2_smoke.gd   M11.2 smoke finished with 0 failure(s).
+m11_3_smoke.gd   M11.3 smoke finished with 0 failure(s).
+m11_4_smoke.gd   M11.4 smoke finished with 0 failure(s).
+m11_5_smoke.gd   M11.5 smoke finished with 0 failure(s).
+m11_6_smoke.gd   M11.6 smoke finished with 0 failure(s).
+m11_7_smoke.gd   M11.7 smoke finished with 0 failure(s).
+m11_8_smoke.gd   M11.8 smoke finished with 0 failure(s).
+m12_1_smoke.gd   M12.1 smoke finished with 0 failure(s).
+m12_2_smoke.gd   M12.2 smoke finished with 0 failure(s).
+m1_1_smoke.gd   M1.1 smoke finished with 0 failure(s).
+m1_2_smoke.gd   M1.2 smoke finished with 0 failure(s).
+m1_3_smoke.gd   M1.3 smoke finished with 0 failure(s).
+m2_1_smoke.gd   M2.1 smoke finished with 0 failure(s).
+m2_2_smoke.gd   M2.2 smoke finished with 0 failure(s).
+m3_1_smoke.gd   M3.1 smoke finished with 0 failure(s).
+m3_2_smoke.gd   M3.2 smoke finished with 0 failure(s).
+m4_1_smoke.gd   M4.1 smoke finished with 0 failure(s).
+m4_2_smoke.gd   M4.2 smoke finished with 0 failure(s).
+m4_3_smoke.gd   M4.3 smoke finished with 0 failure(s).
+m6_1_smoke.gd   M6.1 smoke finished with 0 failure(s).
+m6_2_smoke.gd   M6.2 smoke finished with 0 failure(s).
+m6_3_smoke.gd   M6.3 smoke finished with 0 failure(s).
+m6_4_smoke.gd   M6.4 smoke finished with 0 failure(s).
+m7_bridge_smoke.gd   M7 bridge smoke finished with 0 failure(s).
+m7_smoke.gd   M7 smoke finished with 0 failure(s).
+m8_1_smoke.gd   M8.1 smoke finished with 0 failure(s).
+m8_2_smoke.gd   M8.2 smoke finished with 0 failure(s).
+m8_3_smoke.gd   M8.3 smoke finished with 0 failure(s).
+m8_4_smoke.gd   M8.4 smoke finished with 0 failure(s).
+m8_5_smoke.gd   M8.5 smoke finished with 0 failure(s).
+m8_mine_smoke.gd   M8 mine smoke finished with 0 failure(s).
+m9_1_smoke.gd   M9.1 smoke finished with 0 failure(s).
+m9_2_smoke.gd   M9.2 smoke finished with 0 failure(s).
+m9_3_smoke.gd   M9.3 smoke finished with 0 failure(s).
+m9_4_smoke.gd   M9.4 smoke finished with 0 failure(s).
+menu_loadouts_smoke.gd   Loadout previews 24 cases finished with 0 failure(s).
+menu_navigation_smoke.gd   Keyboard and 18 starts finished with 0 failure(s).
+scene_polish_smoke.gd   Scene polish finished with 0 failure(s).
+solo_language_smoke.gd   Solo language smoke finished with 0 failure(s).
+
+Windows ZIP 内的 EXE，1600 × 900，12 项
+android_touch_smoke.gd   Android touch smoke finished with 0 failure(s).
+bestiary_smoke.gd   Bestiary smoke finished with 0 failure(s).
+entrance_smoke.gd   Entrance smoke finished with 0 failure(s).
+ios_font_smoke.gd   iOS font check finished with 0 failure(s).
+m10_1_4_crowd.gd   M10.1.4 crowd finished with 0 failure(s).
+m11_8_smoke.gd   M11.8 smoke finished with 0 failure(s).
+m12_1_smoke.gd   M12.1 smoke finished with 0 failure(s).
+m12_2_smoke.gd   M12.2 smoke finished with 0 failure(s).
+menu_loadouts_smoke.gd   Loadout previews 24 cases finished with 0 failure(s).
+menu_navigation_smoke.gd   Keyboard and 18 starts finished with 0 failure(s).
+solo_language_smoke.gd   Solo language smoke finished with 0 failure(s).
+spell_looks_smoke.gd   Spell looks smoke finished with 0 failure(s).
+
+从 v1.34.0 Windows 创建测试档，再由 windows 资源恢复
+PASS | Old version reached camp
+PASS | Old files complete
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+
+已签名安卓 APK 资源，1200 × 540，8 项
+android_touch_smoke.gd   Android touch smoke finished with 0 failure(s).
+entrance_smoke.gd   Entrance smoke finished with 0 failure(s).
+ios_font_smoke.gd   iOS font check finished with 0 failure(s).
+m11_8_smoke.gd   M11.8 smoke finished with 0 failure(s).
+m12_1_smoke.gd   M12.1 smoke finished with 0 failure(s).
+m12_2_smoke.gd   M12.2 smoke finished with 0 failure(s).
+menu_loadouts_smoke.gd   Loadout previews 24 cases finished with 0 failure(s).
+solo_language_smoke.gd   Solo language smoke finished with 0 failure(s).
+
+从 v1.34.0 Windows 创建测试档，再由 android 资源恢复
+PASS | Old version reached camp
+PASS | Old files complete
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+
+iOS 工程 PCK，1170 × 540，8 项
+android_touch_smoke.gd   Android touch smoke finished with 0 failure(s).
+entrance_smoke.gd   Entrance smoke finished with 0 failure(s).
+ios_font_smoke.gd   iOS font check finished with 0 failure(s).
+m11_8_smoke.gd   M11.8 smoke finished with 0 failure(s).
+m12_1_smoke.gd   M12.1 smoke finished with 0 failure(s).
+m12_2_smoke.gd   M12.2 smoke finished with 0 failure(s).
+menu_loadouts_smoke.gd   Loadout previews 24 cases finished with 0 failure(s).
+solo_language_smoke.gd   Solo language smoke finished with 0 failure(s).
+
+从 v1.34.0 Windows 创建测试档，再由 ios 资源恢复
+PASS | Old version reached camp
+PASS | Old files complete
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+
+未签名安卓 APK 资源，1200 × 540，8 项
+android_touch_smoke.gd   Android touch smoke finished with 0 failure(s).
+entrance_smoke.gd   Entrance smoke finished with 0 failure(s).
+ios_font_smoke.gd   iOS font check finished with 0 failure(s).
+m11_8_smoke.gd   M11.8 smoke finished with 0 failure(s).
+m12_1_smoke.gd   M12.1 smoke finished with 0 failure(s).
+m12_2_smoke.gd   M12.2 smoke finished with 0 failure(s).
+menu_loadouts_smoke.gd   Loadout previews 24 cases finished with 0 failure(s).
+solo_language_smoke.gd   Solo language smoke finished with 0 failure(s).
+
+从 v1.34.0 Windows 创建测试档，再由 unsigned 资源恢复
+PASS | Old version reached camp
+PASS | Old files complete
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+
+更多横屏尺寸
+iOS PCK 1024x768 (viewport 1024x576)   Entrance smoke finished with 0 failure(s).
+Android APK 854x480 (viewport 854x480)   Entrance smoke finished with 0 failure(s).
+Android APK 1320x540 (viewport 1320x540)   Entrance smoke finished with 0 failure(s).

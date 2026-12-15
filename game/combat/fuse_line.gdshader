@@ -19,8 +19,10 @@ void fragment() {
 	vec3 ember = echo ? vec3(0.84,0.38,1.0) : vec3(1.0,0.30,0.075);
 	vec3 light = double_pass ? vec3(1.0,0.88,0.26) : vec3(1.0,0.66,0.29);
 	float lines = max(wick * (0.4 + 0.6 * charge), max(chevron * 0.7, edge * 0.55));
-	ALBEDO = mix(mix(ember, light, lines), vec3(1.0,0.97,0.78), blaze);
-	ALPHA = clamp(0.18 + lines + blaze * 0.91, 0.0, 1.0);
+	vec3 obsidian = vec3(0.055,0.012,0.12);
+	vec3 seam = mix(ember, light, max(edge, wick));
+	ALBEDO = mix(mix(obsidian, seam, lines), mix(ember, vec3(1.0,0.31,0.54), side), blaze);
+	ALPHA = clamp(0.38 + lines * 0.69 + blaze * 0.42, 0.0, 1.0);
 	if (preview) {
 		ALBEDO = mix(vec3(0.61, 0.18, 1.0), vec3(1.0, 0.80, 1.0), chevron);
 		ALPHA = max(0.6 * edge, chevron * (1.0 - smoothstep(0.5, 0.7, side)));

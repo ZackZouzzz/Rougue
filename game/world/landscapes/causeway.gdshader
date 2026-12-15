@@ -6,6 +6,11 @@ uniform sampler2D stone : source_color, filter_linear_mipmap, repeat_disable;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform int kind;
 uniform vec4 lit_districts = vec4(0.);
+uniform int moor_quality = 0;
+uniform float storm = 0.;
+uniform float dusk = 0.;
+uniform sampler2D moor_moss : source_color, filter_linear_mipmap, repeat_enable;
+uniform vec4 moor_pools[5]; // center XZ and inverse radii, shared with the footfall test
 
 varying vec2 p;
 void vertex(){ p = VERTEX.xz; }
@@ -49,6 +54,50 @@ void fragment(){
 		vec3 d = vec3(length(p-vec2(-6.4,-3.5)),length(p-vec2(6.2,-3.8)),length(p-vec2(.7,5.2)));
 		float warm = dot(lit_districts.xyz,1.-smoothstep(vec3(.45),vec3(2.95),d));
 		col += vec3(.123,.053,.011)*warm*(.53+soil.b);
+		if (moor_quality > 0) {
+			// Eroded lips retain moisture after rain; the warm ruts remain visible.
+			float basin = 4.;
+			for (int i=0; i<5; i++) {
+				vec2 q = (p-moor_pools[i].xy)*moor_pools[i].zw;
+				basin = min(basin,dot(q,q));
+			}
+			float relief = dot(paint,vec3(.44,.38,.18));
+			float height = .57*soil.r+.26*soil.b+.43*relief;
+			float shore = basin + .84*(height-.54) + .24*(soil.g-.5) - storm*.18;
+			float pool = 1.-smoothstep(.77,1.04,shore);
+			float damp = (1.-smoothstep(.82,1.85,shore))*.59 + .32*worn*groove
+				+ (.11+.42*storm)*(1.-smoothstep(.31,.71,height));
+			col *= 1.-vec3(.29,.25,.14)*damp;
+			float lichen = smoothstep(.42,.79,verge*.48+damp*.43+soil.b*.51)
+				* (1.-smoothstep(.21,.49,relief))*(1.-pool);
+			vec3 moss = vec3(.136,.208,.091)*(.63+.61*soil.g);
+			if (moor_quality > 1) {
+				moss = mix(moss,texture(moor_moss,p*.43).rgb*vec3(1.6,.68,.66),.7);
+			}
+			col = mix(col,moss,lichen*.64);
+			// Derive the slope from the painted relief and pressed track edges.
+			float bump = (.021*height+.03*relief+.005*(lip-groove)*worn)*(1.-pool*.97);
+			vec3 sx = dFdx(VERTEX);
+			vec3 sy = dFdy(VERTEX);
+			vec3 tx = cross(sy,NORMAL);
+			vec3 ty = cross(NORMAL,sx);
+			float det = dot(sx,tx);
+			NORMAL = normalize(abs(det)*NORMAL-sign(det)*(dFdx(bump)*tx+dFdy(bump)*ty));
+			float glint = smoothstep(.60,.90,n.b+.34*soil.g-.12*height);
+			col += vec3(.085,.084,.126)*glint*damp;
+			// Distorted blue sky and amber window reflections only inside depressions.
+			if (shore < 1.22) {
+				vec3 wave = textureLod(noise_tex,p*vec2(.37,1.34)+vec2(.03,-.07)*TIME+soil.bg*.11,1.).rgb;
+				float sky = smoothstep(.24,.77,.55*n.r+.32*wave.g+.2*soil.b);
+				vec3 reflection = mix(vec3(.097,.084,.15),vec3(.33,.39,.52),sky);
+				reflection *= mix(vec3(1.),vec3(.68,.69,.93),dusk);
+				float streak = smoothstep(.57,.84,wave.b+.17*wave.g);
+				float window = 1.-smoothstep(.18,1.36,abs(p.x+.9+.67*(wave.r-.5)));
+				reflection += vec3(.41,.19,.044)*streak*(warm+window*smoothstep(2.,5.,-p.y));
+				col = mix(col,reflection,pool*.78);
+				col += vec3(.17,.18,.23)*(1.-smoothstep(.01,.11,abs(shore-.86)))*wave.g;
+			}
+		}
 	} else if (kind==1) {
 		col = paint*(.19+2.07*light)+(col-light)*.13;
 		vec3 silt = texture(noise_tex,p*.52).rgb;

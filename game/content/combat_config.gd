@@ -1,5 +1,9 @@
 extends RefCounted
 
+const Chapters = preload("res://game/progression/chapters.gd")
+
+const Skills = preload("res://game/progression/skill_tree.gd")
+const FireTree = preload("res://game/progression/fire_tree.gd")
 const PATH := "res://game_config.json"
 const FIRE := &"spell_fire"
 const ICE := &"spell_ice"
@@ -107,8 +111,12 @@ static func spell_ids() -> Array[StringName]:
 
 
 static func upgrade(id: StringName) -> Dictionary:
+	if Chapters.knows(id):
+		return Chapters.rule(id)
 	load_data()
-	return _upgrades.get(id, {})
+	if _upgrades.has(id):
+		return _upgrades[id]
+	return Skills.rule(id) if Skills.spell(id) != &"" else Skills.Fusion.rule(id)
 
 
 static func upgrade_ids() -> Array[StringName]:

@@ -29,14 +29,14 @@ func _verify() -> void:
 func _earn_hero(app: Node) -> Run:
 	_check(Heroes.THUNDERCALLER not in app._profile.unlocked_heroes
 		and app.menu_loadout.hero_menu.is_item_disabled(2), "Thundercaller is visible and locked on a fresh profile")
-	_click_button(app.start_button)
+	_click_button(app.entrance.actions.main)
 	await process_frame
 	app.active_run._finish(Run.Outcome.WON)
 	await process_frame
 	_check(Heroes.THUNDERCALLER not in app._profile.unlocked_heroes, "Winning the three-minute trial doesn't award Thundercaller")
 	_click_button(app.overlay_return)
 	await process_frame
-	_click_button(app.full_button)
+	_click_button(app.entrance.actions.wasteland)
 	await process_frame
 	var run := app.active_run as Run
 	run.objective.lit_count = 1
@@ -47,7 +47,7 @@ func _earn_hero(app: Node) -> Run:
 	_click_button(app.overlay_return)
 	await process_frame
 
-	_click_button(app.full_button)
+	_click_button(app.entrance.actions.wasteland)
 	await process_frame
 	run = app.active_run
 	for station in run.objective.stations:

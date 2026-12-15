@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WEEK 2026-12-14 wasteland normal 197165666 [&"fire_ignite", &"wind_pressure", &"upg_resonance"]
+WEEK 2026-12-07 cavern hard 158374394 [&"volt_shock", &"wind_pressure", &"upg_resonance"]
+WEEK 2026-11-30 city normal 76999406 [&"fire_ignite", &"ice_chill", &"upg_resonance"]
+WEEK 2026-11-23 salt normal 14044515 [&"ice_chill", &"wind_pressure", &"upg_resonance"]
+WEEK 2026-11-16 ferry hard 18071682 [&"volt_shock", &"fire_ignite", &"upg_recall_nova"]
+WEEK 2026-11-09 mine normal 121787573 [&"ice_chill", &"volt_shock", &"upg_multicast"]
+M12.1 smoke finished with 0 failure(s).

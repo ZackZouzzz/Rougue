@@ -150,7 +150,7 @@ func _finish_outbound() -> void:
 
 func _sweep_wind(from: Vector3, to: Vector3, enemies: Array[Node], hit: Callable) -> void:
 	var size_bonus := float(rule.lanternBuff.sizeMultiplier) if empowered else 1.0
-	var radius := WIND_HIT_RADIUS * size_bonus
+	var radius := WIND_HIT_RADIUS * size_bonus * float(rule.get("windScale", 1.0))
 	var a := Vector2(from.x, from.z)
 	var b := Vector2(to.x, to.z)
 	for enemy: Chaser in enemies:

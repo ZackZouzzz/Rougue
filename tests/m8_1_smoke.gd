@@ -17,7 +17,7 @@ func _verify() -> void:
 	var app := current_scene
 	app._profile.unlock_hero(Heroes.THUNDERCALLER)
 	app.menu_loadout.show_choices(app._profile, Heroes.THUNDERCALLER, &"")
-	_click_button(app.mine_button)
+	_click_button(app.entrance.actions.mine)
 	await process_frame
 	var run := app.active_run as Run
 	run._director.enabled = false

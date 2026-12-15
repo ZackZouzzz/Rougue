@@ -69,11 +69,13 @@ func _verify() -> void:
 	_check(easy.fire_trail == null, "Easy has no trail")
 	easy.free()
 	var run := _start()
+	for id in [Config.FireTree.ROOT, Config.FireTree.EMBERS, Config.FireTree.SPREAD, Config.FireTree.CHAIN]:
+		run.progression.grant_upgrade(id)
 	var source = _target(run, -2, 27)
 	var one = _target(run, -1.5)
 	var two = _target(run, -2.7)
 	var three = _target(run, -1.1)
-	var far = _target(run, 1.5)
+	var far = _target(run, 3.0)
 	one.status.apply_element(&"ICE", 300)
 	run.combat.elemental._apply_spell(Config.spell(Config.FIRE), source, 18.0, false, false, {}, Vector3.ZERO)
 	for tick in range(1, 181):

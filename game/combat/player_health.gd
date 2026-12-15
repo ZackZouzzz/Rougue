@@ -1,5 +1,7 @@
 extends Node
 
+const Lang = preload("res://game/ui/language.gd")
+
 signal health_changed(current: int, maximum: int)
 signal damaged(amount: int, source: StringName)
 signal blocked(amount: int)
@@ -49,15 +51,15 @@ func advance_tide(actor: Node, objective: Node, tick: int) -> bool:
 func tide_hint(tick: int) -> String:
 	var hz := float(Engine.physics_ticks_per_second)
 	if current_health <= 0:
-		return "倒地 · 等待救援"
+		return Lang.t("倒地 · 等待救援")
 	if shield > 0:
-		return "踏浪归来 · 护盾 %d · %.1f 秒" % [shield, maxf(0, shield_until - tick) / hz]
+		return Lang.t("踏浪归来 · 护盾 %d · %.1f 秒") % [shield, maxf(0, shield_until - tick) / hz]
 	if tick < shield_ready:
-		return "护盾冷却 %.1f 秒" % ((shield_ready - tick) / hz)
+		return Lang.t("护盾冷却 %.1f 秒") % ((shield_ready - tick) / hz)
 	if outside_since >= 0:
 		var remaining := 1.5 - (tick - outside_since) / hz
-		return "现在返阵 · 获得 12 护盾" if remaining <= 0 else "离阵再等 %.1f 秒" % remaining
-	return "主动离阵 1.5 秒再回圈得盾"
+		return Lang.t("现在返阵 · 获得 12 护盾") if remaining <= 0 else Lang.t("离阵再等 %.1f 秒") % remaining
+	return Lang.t("主动离阵 1.5 秒再回圈得盾")
 
 
 func advance_tick() -> void:

@@ -1,0 +1,6 @@
+8452be4f80ea8743f620a7d3b71a9c962fc3e8acf0e70627d687af20b1ef0f96  ShouDengRen-1.25.0-android-release-unsigned.apk
+bb25e17e3cc2a179faca5e8c81d79177c3727b4df9447c7cceb481f3da3f2324  ShouDengRen-1.25.0-android.apk
+583dc9b2d2bae1f0fbaa78844a1de9958bfc3caae8d3057df2278d9858b9537d  ShouDengRen-1.25.0-android.apk.idsig
+f296ba848f50101a8246a4a77961d90d89908a711dfb6fb266c53fc327f12646  ShouDengRen-1.25.0-ios-xcode.zip
+c03b72f7a07107d7caa3af8a2d05d8957e22437882b086a46f258743bd79f912  ShouDengRen-1.25.0-windows-x64.exe
+b5f22c12587a53feda4a4fca1b1c8ad3497f5dd769cc3bba5e18feaf186e3245  ShouDengRen-1.25.0-windows-x64.zip

@@ -97,7 +97,7 @@ func _verify() -> void:
 
 
 func _check_other_levels(app: Node) -> void:
-	_click_button(app.full_button)
+	_click_button(app.entrance.actions.wasteland)
 	await process_frame
 	var original := app.active_run as Run
 	var seed_value := original.run_seed
@@ -114,7 +114,7 @@ func _check_other_levels(app: Node) -> void:
 		"Wasteland also keeps the exact seed and accepts an empty secondary")
 	_click_button(app.return_button)
 	await process_frame
-	_click_button(app.practice_button)
+	_click_button(app.entrance.actions.practice)
 	await process_frame
 	var practice := app.active_run as Run
 	practice._finish(Run.Outcome.WON)

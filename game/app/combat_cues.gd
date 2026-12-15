@@ -1,6 +1,7 @@
 extends Node
 ## One voice per event. Monotonic counters also survive dropped LAN snapshots.
 
+const Preferences = preload("res://game/ui/local_preferences.gd")
 const SAMPLE_RATE := 22050
 const COOLDOWN_TICKS := [7, 9, 8, 12]
 
@@ -79,6 +80,7 @@ func _make_voice(notes: Array, duration: float, spacing: float, volume: float, f
 	clip.mix_rate = SAMPLE_RATE
 	clip.data = data
 	var voice := AudioStreamPlayer.new()
+	voice.bus = Preferences.EFFECTS
 	voice.stream = clip
 	voice.volume_db = volume
 	add_child(voice)

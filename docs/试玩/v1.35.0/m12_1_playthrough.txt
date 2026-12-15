@@ -1,0 +1,7 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+WEEKLY first={ "seed": 197165666, "lit": [729, 1669, 2571], "ticks": 3838, "hp": 1, "kills": 110, "result": "WON" } retry={ "seed": 197165666, "lit": [729, 1669, 2571], "ticks": 3838, "hp": 1, "kills": 110, "result": "WON" } saved={ "attempts": 2, "best_ticks": 3838, "config": "5be1c2f03fa29e0c89301757627f54fc3ccbe24865ba08dad8e86796a5779be3", "monday": "2026-12-14", "rules": 1.0, "seed": 197165666.0, "wins": 2 }
+PASS | Same clear after retry
+PASS | Two weekly clears
+PASS | Story data unchanged
+M12.1 playthrough finished with 0 failure(s).

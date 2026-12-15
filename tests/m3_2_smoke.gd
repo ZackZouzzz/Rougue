@@ -1,6 +1,6 @@
 extends "res://tests/m3_1_smoke.gd"
 
-const PRACTICE_BUTTON := ^"UI/MainMenu/Center/Actions/Practice"
+const PRACTICE_BUTTON := ^"UI/MainMenu/Entrance/Pages/training/practice"
 const Chaser = preload("res://game/world/chaser.gd")
 
 

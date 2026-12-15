@@ -11,7 +11,7 @@ func _verify() -> void:
 	var app := current_scene
 	app.select_difficulty(Config.EASY)
 	var before: Dictionary = app._profile._data().duplicate(true)
-	_click_button(app.tide_button)
+	_click_button(app.entrance.actions.tide)
 	await process_frame
 	var run := app.active_run as Run
 	if not _check(run != null and run.tide_trial and run.salt != null and not run.simple_mode,
@@ -102,7 +102,7 @@ func _verify() -> void:
 	_check(run.tide_trial and run.run_seed == original and run.health.shield == 0 and run.combat.elemental.wake.hits == 0, "Same seed clears trial state")
 	app._return_to_menu()
 	await process_frame
-	_click_button(app.start_button)
+	_click_button(app.entrance.actions.main)
 	await process_frame
 	run = app.active_run
 	_check(run.simple_mode and run.progression.equipped_spells() == [Config.FIRE] and run.combat.elemental.wake == null, "Easy keeps its single fireball")

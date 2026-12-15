@@ -24,6 +24,7 @@ func _verify() -> void:
 		quit(1)
 		return
 	var run = load("res://game/run/full_run.tscn").instantiate()
+	run.get_node("MapMusic").autoplay = false
 	root.add_child(run)
 	run.set_physics_process(false)
 	var director = run.get_node("Enemies")
@@ -33,6 +34,7 @@ func _verify() -> void:
 	director.add_enemy(Config.CHARGER, Vector3(3, 0, 1))
 	await _frame()
 	_check(director.get_child_count() == 3 and batch._meshes.size() == 7, "Renderer outside combat roster")
+	_check(batch._contact.visible_instance_count == 3, "One footprint per actor across species")
 	_check(batch._meshes.all(func(mesh): return mesh.visible_instance_count == 2), "Only ordinary and heavy actors batched")
 	var chest: MultiMesh = batch._meshes[0]
 	_check(chest.use_colors and chest.get_instance_color(0).is_equal_approx(Color.WHITE),
@@ -58,6 +60,7 @@ func _verify() -> void:
 		director.add_chaser(Vector3(-6.0 + 0.63 * (i % 20), 0, -3.0 + 0.65 * floori(i / 20.0)))
 	await _frame()
 	_check(chest.visible_instance_count == 201 and chest.instance_count >= 201, "All 201 bodies survive capacity growth")
+	_check(batch._contact.visible_instance_count == 202, "Crowd and charger retain their shadows")
 	if not folder.is_empty():
 		root.get_texture().get_image().save_png(folder.path_join("crowd.png"))
 	for actor in director.get_children():

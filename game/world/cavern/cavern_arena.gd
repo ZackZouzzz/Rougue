@@ -1,5 +1,7 @@
 extends "res://game/world/graybox_arena.gd"
 
+const Lang = preload("res://game/ui/language.gd")
+
 const Beacon = preload("res://game/world/landscapes/beacon.gd")
 const Models = preload("res://game/world/cavern/cave_models.gd")
 const Roots = preload("res://game/world/cavern/roots.gd")
@@ -312,7 +314,7 @@ func bind_objective(objective: Objective) -> void:
 	_light(Vector3(0, 0.21, 0), AMBER, 2.1, 1.24, objective.lantern)
 	for i in objective.stations.size():
 		var station := objective.stations[i]
-		station.display_name = NAMES[i]
+		station.display_name = Lang.t(NAMES[i])
 		var plinth := Beacon.new()
 		station.add_child(plinth)
 		plinth.light.hide() # Cavern already animates the three station lights.

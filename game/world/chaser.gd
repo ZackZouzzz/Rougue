@@ -23,6 +23,8 @@ var knockback_resist := 0.0
 var drops_relic := false
 var spell_cover: BridgeShield
 var armor_source: Node3D
+var shell_target: Node3D
+var shell_front := Vector3.ZERO
 var navigation_waypoint := Vector3.INF
 var _area_victims: Dictionary[int, bool] = {}
 
@@ -32,6 +34,8 @@ const STOP_DISTANCE := 0.32
 @onready var health: int = max_health
 @onready var rig: CreatureRig = $Body
 @onready var _chill_mark: MeshInstance3D = $ChillMark
+static var _spark_mesh: ImmediateMesh
+var _spark: MeshInstance3D
 @onready var _burn_mark: MeshInstance3D = $BurnMark
 
 
@@ -113,7 +117,30 @@ func interrupt_attack() -> void:
 	pass
 
 
+func _show_shock() -> void:
+	if _spark_mesh == null:
+		_spark_mesh = ImmediateMesh.new()
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.albedo_color = Color("#fff28c")
+		_spark_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, mat)
+		for p in [Vector2(0.07, -0.14), Vector2(-0.1, 0.015), Vector2(-0.01, -0.018),
+				Vector2(0.015, 0.015), Vector2(0.1, -0.018), Vector2(-0.06, 0.14)]:
+			_spark_mesh.surface_add_vertex(Vector3(p.x, 0, p.y))
+		_spark_mesh.surface_end()
+	_spark = MeshInstance3D.new()
+	_spark.mesh = _spark_mesh
+	_spark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_spark.position.y = _chill_mark.position.y + 0.18
+	add_child(_spark)
+
+
 func update_status_marks() -> void:
+	if _spark:
+		_spark.visible = status.shock_ticks > 0
+	elif status.shock_ticks > 0 and DisplayServer.get_name() != "headless":
+		_show_shock()
 	_chill_mark.visible = status.chill_ticks > 0 or status.frost_slow_ticks > 0 or status.freeze_ticks > 0
 	if status.freeze_ticks > 0:
 		_chill_mark.scale = Vector3.ONE * 2.2
@@ -128,8 +155,13 @@ func blocks_spell_from(source: Vector3) -> bool:
 
 
 func effective_damage(damage: int) -> int:
+	if shell_target != null and not shell_front.is_zero_approx():
+		var front := shell_front.dot(shell_target.position - position) >= 0
+		damage = maxi(1, roundi(damage * (0.65 if front else 1.65)))
 	if is_instance_valid(armor_source) and not armor_source.is_queued_for_deletion():
 		damage = roundi(damage * 0.7)
+	if status.melting and (status.burn_ticks > 0 or status.burn_last_tick):
+		damage = roundi(damage * 1.2)
 	return roundi(damage * (1.0 + status.vulnerable_bonus)) if status.vulnerable_ticks > 0 else damage
 
 

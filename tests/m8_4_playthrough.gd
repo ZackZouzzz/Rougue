@@ -24,7 +24,7 @@ func _verify() -> void:
 func _play(hero: StringName) -> bool:
 	var app := current_scene
 	app.menu_loadout.show_choices(app._profile, hero, Heroes.DEFAULT_SECONDARY)
-	_click_button(app.salt_button)
+	_click_button(app.entrance.actions.salt)
 	await process_frame
 	var run := app.active_run as Run
 	if not _check(run != null and run.salt != null and run._player.hero_id == hero, "Enter salt flats with %s" % hero):

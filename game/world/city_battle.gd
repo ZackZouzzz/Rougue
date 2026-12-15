@@ -1,4 +1,6 @@
 extends RefCounted
+
+const Lang = preload("res://game/ui/language.gd")
 ## Only the host advances combat. Replicas consume a frozen description of the current warning.
 
 const Config = preload("res://game/content/combat_config.gd")
@@ -159,7 +161,7 @@ func _advance_action(run: Node, boss: Boss) -> void:
 				if boss != null and _on_beam(boss.position, BEAM_WIDTH + 0.38):
 					interrupted = true
 					boss.status.stun_ticks = maxi(boss.status.stun_ticks, _ticks(1.5))
-					run.combat.show_combat_ring(boss.position, 0.92, Color("#78e8fc"), 0.5, "射线打断")
+					run.combat.show_combat_ring(boss.position, 0.92, Color("#78e8fc"), 0.5, Lang.t("射线打断"))
 	if (elapsed == warning or (action == BELL and elapsed > warning)) and action not in [ARMOR, RECRUITS]:
 		_hit_players(run)
 	if elapsed >= warning + duration:

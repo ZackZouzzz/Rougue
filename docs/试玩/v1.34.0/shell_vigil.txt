@@ -1,0 +1,10 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Fixed challenge shell_vigil
+CONTRACT {"beam_shots":0,"first_tide":0,"hp":100,"id":"shell_vigil","kills":108,"lit":3,"peak_shells":1,"result":"WON","seed":8042,"ticks":3216}
+PASS | Fixed challenge shell_vigil
+CONTRACT {"beam_shots":0,"first_tide":0,"hp":89,"id":"shell_vigil","kills":105,"lit":3,"peak_shells":1,"result":"WON","seed":9413,"ticks":3412}
+PASS | Fixed challenge shell_vigil
+CONTRACT {"beam_shots":0,"first_tide":0,"hp":91,"id":"shell_vigil","kills":114,"lit":3,"peak_shells":1,"result":"WON","seed":1729,"ticks":3627}
+PASS | Clears shell_vigil 3/3
+M12.2 routes finished with 0 failure(s).

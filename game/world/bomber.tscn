@@ -17,7 +17,7 @@ script = ExtResource("2")
 damage_source = &"bomber"
 
 [node name="Body" parent="." index="1"]
-scale = Vector3(0.63, 0.63, 0.63)
+scale = Vector3(0.72, 0.72, 0.72)
 species = &"moth"
 
 [node name="ExplosionWarning" type="MeshInstance3D" parent="." index="4"]

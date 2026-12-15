@@ -6,7 +6,7 @@ func _verify() -> void:
 	await scene_changed
 	await process_frame
 	var app := current_scene
-	_click_button(app.mine_button)
+	_click_button(app.entrance.actions.mine)
 	await _wait_ticks(3)
 	var run := app.active_run as Run
 	run.set_physics_process(false)
@@ -65,7 +65,7 @@ func _verify() -> void:
 		and not app.active_run.objective.placement_refracted, "Retry has no stale combat events")
 	app._return_to_menu()
 	await process_frame
-	_click_button(app.ferry_button)
+	_click_button(app.entrance.actions.ferry)
 	await _wait_ticks(2)
 	run = app.active_run
 	run.set_physics_process(false)

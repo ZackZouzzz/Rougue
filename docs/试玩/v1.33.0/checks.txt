@@ -1,0 +1,68 @@
+headless battle_spells_smoke.gd Battle spells smoke finished with 0 failure(s).
+headless difficulty_smoke.gd Difficulty smoke finished with 0 failure(s).
+headless ios_font_smoke.gd iOS font check finished with 0 failure(s).
+headless landscape_smoke.gd Landscape smoke finished with 0 failure(s).
+headless m0_smoke.gd M0 smoke finished with 0 failure(s).
+headless m10_1_1_smoke.gd M10.1.1 smoke finished with 0 failure(s).
+headless m10_1_2_smoke.gd M10.1.2 smoke finished with 0 failure(s).
+headless m10_1_3_smoke.gd M10.1.3 smoke finished with 0 failure(s).
+headless m10_1_smoke.gd M10.1 smoke finished with 0 failure(s).
+headless m10_2_1_smoke.gd M10.2.1 smoke finished with 0 failure(s).
+headless m10_2_2_smoke.gd M10.2.2 smoke finished with 0 failure(s).
+headless m10_2_3_smoke.gd M10.2.3 smoke finished with 0 failure(s).
+headless m10_2_4_smoke.gd M10.2.4 smoke finished with 0 failure(s).
+headless m11_1_smoke.gd M11.1 smoke finished with 0 failure(s).
+headless m11_2_smoke.gd M11.2 smoke finished with 0 failure(s).
+headless m11_3_smoke.gd M11.3 smoke finished with 0 failure(s).
+headless m11_4_smoke.gd M11.4 smoke finished with 0 failure(s).
+headless m11_5_smoke.gd M11.5 smoke finished with 0 failure(s).
+headless m11_6_smoke.gd M11.6 smoke finished with 0 failure(s).
+headless m11_7_smoke.gd M11.7 smoke finished with 0 failure(s).
+headless m11_8_smoke.gd M11.8 smoke finished with 0 failure(s).
+headless m12_1_smoke.gd M12.1 smoke finished with 0 failure(s).
+headless m1_1_smoke.gd M1.1 smoke finished with 0 failure(s).
+headless m1_2_smoke.gd M1.2 smoke finished with 0 failure(s).
+headless m1_3_smoke.gd M1.3 smoke finished with 0 failure(s).
+headless m2_1_smoke.gd M2.1 smoke finished with 0 failure(s).
+headless m2_2_smoke.gd M2.2 smoke finished with 0 failure(s).
+headless m3_1_smoke.gd M3.1 smoke finished with 0 failure(s).
+headless m3_2_smoke.gd M3.2 smoke finished with 0 failure(s).
+headless m4_1_smoke.gd M4.1 smoke finished with 0 failure(s).
+headless m4_2_smoke.gd M4.2 smoke finished with 0 failure(s).
+headless m4_3_smoke.gd M4.3 smoke finished with 0 failure(s).
+headless m6_1_smoke.gd M6.1 smoke finished with 0 failure(s).
+headless m6_2_smoke.gd M6.2 smoke finished with 0 failure(s).
+headless m6_3_smoke.gd M6.3 smoke finished with 0 failure(s).
+headless m6_4_smoke.gd M6.4 smoke finished with 0 failure(s).
+headless m7_bridge_smoke.gd M7 bridge smoke finished with 0 failure(s).
+headless m7_smoke.gd M7 smoke finished with 0 failure(s).
+headless m8_1_smoke.gd M8.1 smoke finished with 0 failure(s).
+headless m8_2_smoke.gd M8.2 smoke finished with 0 failure(s).
+headless m8_3_smoke.gd M8.3 smoke finished with 0 failure(s).
+headless m8_4_smoke.gd M8.4 smoke finished with 0 failure(s).
+headless m8_5_smoke.gd M8.5 smoke finished with 0 failure(s).
+headless m8_mine_smoke.gd M8 mine smoke finished with 0 failure(s).
+headless m9_1_smoke.gd M9.1 smoke finished with 0 failure(s).
+headless m9_2_smoke.gd M9.2 smoke finished with 0 failure(s).
+headless m9_3_smoke.gd M9.3 smoke finished with 0 failure(s).
+headless m9_4_smoke.gd M9.4 smoke finished with 0 failure(s).
+headless scene_polish_smoke.gd Scene polish finished with 0 failure(s).
+headless solo_language_smoke.gd Solo language smoke finished with 0 failure(s).
+desktop windows-m12_1_smoke M12.1 smoke finished with 0 failure(s).
+desktop windows-m11_7_smoke M11.7 smoke finished with 0 failure(s).
+desktop windows-solo_language_smoke Solo language smoke finished with 0 failure(s).
+desktop android-m12_1_smoke M12.1 smoke finished with 0 failure(s).
+desktop android-m11_7_smoke M11.7 smoke finished with 0 failure(s).
+desktop android-solo_language_smoke Solo language smoke finished with 0 failure(s).
+desktop ios-m12_1_smoke M12.1 smoke finished with 0 failure(s).
+desktop ios-m11_7_smoke M11.7 smoke finished with 0 failure(s).
+desktop ios-solo_language_smoke Solo language smoke finished with 0 failure(s).
+desktop unsigned-m12_1_smoke M12.1 smoke finished with 0 failure(s).
+desktop unsigned-m11_7_smoke M11.7 smoke finished with 0 failure(s).
+desktop unsigned-solo_language_smoke Solo language smoke finished with 0 failure(s).
+desktop visual-android_touch_smoke Android touch smoke finished with 0 failure(s).
+desktop visual-m12_1_smoke M12.1 smoke finished with 0 failure(s).
+desktop wide-android_touch_smoke Android touch smoke finished with 0 failure(s).
+desktop wide-m12_1_smoke M12.1 smoke finished with 0 failure(s).
+desktop visual-bestiary_smoke Bestiary smoke finished with 0 failure(s).
+desktop visual-spell_looks_smoke Spell looks smoke finished with 0 failure(s).

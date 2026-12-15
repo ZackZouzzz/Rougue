@@ -1,0 +1,9 @@
+ROUTE overload 9413 ticks=2821 hp=0 kills=115 triggers=41 lv=8 fire_ignite@8.4,volt_shock@15.0,fusion_overload@17.3,fire_embers@23.0,fire_spread@29.7,volt@30.0,volt_field@34.3,volt_pulse@41.4
+ROUTE overload 11011 ticks=3225 hp=0 kills=135 triggers=44 lv=10 fire_ignite@7.6,volt_shock@11.4,fusion_overload@18.4,fire_embers@23.1,fire_spread@27.2,volt@30.0,volt_field@34.0,volt_pulse@38.3,legend_overload@43.6,volt_guard@50.8
+ROUTE overload 1729 ticks=2287 hp=0 kills=74 triggers=22 lv=7 fire_ignite@9.3,volt_shock@14.9,fusion_overload@19.7,fire_embers@25.9,fire_spread@29.6,fire@30.0,volt_field@34.6
+ROUTE magnet 9413 ticks=5190 hp=0 kills=180 triggers=15 lv=11 ice_chill@8.1,ice_cold@14.7,ice_freeze@18.9,volt_shock@26.4,fusion_magnet@29.6,volt@30.0,volt_field@35.3,volt_pulse@41.6,legend_magnet@46.5,volt_guard@63.5,volt_jumps@83.6
+ROUTE magnet 11011 ticks=5022 hp=0 kills=180 triggers=12 lv=11 ice_chill@8.6,ice_cold@11.4,ice_freeze@16.5,volt_shock@23.4,fusion_magnet@27.4,volt@30.0,volt_field@33.7,volt_pulse@38.7,legend_magnet@45.9,volt_guard@63.1,volt_jumps@76.4
+ROUTE magnet 1729 ticks=2313 hp=0 kills=79 triggers=7 lv=7 ice_chill@9.6,ice_cold@12.3,ice_freeze@18.2,volt_shock@25.3,fusion_magnet@29.3,ice@30.0,volt_field@34.0
+ROUTE mist 9413 ticks=7200 hp=20 kills=280 triggers=494 lv=12 fire_ignite@12.5,fire_embers@19.4,ice_chill@27.4,fire@30.0,ice_steps@31.1,fusion_mist@39.0,ice_trail@44.5,fire_spread@50.3,legend_mist@73.6,fire_chain@87.4,skip@95.0,fire_flash@101.9,fire_expand@112.3
+ROUTE mist 11011 ticks=4103 hp=0 kills=152 triggers=237 lv=9 fire_ignite@8.6,fire_embers@17.0,ice_chill@23.0,fire@30.0,ice_steps@30.1,fusion_mist@34.5,ice_trail@43.0,fire_spread@48.4,legend_mist@67.8
+ROUTE mist 1729 ticks=7200 hp=45 kills=285 triggers=544 lv=12 fire_ignite@9.3,fire_embers@15.4,ice_chill@19.6,ice_steps@28.9,fire@30.0,fusion_mist@34.6,ice_trail@42.3,fire_spread@49.2,legend_mist@69.2,fire_chain@83.8,skip@95.0,fire_flash@99.0,fire_expand@109.2

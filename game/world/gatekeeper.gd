@@ -1,5 +1,7 @@
 extends "res://game/world/charger.gd"
 
+const Lang = preload("res://game/ui/language.gd")
+
 const PHASE_SHIFT_FORCE := 6.0
 const SLAM_APPROACH := 0.6
 
@@ -64,7 +66,7 @@ func chase(target: Vector3, delta: float) -> bool:
 			begin_area_attack()
 			var point := _circle.global_position
 			area_attack_requested.emit(self, point, point, slam_radius, int(_slam.damage), 0.0)
-			attack_feedback.emit(point, slam_radius, Color("#ff7b70"), "重锤砸地")
+			attack_feedback.emit(point, slam_radius, Color("#ff7b70"), Lang.t("重锤砸地"))
 			_end_charge()
 		return false
 	if phase != Phase.PURSUE:
@@ -125,7 +127,7 @@ func _cast(skill: Dictionary, target: Vector3) -> void:
 				hostile_shot_requested.emit(position, heading, float(skill.projectileSpeed),
 					int(skill.projectileDamage), &"gatekeeper")
 			summons_requested.emit(StringName(skill.summonEnemyId), int(skill.summonCount))
-			attack_feedback.emit(position, 1.1, Color("#ba7fff"), "暗影新星")
+			attack_feedback.emit(position, 1.1, Color("#ba7fff"), Lang.t("暗影新星"))
 			_end_charge()
 
 
@@ -138,4 +140,4 @@ func _enter_phase_two() -> void:
 	_prefer_nova = true
 	begin_area_attack()
 	area_attack_requested.emit(self, position, position, slam_radius, 0, PHASE_SHIFT_FORCE)
-	attack_feedback.emit(position, slam_radius, Color("#fa475c"), "狂暴")
+	attack_feedback.emit(position, slam_radius, Color("#fa475c"), Lang.t("狂暴"))

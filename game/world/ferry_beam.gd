@@ -1,4 +1,6 @@
 extends Node3D
+
+const Lang = preload("res://game/ui/language.gd")
 ## Orange rails mark the exact lane for one strike. Only the host resolves hits.
 const Charger = preload("res://game/world/charger.gd")
 const Fx = preload("res://game/world/heroes/hero_fx.gd")
@@ -107,7 +109,7 @@ func _fire(run: Node) -> void:
 	if boss.phase in [Charger.Phase.WARNING, Charger.Phase.CHARGING] and covers(boss.position, boss.body_clearance):
 		boss.interrupt_attack()
 		interrupts += 1
-		run.combat.show_combat_ring(boss.position, 0.9, Color("#80ffed"), 0.55, "塔楼打断冲锋")
+		run.combat.show_combat_ring(boss.position, 0.9, Color("#80ffed"), 0.55, Lang.t("塔楼打断冲锋"))
 	var targets: Array = [run._player] if run.party == null else run.party.living_players()
 	for actor in targets:
 		if covers(actor.position):

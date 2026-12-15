@@ -34,7 +34,7 @@ func _verify() -> void:
 		return
 	font.allow_system_fallback = false
 	var missing := ""
-	for ch in "生命击败级暂停返回菜单灯台靠近放灯收灯阵灯推波守灯人火矢霜针残灯喘息强袭升级拾荒闪电链持续电击绕圈让追兵靠近电圈边缘引怪踩余焰燃烧传火回声术士引火索沿紫线收灯回响留薪蒸汽试用矿道荒原＋→←↑↓·0123456789%":
+	for ch in "生命击败级暂停返回菜单灯台靠近放灯收灯阵灯推波守灯人火矢霜针残灯喘息强袭升级拾荒闪电链持续电击绕圈让追兵靠近电圈边缘引怪踩余焰燃烧传火回声术士引火索沿紫线收灯回响留薪蒸汽试用矿道荒原逆流双岸契约守夜裂壳☆◆◇›＋→←↑↓·0123456789%":
 		if not font.has_char(ch.unicode_at(0)):
 			missing += ch
 	_check(missing.is_empty(), "Bundled glyphs without OS fallback, missing [%s]" % missing)
@@ -43,8 +43,16 @@ func _verify() -> void:
 	await scene_changed
 	var app := current_scene
 	await _shot("menu")
-	_check(app.start_button.get_theme_font("font") == font, "Menu font")
-	app.start_button.pressed.emit()
+	_check(app.entrance.actions.main.get_theme_font("font") == font, "Menu font")
+	var missing_menu := ""
+	for node in app.entrance.find_children("*", "Control", true, false):
+		if not (node is Label or node is Button):
+			continue
+		for ch in node.text:
+			if ch != "\n" and ch not in missing_menu and not font.has_char(ch.unicode_at(0)):
+				missing_menu += ch
+	_check(missing_menu.is_empty(), "All Chinese menu pages without system glyphs, missing [%s]" % missing_menu)
+	app.entrance.actions.main.pressed.emit()
 	await _shot("battle")
 	_check(app.touch_controls.get_theme_default_font() == font, "Touch control labels")
 	for widget in [app.health_label, app.defeated_label, app.xp_label, app.objective_label,

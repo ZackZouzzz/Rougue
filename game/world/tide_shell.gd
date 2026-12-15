@@ -1,4 +1,6 @@
 extends "res://game/world/chaser.gd"
+
+const Lang = preload("res://game/ui/language.gd")
 ## A plated salt-flat pursuer. Crossing onto the causeway breaks this wave's protection.
 const Salt = preload("res://game/world/salt_arena.gd")
 enum State { REST, WARNING, ARMORED, OPEN }
@@ -47,7 +49,7 @@ func advance_tide(salt: Salt, tick: int) -> void:
 func sync_state(value: int) -> void:
 	state = value
 	_crest.modulate = Color("#ffd187") if state == State.OPEN else Color("#90f7ff")
-	_crest.text = ["潮壳兵", "≈ 涨潮护壳", "≈ 减伤 50%", "开壳"][state]
+	_crest.text = [Lang.t("潮壳兵"), Lang.t("≈ 涨潮护壳"), Lang.t("≈ 减伤 50%"), Lang.t("开壳")][state]
 
 
 func effective_damage(damage: int) -> int:

@@ -1,5 +1,7 @@
 extends "res://game/world/landscapes/landscape.gd"
 
+const Lang = preload("res://game/ui/language.gd")
+
 const LampObjective = preload("res://game/world/lamp_objective.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const SaltFloor = preload("res://game/world/salt_floor.gdshader")
@@ -23,6 +25,7 @@ var demonstration := false
 var ticks_left := 0
 var start_tick := -1
 var first_side := NORTH
+var reverse_tide := false
 var _tick := 0
 var _preview := false
 var _objective: LampObjective
@@ -49,7 +52,7 @@ func bind_objective(objective: LampObjective) -> void:
 	_objective = objective
 	_actor = get_node_or_null("../Player")
 	for i in objective.stations.size():
-		objective.stations[i].display_name = ["西灯", "北灯", "南灯"][i]
+		objective.stations[i].display_name = [Lang.t("西灯"), Lang.t("北灯"), Lang.t("南灯")][i]
 		objective.stations[i].update_display(objective.required_ticks())
 	objective.guards_requested.connect(_start_tide)
 
@@ -60,6 +63,8 @@ func _start_tide(_point: Vector3, number: int) -> void:
 	start_tick = _tick
 	_preview = number - 1 == WEST
 	first_side = SOUTH if number - 1 == SOUTH else NORTH
+	if reverse_tide:
+		first_side = NORTH + SOUTH - first_side
 	advance(_tick)
 
 
@@ -145,7 +150,7 @@ func _ready() -> void:
 	_spray.hide()
 	for x in [-3.1, 3.9]:
 		var label := Label3D.new()
-		label.text = "盐堤 · 高地"
+		label.text = Lang.t("盐堤 · 高地")
 		label.position = Vector3(x, 0.024, 0)
 		label.rotation.x = -PI / 2
 		label.font_size = 40

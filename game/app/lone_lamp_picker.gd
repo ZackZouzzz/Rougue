@@ -1,5 +1,7 @@
 extends CenterContainer
 
+const Lang = preload("res://game/ui/language.gd")
+
 signal confirmed(branch: StringName)
 signal cancelled
 
@@ -19,7 +21,7 @@ func _ready() -> void:
 	var stack := VBoxContainer.new()
 	stack.add_theme_constant_override("separation", 12)
 	add_child(stack)
-	stack.add_child(_label("熄风矿道  ·  孤灯", 32, Color("#ffe4aa")))
+	stack.add_child(_label(Lang.t("熄风矿道  ·  孤灯"), 32, Color("#ffe4aa")))
 	_context = _label("", 17, Color("#c8deda"))
 	stack.add_child(_context)
 	var row := HBoxContainer.new()
@@ -34,7 +36,7 @@ func _ready() -> void:
 		card.toggle_mode = true
 		card.button_group = group
 		card.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		card.accessibility_name = Branch.NAMES[id]
+		card.accessibility_name = Lang.t(Branch.NAMES[id])
 		card.pressed.connect(_select.bind(index))
 		card.draw.connect(_draw_paths.bind(card, index))
 		row.add_child(card)
@@ -45,9 +47,9 @@ func _ready() -> void:
 		labels.offset_top = 96
 		labels.add_theme_constant_override("separation", 5)
 		card.add_child(labels)
-		labels.add_child(_label(Branch.NAMES[id], 23, Color(COLORS[index])))
-		labels.add_child(_label(USES[index], 16, Color("#ebf6f4")))
-		var stats := "%d 枚 × %s 伤害   穿透 %d" % [int(rule.projectileCount),
+		labels.add_child(_label(Lang.t(Branch.NAMES[id]), 23, Color(COLORS[index])))
+		labels.add_child(_label(Lang.t(USES[index]), 16, Color("#ebf6f4")))
+		var stats := Lang.t("%d 枚 × %s 伤害   穿透 %d") % [int(rule.projectileCount),
 			String.num(float(rule.baseDamage), 1), int(rule.pierce)]
 		labels.add_child(_label(stats, 15, Color("#b8cdce")))
 	_hint = _label("", 16, Color("#b9d4d1"))
@@ -68,10 +70,10 @@ func _ready() -> void:
 
 func open(branch: StringName, seed_value: int) -> void:
 	show()
-	_context.text = "单人  ·  普通难度  ·  巡夜人  ·  仅带霜针"
+	_context.text = Lang.t("单人  ·  普通难度  ·  巡夜人  ·  仅带霜针")
 	if seed_value >= 0:
-		_context.text += "     同种子 %d" % seed_value
-	cancel.text = "返回结算" if seed_value >= 0 else "返回主菜单"
+		_context.text += Lang.t("     同种子 %d") % seed_value
+	cancel.text = Lang.t("返回结算") if seed_value >= 0 else Lang.t("返回主菜单")
 	_select(maxi(0, Branch.IDS.find(branch)))
 
 
@@ -81,8 +83,8 @@ func _select(index: int) -> void:
 	cards[index].grab_focus()
 	for card in cards:
 		card.queue_redraw()
-	confirm.text = "开始挑战  ·  " + Branch.NAMES[Branch.IDS[index]]
-	_hint.text = "点亮长廊灯获得圣光折射  ·  在圈外让霜针穿过灯芯"
+	confirm.text = Lang.t("开始挑战  ·  ") + Lang.t(Branch.NAMES[Branch.IDS[index]])
+	_hint.text = Lang.t("点亮长廊灯获得圣光折射  ·  在圈外让霜针穿过灯芯")
 
 
 func _label(title: String, font_size: int, tint: Color) -> Label:

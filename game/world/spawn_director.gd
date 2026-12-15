@@ -1,5 +1,7 @@
 extends Node3D
 
+const Lang = preload("res://game/ui/language.gd")
+
 signal hostile_shot_requested(origin: Vector3, direction: Vector3, speed: float, damage: int, source: StringName)
 signal area_attack_requested(attacker: Node3D, from: Vector3, to: Vector3, radius: float, damage: int, force: float)
 signal enemy_self_defeated(entity_id: int, point: Vector3)
@@ -45,6 +47,7 @@ const WHOLE_ATTACK_VALUES := ["contactDamage", "damage", "explosionDamage", "pro
 
 @export var enabled := true
 var full_level := false
+var cap_station_guards := false
 var party_size := 1
 var arena_half_size := ARENA.HALF_SIZE
 var lit_beacons := 0
@@ -120,12 +123,13 @@ func update_wave(tick: int, just_lit: bool, tide_danger: bool) -> void:
 	_guard_quiet = maxi(0, _guard_quiet - 1)
 	if wave_rate < 1.0:
 		var remaining := maxi(60 - second if phase == 3 else 0, ceili(float(_rest_end - tick) / hz))
-		wave_hint = "喘息 %d秒" % remaining
+		wave_hint = Lang.t("喘息 %d秒") % remaining
 	elif wave_rate > 1.0:
-		wave_hint = "强袭" if phase == 2 else "增援"
+		wave_hint = Lang.t("强袭") if phase == 2 else Lang.t("增援")
 
 
-func advance(delta: float, view: Camera3D, objective: LampObjective = null, rear: Vector3 = Vector3.ZERO) -> void:
+func advance(delta: float, view: Camera3D, objective: LampObjective = null, rear: Vector3 = Vector3.ZERO,
+		station_rate := 1.0) -> void:
 	camera = view
 	var number := 0
 	var origin := rear
@@ -139,7 +143,7 @@ func advance(delta: float, view: Camera3D, objective: LampObjective = null, rear
 	if number != _charging_number:
 		_charging_number = number
 		_spawn_left = _interval(number)
-	_spawn_left -= delta * wave_rate
+	_spawn_left -= delta * wave_rate * (station_rate if number > 0 else 1.0)
 	if _spawn_left <= 0.000001:
 		_spawn_left += _interval(number)
 		_spawn_batch(number, origin)
@@ -160,14 +164,25 @@ func _interval(number: int) -> float:
 	return base * float(_settings.spawnIntervalMultiplier)
 
 
+func population_cap() -> int:
+	return int(_settings.fullCap if full_level else _settings.trialCap) + int(_settings.partyCapBonus) * (party_size - 1)
+
+
+func can_add_encounter_enemy(id: StringName) -> bool:
+	if not enabled or get_child_count() >= population_cap():
+		return false
+	if id == Config.CHARGER:
+		return int(_special_room().get(id, 1)) > 0 and _can_charge()
+	return id == Config.CHASER
+
+
 func _spawn_batch(number: int, origin: Vector3, guaranteed_elite: bool = false) -> void:
 	var batch: Array = _settings.chargingBatchSize if number > 0 else _settings.roamingBatchSize
 	var count := _rng.randi_range(int(batch[0]), int(batch[1]))
 	# Reinforce the moving pack without multiplying special rolls or shortening the rest.
 	var extra := int(_settings.surgeChasers) if number == 0 and wave_rate > 1.0 else 0
-	var cap := int(_settings.fullCap if full_level else _settings.trialCap)
-	cap += int(_settings.partyCapBonus) * (party_size - 1)
-	if guaranteed_elite and bool(_settings.guaranteedElite):
+	var cap := population_cap()
+	if guaranteed_elite and bool(_settings.guaranteedElite) and (not cap_station_guards or get_child_count() < cap):
 		var elite_point := _find_spawn_position(origin, false)
 		if not elite_point.is_finite():
 			elite_point = _edge_away_from(origin)

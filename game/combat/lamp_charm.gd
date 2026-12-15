@@ -1,10 +1,13 @@
 extends RefCounted
+
+const Lang = preload("res://game/ui/language.gd")
 ## Per wearer, evaluated by the host after movement and lamp placement.
 
 const COPPER := &"copper"
 const KNOT := &"return_knot"
-const IDS := [&"", COPPER, KNOT]
-const NAMES := ["不佩戴", "铜漏", "归途结"]
+const CENSER := &"censer"
+const IDS := [&"", COPPER, KNOT, CENSER]
+const NAMES := ["不佩戴", "铜漏", "归途结", "余烬盏"]
 const RANGE := 3.0
 const BLOCK := 8
 
@@ -85,18 +88,20 @@ func trigger(amount: int) -> void:
 
 func hint() -> String:
 	var hz := float(Engine.physics_ticks_per_second)
-	var title := "铜漏" if id == COPPER else "归途结"
+	if id == CENSER:
+		return Lang.t("余烬盏 · 守圈 3 秒留下火圈") if cooldown == 0 else Lang.t("%s · 冷却 %.1f 秒") % [Lang.t("余烬盏"), ceilf(cooldown * 10.0 / hz) / 10.0]
+	var title := Lang.t("铜漏") if id == COPPER else Lang.t("归途结")
 	if cooldown > 0:
-		return "%s · 冷却 %.1f 秒" % [title, ceilf(cooldown * 10.0 / hz) / 10.0]
+		return Lang.t("%s · 冷却 %.1f 秒") % [title, ceilf(cooldown * 10.0 / hz) / 10.0]
 	if id == COPPER:
 		if ready:
-			return "铜漏 · 下次受击减伤 8"
-		return "铜漏 · 圈内再守 %.1f 秒" % (ceilf((2.0 - inside_ticks / hz) * 10.0) / 10.0)
+			return Lang.t("铜漏 · 下次受击减伤 8")
+		return Lang.t("铜漏 · 圈内再守 %.1f 秒") % (ceilf((2.0 - inside_ticks / hz) * 10.0) / 10.0)
 	if away_ticks >= hz:
-		return "归途结 · 返阵吸取 3 米内经验"
+		return Lang.t("归途结 · 返阵吸取 3 米内经验")
 	if away_ticks > 0:
-		return "归途结 · 圈外再等 %.1f 秒" % (ceilf((1.0 - away_ticks / hz) * 10.0) / 10.0)
-	return "归途结 · 离阵 1 秒再回圈"
+		return Lang.t("归途结 · 圈外再等 %.1f 秒") % (ceilf((1.0 - away_ticks / hz) * 10.0) / 10.0)
+	return Lang.t("归途结 · 离阵 1 秒再回圈")
 
 
 func snapshot() -> Array:

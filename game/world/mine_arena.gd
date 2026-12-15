@@ -1,5 +1,7 @@
 extends "res://game/world/landscapes/landscape.gd"
 
+const Lang = preload("res://game/ui/language.gd")
+
 const LampObjective = preload("res://game/world/lamp_objective.gd")
 const SpawnDirector = preload("res://game/world/spawn_director.gd")
 const Shooter = preload("res://game/world/ranged_enemy.gd")
@@ -43,16 +45,16 @@ static func is_junction_socket(point: Vector3) -> bool:
 static func reward_gallery(progress: Progression) -> String:
 	if progress.has_projectile():
 		if progress.upgrade_stacks.has(REFRACTION):
-			return "已拥有圣光折射"
+			return Lang.t("已拥有圣光折射")
 		progress.grant_upgrade(REFRACTION)
-		return "已获得圣光折射"
+		return Lang.t("已获得圣光折射")
 	for id in [LIGHT, NOVA]:
 		var rule := Config.upgrade(id)
 		if int(progress.upgrade_stacks.get(id, 0)) < int(rule.maxStacks):
 			progress.grant_upgrade(id)
-			return "已获得%s" % rule.name
+			return Lang.t("已获得%s") % Lang.t(rule.name)
 	progress.pickup_radius += Progression.PICKUP_GAIN
-	return "已获得拾荒"
+	return Lang.t("已获得拾荒")
 
 
 func spawn_rules(difficulty: StringName) -> Dictionary:
@@ -91,7 +93,7 @@ func label_stations(objective: LampObjective) -> void:
 	_progression = get_node_or_null("../Experience") as Progression
 	objective.refracted.connect(_on_refraction)
 	for index in objective.stations.size():
-		objective.stations[index].display_name = ["长廊灯", "岔路灯", "矿穴末灯"][index]
+		objective.stations[index].display_name = [Lang.t("长廊灯"), Lang.t("岔路灯"), Lang.t("矿穴末灯")][index]
 		objective.stations[index].update_display(objective.required_ticks())
 
 

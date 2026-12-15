@@ -10,7 +10,7 @@ func _verify() -> void:
 	await scene_changed
 	await process_frame
 	var app := current_scene
-	_click_button(app.salt_button)
+	_click_button(app.entrance.actions.salt)
 	await process_frame
 	var run := app.active_run as Run
 	var obj := run.objective

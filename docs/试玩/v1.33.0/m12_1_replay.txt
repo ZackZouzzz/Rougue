@@ -1,0 +1,9 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+REPLAY 2026-11-09 { "ticks": 1800, "hp": 100, "kills": 8, "enemies_seen": 3, "cards": ["ice_chill"], "trace": "e5dc8bbbb6c6fed93be5320a0d53b87d80824da5c471a98dc1218bef4e164a97" } identical=true
+REPLAY 2026-11-16 { "ticks": 1800, "hp": 80, "kills": 51, "enemies_seen": 23, "cards": ["volt_shock", "volt_field", "volt_pulse"], "trace": "6b631473b2eb93f1e342cd1fb485fca463154b8cbb7481766f9f7710e79ebea8" } identical=true
+REPLAY 2026-11-23 { "ticks": 1800, "hp": 100, "kills": 4, "enemies_seen": 2, "cards": [], "trace": "42b3f6dca583662e0869f2e33c16a5528a4a24bd3c9bb57eada8e900d629a926" } identical=true
+REPLAY 2026-11-30 { "ticks": 1800, "hp": 100, "kills": 4, "enemies_seen": 2, "cards": ["fire_ignite"], "trace": "e1de7f16c9a95285a7827fcc650043c0d9304576164168f50320985c4ccc69d5" } identical=true
+REPLAY 2026-12-07 { "ticks": 1800, "hp": 40, "kills": 43, "enemies_seen": 27, "cards": ["volt_shock", "volt_field", "volt_pulse", "volt_guard"], "trace": "89c696834301f1be82307314b1464576533779174a287a46118bba8f4a8fa0ee" } identical=true
+REPLAY 2026-12-14 { "ticks": 1800, "hp": 64, "kills": 31, "enemies_seen": 16, "cards": ["fire_ignite", "fire_embers"], "trace": "613a95ef7db5270098c6a5a1b30af1306683b0d9637fe051f2380a5a466b0927" } identical=true
+M12.1 replay finished with 0 failure(s).

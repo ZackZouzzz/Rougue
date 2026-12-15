@@ -93,7 +93,8 @@ func _verify() -> void:
 	current_scene._return_to_menu()
 	await process_frame
 	current_scene.select_difficulty(Config.EASY)
-	_click_button(current_scene.start_button)
+	_check(current_scene.entrance.primary_action == "chapters", "Mine clear promotes chapter journey")
+	_click_button(current_scene.entrance.alt)
 	await physics_frame
 	var trial := current_scene.active_run as Run
 	_check(trial.mine == null and trial.time_limit_seconds == 180 and trial.combat.simple_mode
@@ -106,7 +107,7 @@ func _verify() -> void:
 func _open_mine(hero: StringName) -> Run:
 	var app := current_scene
 	app.menu_loadout.show_choices(app._profile, hero, &"")
-	_click_button(app.mine_button)
+	_click_button(app.entrance.actions.mine)
 	await process_frame
 	var run := app.active_run as Run
 	run._director.enabled = false
@@ -147,6 +148,8 @@ func _finish_mine(run: Run) -> bool:
 	_check(not current_scene.station_report.visible and not current_scene.objective_bar.visible
 		and current_scene.boss_hud.visible and not current_scene.boss_hud.get_global_rect().intersects(
 			current_scene.objective_label.get_parent().get_global_rect()), "Compact objective clears the boss HP bar")
+	if run.progression.fire_growth:
+		run.progression.grant_upgrade(run.progression.FireTree.ROOT)
 	run.combat.auto_cast = true
 	for tick in 5400:
 		if run.outcome != Run.Outcome.ACTIVE:

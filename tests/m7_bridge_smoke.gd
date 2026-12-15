@@ -11,6 +11,7 @@ func _verify() -> void:
 	await scene_changed
 	await process_frame
 	var run := await _open_ferry(Heroes.LAMPLIGHTER)
+	run.progression.grant_upgrade(Config.FireTree.ROOT)
 	var ferry := run.ferry
 	var shield := ferry.bridge_shield
 	var sentry := run._director.enemy_at(1)
@@ -83,7 +84,7 @@ func _verify() -> void:
 		and not replay.ferry._bridge_encounter_released, "Same-seed retry restores the intact board and one-shot trigger")
 	current_scene._return_to_menu()
 	current_scene.select_difficulty(Config.EASY)
-	_click_button(current_scene.ferry_button)
+	_click_button(current_scene.entrance.actions.ferry)
 	await process_frame
 	var easy := current_scene.active_run as Run
 	_check(not easy.ferry.bridge_shield.active and easy._director.enemy_at(1).spell_cover == null,

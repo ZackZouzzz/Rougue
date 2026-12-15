@@ -1,0 +1,9 @@
+ROUTE volt 9413 ticks=4539 hp=0 kills=96 lv=8 upg_resonance@10.6,upg_recall_nova@17.9,upg_bright_lantern@25.3,upg_resonance@30.6,upg_bright_lantern@35.0,upg_resonance@44.6,upg_bright_lantern@54.7
+ROUTE volt 11011 ticks=5245 hp=0 kills=113 lv=8 upg_chain_react@8.9,upg_resonance@13.2,upg_boomerang@26.0,upg_bright_lantern@35.5,upg_bright_lantern@39.0,upg_bright_lantern@46.2,upg_resonance@64.5
+ROUTE volt 1729 ticks=10800 hp=19 kills=270 lv=12 upg_multicast@12.4,upg_recall_nova@18.1,upg_multicast@24.8,upg_resonance@30.8,upg_boomerang@41.9,upg_multicast@47.6,upg_bright_lantern@69.7,upg_resonance@87.8,upg_refract@105.3,upg_resonance@128.5,upg_chain_react@156.9
+ROUTE ice 9413 ticks=4539 hp=0 kills=96 lv=8 upg_resonance@10.6,upg_recall_nova@17.9,upg_bright_lantern@25.3,upg_resonance@30.6,upg_bright_lantern@35.0,upg_resonance@44.6,upg_bright_lantern@54.7
+ROUTE ice 11011 ticks=5245 hp=0 kills=113 lv=8 upg_chain_react@8.9,upg_resonance@13.2,upg_boomerang@26.0,upg_bright_lantern@35.5,upg_bright_lantern@39.0,upg_bright_lantern@46.2,upg_resonance@64.5
+ROUTE ice 1729 ticks=10800 hp=19 kills=270 lv=12 upg_multicast@12.4,upg_recall_nova@18.1,upg_multicast@24.8,upg_resonance@30.8,upg_boomerang@41.9,upg_multicast@47.6,upg_bright_lantern@69.7,upg_resonance@87.8,upg_refract@105.3,upg_resonance@128.5,upg_chain_react@156.9
+ROUTE wind 9413 ticks=2003 hp=0 kills=33 lv=5 upg_resonance@14.2,upg_recall_nova@22.0,upg_bright_lantern@26.7,upg_resonance@30.6
+ROUTE wind 11011 ticks=2936 hp=0 kills=75 lv=7 upg_chain_react@13.4,upg_resonance@18.6,upg_boomerang@24.1,upg_bright_lantern@30.7,upg_bright_lantern@37.6,upg_bright_lantern@41.7
+ROUTE wind 1729 ticks=2767 hp=0 kills=67 lv=6 upg_multicast@15.9,upg_recall_nova@18.7,upg_multicast@26.6,upg_resonance@37.9,upg_boomerang@42.2

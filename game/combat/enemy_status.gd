@@ -2,6 +2,16 @@ extends RefCounted
 
 const Config = preload("res://game/content/combat_config.gd")
 
+var counted_ignite := false
+var counted_freeze := false
+var shock_ticks := 0
+var cold_ticks := 0
+var cold_hits := 0
+var trail_ready := 0
+var vortex_ready := 0
+var orbit_ready := 0
+var cyclone_ready := 0
+var crystal_ready := 0
 var chill_ticks := 0
 var burn_ticks := 0
 var blind_ticks := 0
@@ -20,6 +30,9 @@ var _chilled_speed_factor := 1.0
 var _burn_interval := 0
 var burn_damage := 0.0
 var burn_generation := 0
+var burn_layers := 1
+var melting := false
+var lava_ticks := 0
 var burn_last_tick := false
 var ember_ready := 0
 var _burn_fraction := 0.0
@@ -40,9 +53,8 @@ func consume_chill() -> bool:
 
 
 func speed_factor() -> float:
-	if frost_slow_ticks > 0:
-		return 0.85
-	return _chilled_speed_factor if chill_ticks > 0 else 1.0
+	var speed := 0.85 if frost_slow_ticks > 0 else (_chilled_speed_factor if chill_ticks > 0 else 1.0)
+	return minf(speed, 0.75) if lava_ticks > 0 else speed
 
 
 func apply_element(element: StringName, duration: int) -> Dictionary:
@@ -61,10 +73,13 @@ func apply_element(element: StringName, duration: int) -> Dictionary:
 	return {}
 
 
-func ignite(duration_ticks: int, interval_ticks: int, damage: float, generation := 0) -> void:
-	# Never downgrade lantern fire, stack burns or postpone the next tick.
+func ignite(duration_ticks: int, interval_ticks: int, damage: float, generation := 0,
+		stackable := false, melt := false) -> void:
+	# Never downgrade lantern fire or postpone the next tick.
 	if burn_ticks > 0 and damage < burn_damage:
 		return
+	burn_layers = 2 if stackable and burn_ticks > 0 else 1
+	melting = melt
 	if burn_ticks == 0:
 		_until_burn_tick = interval_ticks
 		_burn_fraction = 0.0
@@ -77,6 +92,9 @@ func ignite(duration_ticks: int, interval_ticks: int, damage: float, generation 
 func advance_tick() -> int:
 	_tick += 1
 	burn_last_tick = false
+	shock_ticks = maxi(0, shock_ticks - 1)
+	cold_ticks = maxi(0, cold_ticks - 1)
+	lava_ticks = maxi(0, lava_ticks - 1)
 	chill_ticks = maxi(0, chill_ticks - 1)
 	blind_ticks = maxi(0, blind_ticks - 1)
 	stun_ticks = maxi(0, stun_ticks - 1)
@@ -95,7 +113,7 @@ func advance_tick() -> int:
 		return 0
 	_until_burn_tick = _burn_interval
 	burn_last_tick = burn_ticks == 0
-	_burn_fraction += burn_damage
+	_burn_fraction += burn_damage * burn_layers
 	var damage := floori(_burn_fraction + 0.000001)
 	_burn_fraction -= damage
 	return damage

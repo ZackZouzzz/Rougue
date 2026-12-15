@@ -95,6 +95,13 @@ func equip(id: StringName) -> void:
 	_pose()
 
 
+func gild_cloak() -> void:
+	var dye := Fx.material(Fx.PIGMENT)
+	dye.set_shader_parameter("dye", Color(2.4, 1.25, 0.35))
+	dye.set_shader_parameter("radiance", 0.4)
+	$Cloak.material_override = dye
+
+
 func hurt(flash: bool) -> void:
 	if _flash != flash:
 		_flash = flash

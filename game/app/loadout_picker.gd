@@ -1,5 +1,7 @@
 extends VBoxContainer
 
+const Lang = preload("res://game/ui/language.gd")
+
 signal selection_changed(pick: Dictionary)
 
 const Heroes = preload("res://game/content/hero_catalog.gd")
@@ -25,11 +27,11 @@ func show_choices(profile: Profile, hero_id: StringName, secondary_spell: String
 	hero_menu.clear()
 	for hero in profile.unlocked_heroes:
 		var definition := Heroes.definition(hero)
-		var source := "初始开放" if definition.source == &"initial" else "已通关解锁"
-		hero_menu.add_item("%s · %s" % [definition.name, source])
+		var source := Lang.t("初始开放") if definition.source == &"initial" else Lang.t("已通关解锁")
+		hero_menu.add_item("%s · %s" % [Lang.t(definition.name), source])
 	if Heroes.THUNDERCALLER not in profile.unlocked_heroes:
 		var index := hero_menu.item_count
-		hero_menu.add_item("引雷师 · 通关正式关卡解锁")
+		hero_menu.add_item(Lang.t("引雷师 · 通关正式关卡解锁"))
 		hero_menu.set_item_disabled(index, true)
 	hero_menu.select(maxi(0, profile.unlocked_heroes.find(hero_id)))
 	_rebuild_secondary(secondary_spell)
@@ -56,12 +58,15 @@ func _on_hero_selected(_index: int) -> void:
 
 func _rebuild_secondary(preference: StringName) -> void:
 	var hero := _selected_hero()
-	primary_spell_label.text = "第一法术 · " + Config.spell(Heroes.definition(hero).primary_spell).name
+	primary_spell_label.text = Lang.t("第一法术 · ") + Lang.t(Config.spell(Heroes.definition(hero).primary_spell).name)
 	secondary_spell_menu.clear()
 	secondary_ids.assign([&""])
-	secondary_spell_menu.add_item("副法术 · 无")
+	var solo := Lang.t("副法术 · 无")
+	if String(hero) in _profile.watch.mastered:
+		solo = Lang.t("专精 · ") + Profile.Watch.starter_name(hero)
+	secondary_spell_menu.add_item(solo)
 	for spell in Config.spell_ids():
 		if Heroes.allows_secondary(hero, spell, _profile.frost_unlocked):
 			secondary_ids.append(spell)
-			secondary_spell_menu.add_item("副法术 · " + Config.spell(spell).name)
+			secondary_spell_menu.add_item(Lang.t("副法术 · ") + Lang.t(Config.spell(spell).name))
 	secondary_spell_menu.select(maxi(0, secondary_ids.find(preference)))

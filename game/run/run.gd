@@ -1,5 +1,7 @@
 extends Node3D
 
+const Lang = preload("res://game/ui/language.gd")
+
 enum Outcome { ACTIVE, WON, DEFEATED, TIMED_OUT }
 
 signal finished(result: Outcome)
@@ -10,7 +12,9 @@ signal lantern_pulse(event: Array)
 const GrayboxArena = preload("res://game/world/graybox_arena.gd")
 const PlayerBody = preload("res://game/world/player.gd")
 const Chaser = preload("res://game/world/chaser.gd")
+const VigilShell = preload("res://game/world/vigil_shell.gd")
 const SpawnDirector = preload("res://game/world/spawn_director.gd")
+const BeaconEmber = preload("res://game/world/beacon_ember.gd")
 const PlayerHealth = preload("res://game/combat/player_health.gd")
 const FireTrail = preload("res://game/combat/fire_trail.gd")
 const SpellCombat = preload("res://game/combat/spell_combat.gd")
@@ -50,12 +54,18 @@ const PRACTICE_SEED := 3202
 @onready var progression: Progression = $Experience
 @onready var objective: LampObjective = $LampObjective
 
+var events := preload("res://game/run/run_events.gd").new()
+const Watch = preload("res://game/run/night_watch.gd")
+var watch: Watch
 var fire_trail: FireTrail
 var arrival: Arrival
 var station_relief: Dictionary = {}
+var beacon_ember: BeaconEmber
 var elapsed_ticks := 0
+var vigil_hint_until := 0
 var defeated_count := 0
 var outcome := Outcome.ACTIVE
+var codex_settled := false
 var defeat_source: StringName = &""
 # Bounded team totals, indexed in map order. Times are combat ticks, never wall time.
 var stats := {
@@ -92,12 +102,15 @@ var short_leg: bool:
 var _boss_id := 0
 var _boss_defeated := false
 var _lamp_toggle_requested := false
+var reduced_camera_motion := false
 var _shake_left := 0.0
 
 
 func _ready() -> void:
 	if setup == null:
 		setup = RunSetup.new(level_id)
+	if setup.weekly or setup.journey or setup.watch_mode != "" or is_hosted or is_replica:
+		setup.contract = ""
 	tide_trial = setup.level_id == RunSetup.SALT_LAB
 	practice = setup.level_id == RunSetup.PRACTICE
 	if practice:
@@ -125,12 +138,16 @@ func _ready() -> void:
 	if level_id == RunSetup.WASTELAND and not setup.journey:
 		station_relief = Config.difficulty(setup.difficulty_id).get("wastelandRelief", {})
 	progression.simple_mode = simple_mode
+	progression.compact_drops = not is_hosted and not is_replica
 	if full_level:
 		progression.early_bonus = Config.difficulty(setup.difficulty_id).earlyPickupBonus
 	combat.simple_mode = simple_mode
 	progression.set_arena_bounds(_arena.half_size)
 	progression.set_starting_spell(Heroes.definition(pick.hero_id).primary_spell)
 	progression.add_starting_spell(pick.secondary_spell)
+	progression.trees_enabled = (not simple_mode and not practice and not setup.fixed_trial
+		and not setup.lone_lamp and not is_hosted and not is_replica)
+	progression.evolution_limit = 1 if setup.difficulty_id == Config.NORMAL else 2
 	if practice:
 		run_seed = PRACTICE_SEED
 		_player.position = objective.station.position
@@ -142,11 +159,28 @@ func _ready() -> void:
 		run_seed = randi()
 	setup.seed = run_seed
 	_director.set_run_seed(run_seed)
+	if (level_id == RunSetup.WASTELAND and setup.level_id == RunSetup.WASTELAND
+			and not simple_mode and not setup.journey and not setup.weekly and setup.contract.is_empty()
+			and setup.watch_mode.is_empty() and not is_hosted and not is_replica):
+		beacon_ember = get_node_or_null("BeaconEmber")
+		if beacon_ember != null:
+			beacon_ember.configure(objective, _director, run_seed)
+			stats["beacon_ember"] = beacon_ember.record
+			_director.cap_station_guards = true
+			enemy_defeated.connect(beacon_ember.on_defeat)
+	if setup.watch_mode != "":
+		watch = Watch.new()
+		watch.configure(self)
+	elif full_level and progression.trees_enabled and not setup.journey:
+		events.configure(setup.difficulty_id, run_seed)
 	progression.set_run_seed(run_seed)
+	if setup.specialized and progression.trees_enabled and pick.secondary_spell == &"":
+		for key in Watch.STARTERS[pick.hero_id]:
+			progression.grant_upgrade(key)
 	var combat_seed := int(setup.expedition.seeds[int(setup.expedition.stage)].combat) if setup.journey else run_seed
 	combat.configure(objective, progression, combat_seed, _player.hero_id)
 	if not simple_mode and not is_replica:
-		fire_trail = FireTrail.new(combat_seed)
+		fire_trail = FireTrail.new(combat_seed, progression)
 	combat.spell_cast.connect(_player.rig.cast_spell)
 	objective.set_holder(_player.rig)
 	if setup.journey:
@@ -175,6 +209,7 @@ func _ready() -> void:
 		cavern.bind_objective(objective)
 		_director.spawn_allowed = cavern.spawn_allowed
 	if ferry != null:
+		ferry.both_banks = setup.contract == RunSetup.BANKS
 		ferry.bind_objective(objective)
 		_director.spawn_allowed = ferry.spawn_allowed
 		if not is_replica:
@@ -186,6 +221,7 @@ func _ready() -> void:
 			mine.populate(_director)
 			objective.station_lit.connect(_on_mine_station_lit)
 	if salt != null:
+		salt.reverse_tide = setup.contract == RunSetup.REVERSE
 		salt.bind_objective(objective)
 		if not is_replica:
 			objective.station_lit.connect(_restore_station_health)
@@ -210,7 +246,7 @@ func _ready() -> void:
 		elif salt != null:
 			_lock_station(SaltArena.NORTH, true)
 			_lock_station(SaltArena.SOUTH, true)
-	elif level_id == RunSetup.WASTELAND and not simple_mode:
+	elif level_id == RunSetup.WASTELAND and not simple_mode and watch == null:
 		if party != null:
 			for id in party.members:
 				var member := party.members[id]
@@ -238,7 +274,7 @@ func _release_last_light(actor: PlayerBody) -> void:
 		if enemy.health > 0 and enemy.config_id not in [Config.GATEKEEPER, Config.ELITE] \
 				and actor.position.distance_squared_to(enemy.position) <= radius * radius:
 			enemy.push_away_from(actor.position, float(rule.knockbackForce))
-	combat.show_combat_ring(actor.position, radius, Color("#ffcd5c"), 0.65, "残灯 · 护身 2 秒")
+	combat.show_combat_ring(actor.position, radius, Color("#ffcd5c"), 0.65, Lang.t("残灯 · 护身 2 秒"))
 
 
 func _try_sprint(_lost: int, _source: StringName, life: PlayerHealth, actor: PlayerBody) -> void:
@@ -266,9 +302,14 @@ func _restore_expedition(trip: Dictionary, life: PlayerHealth, actor: PlayerBody
 	progress.free_upgrades = int(build.free)
 	for spell in build.spells:
 		progress._spell_levels[StringName(spell)] = int(build.spells[spell])
-	for id in build.upgrades:
-		for stack in int(build.upgrades[id]):
-			progress.grant_upgrade(StringName(id))
+	progress.restore_upgrades(build.upgrades)
+	# Existing solo camps earned their fire effects before the tree was introduced.
+	if progress.fire_growth and not build.has("rerolls"):
+		for id in [Config.FireTree.ROOT, Config.FireTree.EMBERS, Config.FireTree.SPREAD, Config.FireTree.CHAIN]:
+			progress.grant_upgrade(id)
+	progress.rerolls = int(build.get("rerolls", Config.FireTree.REROLLS))
+	progress.tracked_recipe = StringName(build.get("recipe", ""))
+	progress.skill_focus = StringName(build.get("skill_focus", build.get("fire_focus", "")))
 	if trip.branch in ["ice_shuttle", "hail"]:
 		spells.elemental.set_frost_branch(StringName(trip.branch))
 	elif trip.branch in ["core", "ember"]:
@@ -309,9 +350,20 @@ func _advance_leg() -> void:
 		combat.show_combat_ring(point, 0.8, Color("#ffc15e"), 0.8)
 
 
-func mark_elite(elite: Node3D) -> void:
+func _advance_vigil(elite: Chaser) -> void:
+	var shell := elite.get_node_or_null(^"VigilShell") as VigilShell
+	if shell == null:
+		elite.shell_target = _player
+		vigil_hint_until = elapsed_ticks + 4 * Engine.physics_ticks_per_second
+		shell = VigilShell.new()
+		elite.add_child(shell)
+		mark_elite(elite, "◆ " + Lang.t("裂壳"))
+	shell.advance(elite, elapsed_ticks)
+
+
+func mark_elite(elite: Node3D, title := "") -> void:
 	var mark := Label3D.new()
-	mark.text = "◆ 守关精英"
+	mark.text = Lang.t("◆ 守关精英") if title.is_empty() else title
 	mark.modulate = Color("#ffdc89")
 	mark.outline_size = 8
 	mark.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -321,7 +373,7 @@ func mark_elite(elite: Node3D) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if outcome != Outcome.ACTIVE or progression.offer_id != 0 or (party != null and party.waiting_for_choices()):
+	if outcome != Outcome.ACTIVE or (watch != null and watch.waiting) or progression.offer_id != 0 or (party != null and party.waiting_for_choices()):
 		return
 
 	var direction := Input.get_vector(&"move_left", &"move_right", &"move_up", &"move_down")
@@ -333,7 +385,7 @@ func _physics_process(delta: float) -> void:
 	elapsed_ticks += 1
 	health.advance_tick()
 	if health.current_health > 0:
-		_player.apply_movement(direction + touch_movement, objective, elapsed_ticks, delta)
+		_player.apply_movement(direction + touch_movement, objective, elapsed_ticks, delta, combat.elemental.skills.speed_factor())
 	if party != null:
 		party.move_remote(elapsed_ticks, delta)
 	_update_camera()
@@ -351,6 +403,8 @@ func _physics_process(delta: float) -> void:
 	if party == null:
 		objective.set_radius_bonus(float(progression.modifiers.get("lanternRadiusBonus", 0.0)))
 		objective.advance(_player.position, _lamp_toggle_requested)
+		if beacon_ember != null:
+			beacon_ember.advance(_player.position, elapsed_ticks)
 		objective.set_holder(_player.rig)
 	else:
 		party.advance_lamp(_lamp_toggle_requested)
@@ -367,7 +421,7 @@ func _physics_process(delta: float) -> void:
 		_shake()
 		if short_leg:
 			_advance_leg()
-	if full_level and not short_leg and not boss_spawned and _boss_ready():
+	if watch == null and full_level and not short_leg and not boss_spawned and _boss_ready():
 		boss_spawned = true
 		stats.boss_tick = elapsed_ticks
 		_director.enabled = false
@@ -404,11 +458,13 @@ func _physics_process(delta: float) -> void:
 						break
 	var tide_danger := salt != null and salt.phase in [SaltArena.Phase.WARNING, SaltArena.Phase.FLOOD]
 	_director.update_wave(elapsed_ticks, objective.lit_count > previous_lit_count, tide_danger)
+	if watch != null:
+		watch.advance(self)
 	var track_trail := full_level and not simple_mode
 	var rear := Vector3.ZERO
 	if track_trail and level_id == RunSetup.WASTELAND and party == null and _player.velocity.length_squared() > 0.25:
 		rear = _player.position - _player.velocity.normalized() * 8.0
-	_director.advance(delta, _camera, objective, rear)
+	_director.advance(delta, _camera, objective, rear, beacon_ember.station_rate() if beacon_ember != null else 1.0)
 	var enemies := _director.get_children()
 	if tide_trial:
 		for enemy in enemies:
@@ -435,14 +491,21 @@ func _physics_process(delta: float) -> void:
 				# Close pursuit and contact always use the real player position.
 				var follow := enemy.position.distance_squared_to(destination) > 2.25
 				enemy.navigation_waypoint = target.trail_position if follow else Vector3.INF
+				if watch != null and watch.followers.has(enemy.entity_id):
+					enemy.navigation_waypoint = watch.followers[enemy.entity_id]
 			if enemy.chase(destination, delta):
 				touching[enemy] = target
+		if enemy.config_id == Config.ELITE and setup.contract == RunSetup.VIGIL:
+			_advance_vigil(enemy)
 	if party != null:
 		combat.auto_cast = health.current_health > 0
 		party.advance_spells(delta, enemies)
 	combat.advance(delta, _player.position, enemies)
 	if fire_trail:
 		fire_trail.advance(elapsed_ticks, enemies, combat)
+		var fx := combat.elemental.skills
+		fx.fusion.advance(combat.elemental, elapsed_ticks, fire_trail.fields, fx._winds, fx._trail)
+	combat.elemental.skills.finish_tick(combat.elemental)
 	_advance_shake(delta)
 	var hostile_hits := combat.advance_hostile(delta)
 	for target in hostile_hits:
@@ -454,6 +517,8 @@ func _physics_process(delta: float) -> void:
 	_player.set_protection(health.protection_ticks if health.current_health > 0 else 0)
 	if party != null:
 		party.advance_revives()
+	if health.current_health > 0:
+		events.advance(self)
 	if setup.journey and (health.current_health <= 0 if party == null else party.living_positions().is_empty()):
 		_finish(Outcome.DEFEATED)
 	elif _boss_defeated or (objective.lit and not full_level) or (elite_wave_started and expedition_elites.is_empty()):
@@ -472,6 +537,8 @@ func _physics_process(delta: float) -> void:
 			if stats.first_card_tick < 0:
 				stats.first_card_tick = elapsed_ticks
 			upgrade_offered.emit()
+		elif watch != null:
+			watch.after_combat(self)
 
 
 func _advance_tide_trial() -> void:
@@ -494,7 +561,7 @@ func _advance_tide_trial() -> void:
 
 func _tide_guard(life: PlayerHealth, actor: PlayerBody) -> void:
 	if life.advance_tide(actor, objective, elapsed_ticks):
-		combat.show_combat_ring(actor.position, 0.66, Color("#6df8dd"), 0.45, "踏浪归来 +12")
+		combat.show_combat_ring(actor.position, 0.66, Color("#6df8dd"), 0.45, Lang.t("踏浪归来 +12"))
 	actor.show_shield(life.shield > 0)
 
 
@@ -505,14 +572,20 @@ func _setup_charm(id: int, life: PlayerHealth, actor: PlayerBody) -> void:
 func _bind_charm(choice: StringName, life: PlayerHealth, actor: PlayerBody) -> void:
 	life.charm.configure(choice, objective.stations.size())
 	life.blocked.connect(func(amount: int) -> void:
-		combat.show_combat_ring(actor.position, 0.6, Color("#ffd788"), 0.4, "铜漏 · 抵挡 %d" % amount))
+		combat.show_combat_ring(actor.position, 0.6, Color("#ffd788"), 0.4, Lang.t("铜漏 · 抵挡 %d") % amount))
 
 
 func _advance_charm(life: PlayerHealth, actor: PlayerBody) -> void:
 	if life.charm.advance(actor, objective, life.current_health > 0, elapsed_ticks):
 		var xp := progression.collect_near(actor.position, Charm.RANGE - progression.pickup_radius, true)
 		life.charm.trigger(xp)
-		combat.show_combat_ring(actor.position, Charm.RANGE, Color("#69ebcb"), 0.45, "归途结 · 经验 +%d" % xp)
+		combat.show_combat_ring(actor.position, Charm.RANGE, Color("#69ebcb"), 0.45, Lang.t("归途结 · 经验 +%d") % xp)
+
+	if (life.charm.id == Charm.CENSER and life.charm.cooldown == 0 and fire_trail
+			and life.charm.inside_ticks >= 3 * Engine.physics_ticks_per_second):
+		life.charm.trigger(1)
+		fire_trail._leave_field(objective.lamp.position, elapsed_ticks, combat)
+		combat.show_combat_ring(objective.lamp.position, 1.4, Color("#ff994f"), 0.4, Lang.t("余烬盏"))
 
 
 func _record_light(station: Node3D) -> void:
@@ -536,11 +609,11 @@ func _grant_station_relief(actor: PlayerBody, life: PlayerHealth) -> void:
 	if before * 2 <= life.max_health:
 		life.restore_health(int(station_relief.heal))
 	var gained := life.current_health - before
-	var title := "生命 +%d" % gained
+	var title := Lang.t("生命 +%d") % gained
 	if objective.lit:
 		var duration := float(station_relief.protectionSeconds)
 		life.protection_ticks = maxi(life.protection_ticks, roundi(duration * Engine.physics_ticks_per_second))
-		title = "灯台护身" if gained == 0 else "护身 · " + title
+		title = Lang.t("灯台护身") if gained == 0 else Lang.t("护身 · ") + title
 	elif gained == 0:
 		return
 	combat.show_combat_ring(actor.position, 0.8, Color("#68f5c3"), 0.55, title)
@@ -623,14 +696,15 @@ func _on_halfway_reached(point: Vector3) -> void:
 			if enemy.health > 0 and not enemy.is_queued_for_deletion() and objective.contains(enemy.position):
 				enemy.push_away_from(point, force)
 		var event := combat.show_combat_ring(point, objective.field_radius, Color("#fff3b6"), 0.45,
-			"阵灯推波", SpellCombat.LANTERN_WAVE)
+			Lang.t("阵灯推波"), SpellCombat.LANTERN_WAVE)
 		_shake()
 		lantern_pulse.emit(event)
 		return
 
 
 func _shake() -> void:
-	_shake_left = 0.1
+	if not reduced_camera_motion:
+		_shake_left = 0.1
 
 
 func _advance_shake(delta: float) -> void:
@@ -653,6 +727,8 @@ func boss_seconds() -> float:
 
 func _finish(result: Outcome) -> void:
 	outcome = result
+	if beacon_ember != null:
+		beacon_ember.close()
 	if result == Outcome.DEFEATED and party == null:
 		_player.set_downed(true)
 	finished.emit(result)
@@ -664,6 +740,10 @@ func _damage_actor(actor: Node3D, amount: int, source: StringName) -> void:
 			defeat_source = source
 		return
 	if amount <= 0 or health.current_health == 0:
+		return
+	if source != &"tide" and health.protection_ticks == 0 and combat.elemental.skills.block():
+		health.protection_ticks = roundi(0.6 * Engine.physics_ticks_per_second)
+		combat.show_combat_ring(actor.position, 1.3, Color("#77ffcf"), 0.4, Lang.t("风盾抵挡"))
 		return
 	health.take_damage(amount, source)
 	if health.current_health == 0:
@@ -729,8 +809,9 @@ func _record_enemy_death(entity_id: int, ground_position: Vector3) -> void:
 		_boss_defeated = true
 	defeated_count += 1
 	var enemy := _director.enemy_at(entity_id)
-	if fire_trail and is_instance_valid(enemy):
+	if fire_trail and is_instance_valid(enemy) and not combat.elemental.skills.fusion.resolving:
 		fire_trail.on_death(enemy)
+		combat.elemental.skills.on_death(enemy)
 	progression.drop_experience(ground_position, enemy.xp_value if is_instance_valid(enemy) else 1)
 	if is_instance_valid(enemy) and enemy.drops_relic:
 		var side := -1.0 if ground_position.x > 0.0 else 1.0
