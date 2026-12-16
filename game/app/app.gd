@@ -12,7 +12,11 @@ const RunSetup = preload("res://game/run/run_setup.gd")
 const LEVEL_SCENES := {
 	RunSetup.WASTELAND: FULL_RUN_SCENE,
 	RunSetup.FERRY: FERRY_RUN_SCENE,
+	RunSetup.CITY_LAB: preload("res://game/run/city_lab.tscn"),
+	RunSetup.SURF_LAB: preload("res://game/run/surf_lab.tscn"),
+	RunSetup.FERRY_LAB: preload("res://game/run/ferry_lab.tscn"),
 	RunSetup.MINE: MINE_RUN_SCENE,
+	RunSetup.MINE_LAB: preload("res://game/run/mine_lab.tscn"),
 	RunSetup.SALT: SALT_RUN_SCENE,
 	RunSetup.SALT_LAB: SALT_RUN_SCENE,
 	RunSetup.ECHO_FIELD: FULL_RUN_SCENE,
@@ -860,7 +864,7 @@ func _start_local(level_id: StringName) -> void:
 		# Reopen either pairing on the same map seed for a direct comparison.
 		_start_run(RunSetup.new(level_id, 10204))
 		return
-	if level_id not in [RunSetup.PRACTICE, RunSetup.SALT_LAB] and difficulty != Config.EASY:
+	if level_id not in [RunSetup.PRACTICE, RunSetup.SALT_LAB, RunSetup.MINE_LAB, RunSetup.FERRY_LAB, RunSetup.SURF_LAB, RunSetup.CITY_LAB] and difficulty != Config.EASY:
 		picks[RunSetup.HOST_ID] = selected_player()
 	_start_run(RunSetup.new(level_id, -1, picks, difficulty))
 
@@ -1368,7 +1372,7 @@ func _finish_map(result: Run.Outcome) -> void:
 	var boss_name := Lang.t("长夜司灯官") if active_run.city != null else Lang.t("守门兽")
 	match result:
 		Run.Outcome.WON:
-			_result_title = boss_name + Lang.t("已击败") if active_run.full_level else Lang.t("灯台已点亮")
+			_result_title = boss_name + Lang.t("已击败") if active_run.full_level or active_run.city_lab != null else Lang.t("灯台已点亮")
 			overlay_summary.text = Lang.t("胜利  %s\n击败  %d") % [elapsed, active_run.defeated_count]
 		Run.Outcome.TIMED_OUT:
 			_result_title = Lang.t("时间耗尽")
@@ -1421,6 +1425,13 @@ func _finish_map(result: Run.Outcome) -> void:
 			var sources := {&"tower_beam": Lang.t("塔楼射线"), &"city": Lang.t("长夜司灯官与城区机关"), &"chaser": Lang.t("噬暗魔"), &"charger": Lang.t("影袭者"), &"gatekeeper": Lang.t("守门兽"),
 				&"ranged_projectile": Lang.t("暗影射手弹体"), &"bomber": Lang.t("自爆灯蛾"), &"elite": Lang.t("精英·暗影重甲"), &"tide_shell": Lang.t("潮壳兵"), &"tide": Lang.t("盐场涨潮")}
 			overlay_summary.text += Lang.t("\n致命伤害  %s") % sources.get(active_run.defeat_source, Lang.t("怪物攻击"))
+	var lesson: Node = active_run.city_lab if active_run.city_lab != null else active_run.surf_lab
+	if lesson == null:
+		lesson = active_run.ferry_lab if active_run.ferry_lab != null else active_run.mine_lab
+	if lesson != null and active_run.setup.fixed_trial:
+		overlay_summary.text += "\n" + lesson.summary()
+		_set_view(View.RESULTS)
+		return
 	if active_run.setup.echo_trial:
 		_set_view(View.RESULTS)
 		return
@@ -1572,6 +1583,8 @@ func _update_level_hud() -> void:
 		objective_label.text = Lang.t("决战   ·   %s") % time_left
 	elif active_run.city != null:
 		objective_label.text = Lang.t("长夜灯城  %d / 2   ·   %s") % [objective.lit_count, time_left]
+	elif active_run.surf_lab != null:
+		objective_label.text = "%s  %d / 2   ·   %s" % [Lang.t("盐场返阵"), objective.lit_count, time_left]
 	elif active_run.salt != null:
 		objective_label.text = Lang.t("潮汐盐场  %d / 3   ·   %s") % [objective.lit_count, time_left]
 		var salt_parts := PackedStringArray()
@@ -1624,11 +1637,39 @@ func _update_level_hud() -> void:
 		return
 	objective_bar.visible = not boss_stage
 	guide_arrow.hide()
+	if not active_run.full_level and (active_run.ferry_lab != null or active_run.surf_lab != null):
+		var drill: Node = active_run.ferry_lab if active_run.ferry_lab != null else active_run.surf_lab
+		var pos := active_run._player.position
+		objective_hint.text = drill.progress_text()
+		ability_hint.text = drill.hint(pos, _use_touch)
+		touch_controls.set_carrying(objective.carrying)
+		var waypoint: Vector3 = drill.guide_target(pos)
+		if waypoint.is_finite() and waypoint.distance_to(pos) > 0.48:
+			_point_at(waypoint, false, true)
+		return
+	if active_run.setup.level_id == RunSetup.MINE_LAB:
+		var lab := active_run.mine_lab
+		var player := active_run._player.position
+		objective_hint.text = lab.progress_text()
+		ability_hint.text = lab.hint(player, _use_touch)
+		touch_controls.set_carrying(objective.carrying)
+		var point := lab.guide_target()
+		if point.is_finite():
+			_point_at(point, false, true)
+		return
 	if active_run.city != null:
 		_update_city_hud(percent)
 		return
 	if active_run.salt != null:
 		_update_salt_hud(percent, required)
+		var rally := active_run.surf_lab
+		if rally != null and not boss_stage and rally.rally_active():
+			var pos := active_run._player.position
+			ability_hint.text = rally.hint(pos, _use_touch)
+			guide_arrow.hide()
+			var goal := rally.guide_target(pos)
+			if goal.is_finite() and pos.distance_to(goal) > 0.48 and (active_run.salt.phase != Salt.Phase.WARNING or active_run.salt.threatens(pos)):
+				_point_at(goal, true, true)
 		if active_run.tide_trial:
 			var life := active_run.health
 			var tick := active_run.elapsed_ticks
@@ -1702,6 +1743,12 @@ func _update_level_hud() -> void:
 		objective_hint.text = objective_hint.text.replace(Lang.t("空格收灯"), Lang.t("点按「收灯」")).replace(Lang.t("空格放灯"), Lang.t("点按「放灯」"))
 		touch_controls.set_carrying(objective.carrying)
 	_update_ability_hint(required)
+	if active_run.full_level and active_run.ferry_lab != null and active_run.ferry.bridge_open:
+		var drill := active_run.ferry_lab
+		if drill._warning():
+			ability_hint.text = Lang.t("冲锋锁定 · 侧移躲红线")
+		elif drill._pad.visible:
+			ability_hint.text = Lang.t("青圈引冲锋撞挡板 · 末台 +%d%%") % drill.break_percent
 
 
 func _update_city_hud(percent: int) -> void:
@@ -1734,9 +1781,24 @@ func _update_city_hud(percent: int) -> void:
 	objective_hint.visible = ability_hint.visible
 	if not ability_hint.visible:
 		return
+	if active_run.city_lab != null and not active_run.full_level:
+		var drill := active_run.city_lab
+		var pos := active_run._player.position
+		objective_hint.text = drill.progress_text(pos)
+		ability_hint.text = drill.hint(pos, _use_touch, action_hint)
+		station_report.visible = true
+		station_report.text = drill.details()
+		if not obj.carrying and obj.aligned and not obj.charging and not obj.station.lit and not city.locked_in():
+			_point_at(obj.lamp.global_position, false)
+		return
 	if city.locked_in():
 		objective_hint.text = Lang.t("支援 · ") + city.pair_text(city.remaining)
 		ability_hint.text = action_hint if not action_hint.is_empty() else Lang.t("击败中央的长夜司灯官")
+		if active_run.city_lab != null:
+			var lab := active_run.city_lab
+			ability_hint.text = lab.hint(active_run._player.position, _use_touch, action_hint)
+			if action_hint.is_empty():
+				objective_hint.text = Lang.t("我方 %s") % lab.ally_pair()
 		if battle.interrupted:
 			ability_hint.text = Lang.t("射线命中 · 司灯官被打断")
 		if panel.size.x > 300:
@@ -1778,6 +1840,11 @@ func _update_city_hud(percent: int) -> void:
 	else:
 		objective_hint.text = "%s %d%% · %s" % [name_text, percent, Lang.t("充能中") if obj.charging else Lang.t("回阵续充")]
 		ability_hint.text = Lang.t("点亮后切断") + Lang.t(City.SUPPORT[obj.stations.find(obj.station)])
+	if active_run.city_lab != null:
+		if obj.carrying and not obj.near_station:
+			ability_hint.text = active_run.city_lab.hint(active_run._player.position, _use_touch, "")
+		elif not obj.carrying and obj.charging and preview.is_empty():
+			ability_hint.text = active_run.city_lab.hint(active_run._player.position, _use_touch, "")
 	if not action_hint.is_empty():
 		if obj.charging and preview.is_empty():
 			ability_hint.text = action_hint
@@ -1957,6 +2024,8 @@ func _update_ability_hint(required: int) -> void:
 	var actor := active_run._player
 	if active_run.beacon_ember != null:
 		var encounter_hint := active_run.beacon_ember.hint(actor.position)
+		if active_run.beacon_ember.return_to_lamp():
+			_point_at(active_run.objective.lamp.global_position, false, true)
 		if not encounter_hint.is_empty():
 			ability_hint.text = encounter_hint
 			return
@@ -2054,6 +2123,9 @@ func _update_junction_hint(required: int) -> void:
 		ability_hint.visible = not refracted
 		if not refracted:
 			ability_hint.text = Lang.t("也可在圈外等弹体穿过灯芯")
+
+	if active_run.mine_lab != null and not station.lit and inside and not refracted:
+		ability_hint.text = Lang.t("也可出圈折射 · 进度保留 · 每晶 +%d%%") % active_run.mine_lab.bonus_percent
 
 
 func _update_easy_hint(required: int) -> void:

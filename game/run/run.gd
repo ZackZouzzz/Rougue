@@ -25,7 +25,15 @@ const RunSetup = preload("res://game/run/run_setup.gd")
 const Heroes = preload("res://game/content/hero_catalog.gd")
 const Config = preload("res://game/content/combat_config.gd")
 const FerryArena = preload("res://game/world/ferry_arena.gd")
+const FerryLab = preload("res://game/world/ferry_lab.gd")
+var ferry_lab: FerryLab
+const SurfLab = preload("res://game/world/surf_lab.gd")
+var surf_lab: SurfLab
+const CityLab = preload("res://game/world/city_lab.gd")
+var city_lab: CityLab
 const MineArena = preload("res://game/world/mine_arena.gd")
+const MineLab = preload("res://game/world/mine_lab.gd")
+var mine_lab: MineLab
 const SaltArena = preload("res://game/world/salt_arena.gd")
 const CityArena = preload("res://game/world/city_arena.gd")
 const TideShell = preload("res://game/world/tide_shell.gd")
@@ -60,6 +68,7 @@ var watch: Watch
 var fire_trail: FireTrail
 var arrival: Arrival
 var station_relief: Dictionary = {}
+var encounter_rules: Dictionary = {}
 var beacon_ember: BeaconEmber
 var elapsed_ticks := 0
 var vigil_hint_until := 0
@@ -119,6 +128,10 @@ func _ready() -> void:
 		setup.difficulty_id = Config.NORMAL
 	if setup.seed >= 0:
 		run_seed = setup.seed
+	if setup.campaign_encounters and level_id == setup.level_id and not is_hosted and not is_replica:
+		encounter_rules = Config.encounter_rules(setup.difficulty_id)
+		stats["beacon_rewards"] = {"xp": 0, "healing": 0}
+		_director.cap_station_guards = true
 	var pick := setup.selection_for(local_peer_id)
 	_player.set_hero(pick.hero_id)
 	_director.arena_half_size = _arena.half_size
@@ -128,12 +141,21 @@ func _ready() -> void:
 	salt = _arena as SaltArena
 	city = _arena as CityArena
 	var level_rules := {}
-	if mine != null:
+	if level_id == RunSetup.FERRY_LAB:
+		level_rules = FerryLab.SPAWN_RULES
+	elif simple_mode and level_id == RunSetup.TRIAL and setup.level_id == RunSetup.TRIAL:
+		level_rules = Config.EASY_TRIAL
+		progression.early_bonus = level_rules.earlyPickupBonus
+	elif mine != null:
 		level_rules = mine.spawn_rules(setup.difficulty_id)
 	elif salt != null:
 		level_rules = salt.spawn_rules(setup.difficulty_id)
+		if level_id == RunSetup.SURF_LAB:
+			level_rules.merge(SurfLab.SPAWN_RULES, true)
 	elif city != null:
 		level_rules = city.spawn_rules(setup.difficulty_id)
+		if level_id == RunSetup.CITY_LAB:
+			level_rules.merge(CityLab.SPAWN_RULES, true)
 		_director.boss_scene = CityArena.BOSS_SCENE
 	_director.configure_difficulty(setup.difficulty_id, level_rules)
 	if level_id == RunSetup.WASTELAND and not setup.journey:
@@ -160,14 +182,12 @@ func _ready() -> void:
 		run_seed = randi()
 	setup.seed = run_seed
 	_director.set_run_seed(run_seed)
-	if (level_id == RunSetup.WASTELAND and setup.level_id == RunSetup.WASTELAND
-			and not simple_mode and not setup.journey and not setup.weekly and setup.contract.is_empty()
-			and setup.watch_mode.is_empty() and not is_hosted and not is_replica):
+	if level_id == RunSetup.WASTELAND and not encounter_rules.is_empty():
 		beacon_ember = get_node_or_null("BeaconEmber")
 		if beacon_ember != null:
+			beacon_ember.bonus_percent = encounter_rules.bonus
 			beacon_ember.configure(objective, _director, run_seed)
 			stats["beacon_ember"] = beacon_ember.record
-			_director.cap_station_guards = true
 			enemy_defeated.connect(beacon_ember.on_defeat)
 	if setup.watch_mode != "":
 		watch = Watch.new()
@@ -215,21 +235,42 @@ func _ready() -> void:
 		_director.spawn_allowed = ferry.spawn_allowed
 		if not is_replica:
 			ferry.populate(_director)
+			if level_id == RunSetup.FERRY_LAB or not encounter_rules.is_empty():
+				ferry_lab = FerryLab.new()
+				add_child(ferry_lab)
+				ferry_lab.configure(ferry, objective, combat, encounter_rules)
+				stats["ferry_lab"] = ferry_lab.record
 	if mine != null:
 		mine.label_stations(objective)
 		_director.spawn_allowed = mine.spawn_allowed
-		if not is_replica:
+		if setup.level_id == RunSetup.MINE_LAB or not encounter_rules.is_empty():
+			mine_lab = MineLab.new()
+			add_child(mine_lab)
+			mine_lab.configure(objective, progression, combat, encounter_rules)
+			stats["mine_lab"] = mine_lab.record
+		if setup.level_id != RunSetup.MINE_LAB and not is_replica:
 			mine.populate(_director)
 			objective.station_lit.connect(_on_mine_station_lit)
 	if salt != null:
 		salt.reverse_tide = setup.contract == RunSetup.REVERSE
 		salt.bind_objective(objective)
-		if not is_replica:
+		if level_id == RunSetup.SURF_LAB or not encounter_rules.is_empty():
+			surf_lab = SurfLab.new()
+			add_child(surf_lab)
+			surf_lab.configure(salt, objective, encounter_rules)
+			stats["surf_lab"] = surf_lab.record
+		elif not is_replica:
 			objective.station_lit.connect(_restore_station_health)
 	if city != null:
+		if level_id == RunSetup.CITY_LAB or not encounter_rules.is_empty():
+			city_lab = CityLab.new()
+			add_child(city_lab)
+			city_lab.configure(city, objective, encounter_rules)
+			stats["city_lab"] = city_lab.record
 		city.bind_objective(objective)
 		if not is_replica:
-			objective.station_lit.connect(_restore_station_health)
+			if encounter_rules.is_empty():
+				objective.station_lit.connect(_restore_station_health)
 			objective.guards_requested.connect(city.begin_district.bind(self))
 	objective.advance(_player.position, false)
 	if is_hosted:
@@ -412,6 +453,8 @@ func _physics_process(delta: float) -> void:
 	_lamp_toggle_requested = false
 	if tide_trial:
 		_advance_tide_trial()
+	elif surf_lab != null:
+		surf_lab.advance(self)
 	if not health.charm.stations.is_empty():
 		if party == null:
 			_advance_charm(health, _player)
@@ -422,7 +465,7 @@ func _physics_process(delta: float) -> void:
 		_shake()
 		if short_leg:
 			_advance_leg()
-	if watch == null and full_level and not short_leg and not boss_spawned and _boss_ready():
+	if watch == null and (full_level or city_lab != null) and not short_leg and not boss_spawned and _boss_ready():
 		boss_spawned = true
 		stats.boss_tick = elapsed_ticks
 		_director.enabled = false
@@ -439,7 +482,9 @@ func _physics_process(delta: float) -> void:
 			spawn = CavernArena.BOSS_SPAWN
 		boss = _director.add_boss(spawn)
 		_boss_id = boss.entity_id
-	if city != null:
+	if city_lab != null:
+		city_lab.advance(self)
+	elif city != null:
 		city.advance(self)
 	if ferry != null and boss_spawned:
 		ferry.beam.advance(self)
@@ -450,6 +495,8 @@ func _physics_process(delta: float) -> void:
 		elif health.current_health > 0:
 			living.append(_player.position)
 		ferry.advance_encounter(living, _director)
+		if ferry_lab != null:
+			ferry_lab.advance(self)
 		if stats.crossing_hp < 0 and ferry.first_crossing != &"":
 			stats.crossing_hp = health.current_health
 			if party != null:
@@ -461,13 +508,13 @@ func _physics_process(delta: float) -> void:
 	_director.update_wave(elapsed_ticks, objective.lit_count > previous_lit_count, tide_danger)
 	if watch != null:
 		watch.advance(self)
-	var track_trail := full_level and not simple_mode
+	var track_trail := (full_level and not simple_mode) or _director.trial_kiting
 	var rear := Vector3.ZERO
-	if track_trail and level_id == RunSetup.WASTELAND and party == null and _player.velocity.length_squared() > 0.25:
+	if track_trail and (level_id == RunSetup.WASTELAND or _director.trial_kiting) and party == null and _player.velocity.length_squared() > 0.25:
 		rear = _player.position - _player.velocity.normalized() * 8.0
 	_director.advance(delta, _camera, objective, rear, beacon_ember.station_rate() if beacon_ember != null else 1.0)
 	var enemies := _director.get_children()
-	if tide_trial:
+	if tide_trial or surf_lab != null:
 		for enemy in enemies:
 			if enemy is TideShell:
 				enemy.advance_tide(salt, elapsed_ticks)
@@ -502,6 +549,8 @@ func _physics_process(delta: float) -> void:
 		combat.auto_cast = health.current_health > 0
 		party.advance_spells(delta, enemies)
 	combat.advance(delta, _player.position, enemies)
+	if mine_lab != null:
+		mine_lab.advance(elapsed_ticks, _player.position)
 	if fire_trail:
 		fire_trail.advance(elapsed_ticks, enemies, combat)
 		var fx := combat.elemental.skills
@@ -522,6 +571,8 @@ func _physics_process(delta: float) -> void:
 		events.advance(self)
 	if setup.journey and (health.current_health <= 0 if party == null else party.living_positions().is_empty()):
 		_finish(Outcome.DEFEATED)
+	elif level_id == RunSetup.FERRY_LAB and ferry.terminal_lit():
+		_finish(Outcome.WON)
 	elif _boss_defeated or (objective.lit and not full_level) or (elite_wave_started and expedition_elites.is_empty()):
 		_finish(Outcome.WON)
 	elif (health.current_health == 0 if party == null else party.living_positions().is_empty()):
@@ -596,6 +647,9 @@ func _record_light(station: Node3D) -> void:
 	record.lit_tick = elapsed_ticks
 	if beacon_ember != null and station == beacon_ember.station:
 		beacon_ember.on_lit(_player.position, elapsed_ticks)
+	if not encounter_rules.is_empty():
+		_reward_light(station)
+		return
 	if is_replica or station_relief.is_empty():
 		return
 	if party == null:
@@ -603,6 +657,31 @@ func _record_light(station: Node3D) -> void:
 	else:
 		for member in party.members.values():
 			_grant_station_relief(member.actor, member.health)
+
+
+# _record_light is the per-station idempotency boundary, including off-circle bonuses.
+func _reward_light(station: Node3D) -> void:
+	if health.current_health <= 0:
+		return
+	var before := health.current_health
+	health.restore_health(int(encounter_rules.heal))
+	var healed := health.current_health - before
+	var xp := int(encounter_rules.xp) if objective.lit_count <= int(encounter_rules.lights) else 0
+	if xp > 0:
+		progression.grant_experience(xp, false)
+	stats.beacon_rewards.xp += xp
+	stats.beacon_rewards.healing += healed
+	var rewards := PackedStringArray()
+	if xp > 0:
+		rewards.append(Lang.t("经验 +%d") % xp)
+	if healed > 0:
+		rewards.append(Lang.t("生命 +%d") % healed)
+	if not station_relief.is_empty() and objective.lit and objective.contains(_player.position):
+		health.protection_ticks = maxi(health.protection_ticks,
+			roundi(float(station_relief.protectionSeconds) * Engine.physics_ticks_per_second))
+		rewards.append(Lang.t("灯台护身"))
+	if not rewards.is_empty():
+		combat.show_combat_ring(station.position, 1.0, Color("#68f5c3"), 0.85, " · ".join(rewards))
 
 
 func _grant_station_relief(actor: PlayerBody, life: PlayerHealth) -> void:
@@ -669,7 +748,8 @@ func _on_mine_station_lit(station: Node3D) -> void:
 	var gallery := not simple_mode and station == objective.stations[MineArena.GALLERY]
 	var title := ""
 	if party == null:
-		health.restore_health(MineArena.BEACON_HEAL)
+		if encounter_rules.is_empty():
+			health.restore_health(MineArena.BEACON_HEAL)
 		if gallery:
 			title = MineArena.reward_gallery(progression)
 	else:

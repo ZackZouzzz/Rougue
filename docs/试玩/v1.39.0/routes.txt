@@ -1,0 +1,18 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+SURF {"damage":{"chaser":33,"tide_shell":30},"hp":37,"record":{"extra_ticks":450,"holds":2,"returns":2,"shells":2,"wet_ticks":0},"route":"rally","seed":9413,"south_first":false,"ticks":2393}
+SURF {"damage":{"chaser":39,"tide_shell":36},"hp":25,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":0},"route":"bank","seed":9413,"south_first":false,"ticks":2974}
+SURF {"damage":{"chaser":9,"tide_shell":54},"hp":37,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":480},"route":"stay","seed":9413,"south_first":false,"ticks":2698}
+SURF {"damage":{"chaser":24,"tide_shell":27},"hp":49,"record":{"extra_ticks":450,"holds":2,"returns":2,"shells":2,"wet_ticks":0},"route":"rally","seed":3202,"south_first":true,"ticks":2305}
+SURF {"damage":{"chaser":54,"tide_shell":27},"hp":19,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":0},"route":"bank","seed":3202,"south_first":true,"ticks":2974}
+SURF {"damage":{"chaser":6,"tide_shell":54},"hp":40,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":480},"route":"stay","seed":3202,"south_first":true,"ticks":2699}
+SURF {"damage":{"chaser":18,"tide_shell":24},"hp":58,"record":{"extra_ticks":450,"holds":2,"returns":2,"shells":2,"wet_ticks":0},"route":"rally","seed":1729,"south_first":false,"ticks":2425}
+SURF {"damage":{"chaser":39,"tide_shell":18},"hp":43,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":0},"route":"bank","seed":1729,"south_first":false,"ticks":2974}
+SURF {"damage":{"chaser":9,"tide_shell":42},"hp":49,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":480},"route":"stay","seed":1729,"south_first":false,"ticks":2698}
+SURF {"damage":{"chaser":33,"tide_shell":24},"hp":43,"record":{"extra_ticks":450,"holds":2,"returns":2,"shells":2,"wet_ticks":0},"route":"rally","seed":8042,"south_first":true,"ticks":2410}
+SURF {"damage":{"chaser":36,"tide_shell":33},"hp":31,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":0},"route":"bank","seed":8042,"south_first":true,"ticks":2974}
+SURF {"damage":{"chaser":12,"tide_shell":54},"hp":34,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":480},"route":"stay","seed":8042,"south_first":true,"ticks":2698}
+SURF {"damage":{"chaser":21,"tide_shell":21},"hp":58,"record":{"extra_ticks":450,"holds":2,"returns":2,"shells":2,"wet_ticks":0},"route":"rally","seed":251216,"south_first":false,"ticks":2435}
+SURF {"damage":{"chaser":27,"tide_shell":18},"hp":55,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":0},"route":"bank","seed":251216,"south_first":false,"ticks":2974}
+SURF {"damage":{"chaser":6,"tide_shell":45},"hp":49,"record":{"extra_ticks":0,"holds":0,"returns":0,"shells":2,"wet_ticks":480},"route":"stay","seed":251216,"south_first":false,"ticks":2698}
+Tide rally finished with 0 failure(s).

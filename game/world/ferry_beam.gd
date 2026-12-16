@@ -49,15 +49,16 @@ func _strip(x: float, width: float, length: float, material: Material) -> MeshIn
 	return part
 
 
-func advance(run: Node) -> void:
+func advance(run: Node, drill_start: int = -1) -> void:
 	var arena = run.ferry
-	if run.simple_mode or arena.tower_cleared or not is_instance_valid(run.boss) or run.boss.health <= 0:
+	var boss_absent: bool = not is_instance_valid(run.boss) or run.boss.health <= 0
+	if run.simple_mode or arena.tower_cleared or (drill_start < 0 and boss_absent):
 		remaining = 0
 		flash = 0
 		hide()
 		return
 	var hz := Engine.physics_ticks_per_second
-	var elapsed: int = run.elapsed_ticks - run.stats.boss_tick
+	var elapsed: int = run.elapsed_ticks - (drill_start if drill_start >= 0 else run.stats.boss_tick)
 	var warn := roundi(WARNING * hz)
 	var first_lock := roundi(FIRST_SHOT * hz) - warn
 	if elapsed >= first_lock and (elapsed - first_lock) % roundi(PERIOD * hz) == 0:
@@ -106,7 +107,7 @@ func covers(point: Vector3, extra := 0.0) -> bool:
 func _fire(run: Node) -> void:
 	shots += 1
 	var boss := run.boss as Charger
-	if boss.phase in [Charger.Phase.WARNING, Charger.Phase.CHARGING] and covers(boss.position, boss.body_clearance):
+	if is_instance_valid(boss) and boss.phase in [Charger.Phase.WARNING, Charger.Phase.CHARGING] and covers(boss.position, boss.body_clearance):
 		boss.interrupt_attack()
 		interrupts += 1
 		run.combat.show_combat_ring(boss.position, 0.9, Color("#80ffed"), 0.55, Lang.t("塔楼打断冲锋"))

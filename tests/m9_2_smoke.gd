@@ -50,6 +50,8 @@ func _verify() -> void:
 	run._player.position = run.objective.lamp.position
 	await _wait_ticks(120)
 	life.protection_ticks = 0
+	_check(life.current_health == life.max_health and run.stats.beacon_rewards.healing == 16, "Beacon restores missing life once")
+	life.current_health -= 16
 	life.take_damage(5)
 	_check(charm.total == 13 and life.current_health == life.max_health - 16 and life.protection_ticks > 0,
 		"Full absorption keeps contact protection without healing")

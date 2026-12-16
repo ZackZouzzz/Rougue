@@ -6,7 +6,11 @@ const FrostBranch = preload("res://game/content/frost_branch.gd")
 const Charm = preload("res://game/combat/lamp_charm.gd")
 const WASTELAND := &"wasteland"
 const FERRY := &"ferry"
+const CITY_LAB := &"city_lab"
+const SURF_LAB := &"surf_lab"
+const FERRY_LAB := &"ferry_lab"
 const MINE := &"mine"
+const MINE_LAB := &"mine_lab"
 const SALT := &"salt"
 const SALT_LAB := &"salt_lab"
 const ECHO_FIELD := &"echo_field"
@@ -25,6 +29,8 @@ const VIGIL := "shell_vigil"
 const CONTRACTS := {REVERSE: SALT, BANKS: FERRY, VIGIL: WASTELAND}
 const CONTRACT_DIFFICULTIES := [Config.NORMAL, Config.HARD, Config.NIGHTMARE]
 const LEVEL_NAMES := {WASTELAND: "荒原灯站", FERRY: "断桥渡口", MINE: "熄风矿道",
+	MINE_LAB: "矿道折射",
+	FERRY_LAB: "渡口破阵", SURF_LAB: "盐场返阵", CITY_LAB: "决战布阵",
 	ECHO_FIELD: "荒原 · 引火索＋火矢", ECHO_MINE: "矿道 · 引火索＋火矢",
 	ECHO_FIELD_ICE: "荒原 · 引火索＋霜针", ECHO_MINE_ICE: "矿道 · 引火索＋霜针",
 	SALT: "潮汐盐场", SALT_LAB: "听潮试用", CITY: "长夜灯城", CAVERN: "烬火幽窟", TRIAL: "三分钟试玩", PRACTICE: "末段充能练习"}
@@ -35,7 +41,12 @@ var echo_trial: bool:
 		return level_id in ECHO_LEVELS
 var fixed_trial: bool:
 	get:
-		return echo_trial or level_id == SALT_LAB
+		return echo_trial or level_id in [SALT_LAB, MINE_LAB, FERRY_LAB, SURF_LAB, CITY_LAB]
+var campaign_encounters: bool:
+	get:
+		return (level_id in [WASTELAND, FERRY, MINE, SALT, CAVERN, CITY]
+			and difficulty_id in CONTRACT_DIFFICULTIES and not journey and not lone_lamp
+			and not weekly and watch_mode.is_empty() and contract.is_empty())
 var seed: int
 var difficulty_id: StringName
 var selections: Dictionary[int, Dictionary] = {}
@@ -71,6 +82,14 @@ func _init(level: StringName = TRIAL, run_seed: int = -1, players: Dictionary = 
 		var secondary := Config.FIRE if level in [ECHO_FIELD, ECHO_MINE] else Config.ICE
 		for id in players.keys() + [HOST_ID]:
 			selections[int(id)] = {"hero_id": Heroes.ECHO, "secondary_spell": secondary}
+		return
+	if level in [FERRY_LAB, SURF_LAB, CITY_LAB]:
+		difficulty_id = Config.NORMAL
+		selections[HOST_ID] = player_pick(Heroes.LAMPLIGHTER, &"")
+		return
+	if level == MINE_LAB:
+		difficulty_id = Config.NORMAL
+		selections[HOST_ID] = player_pick(Heroes.NIGHTWATCH, &"")
 		return
 	if level == SALT_LAB:
 		difficulty_id = Config.NORMAL

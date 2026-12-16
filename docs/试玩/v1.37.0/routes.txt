@@ -1,0 +1,14 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+LAB 9413 chase=true { "hits": 2, "refractions": 1, "north_tick": 160, "south_tick": 160 } placed=54 ticks=440 health=89
+LAB 9413 chase=false { "hits": 0, "refractions": 0, "north_tick": -1, "south_tick": -1 } placed=48 ticks=768 health=62
+LAB 3202 chase=false { "hits": 0, "refractions": 0, "north_tick": -1, "south_tick": -1 } placed=48 ticks=768 health=58
+LAB 3202 chase=true { "hits": 2, "refractions": 1, "north_tick": 189, "south_tick": 189 } placed=48 ticks=469 health=89
+LAB 1729 chase=false { "hits": 0, "refractions": 0, "north_tick": -1, "south_tick": -1 } placed=48 ticks=768 health=77
+LAB 1729 chase=true { "hits": 2, "refractions": 1, "north_tick": 183, "south_tick": 183 } placed=48 ticks=463 health=100
+LAB 8042 chase=false { "hits": 0, "refractions": 0, "north_tick": -1, "south_tick": -1 } placed=48 ticks=768 health=72
+LAB 8042 chase=true { "hits": 2, "refractions": 1, "north_tick": 154, "south_tick": 154 } placed=48 ticks=434 health=92
+LAB 251216 chase=false { "hits": 0, "refractions": 0, "north_tick": -1, "south_tick": -1 } placed=48 ticks=768 health=80
+LAB 251216 chase=true { "hits": 2, "refractions": 1, "north_tick": 162, "south_tick": 162 } placed=48 ticks=442 health=88
+Mine lab finished with 0 failure(s).

@@ -15,7 +15,7 @@ CASES = [name + "_smoke" for name in """
 m0 m1_1 m1_2 m1_3 m2_1 m2_2 m3_1 m3_2 m4_1 m4_2 m4_3
 m6_1 m6_2 m6_3 m6_4 m7_bridge m7 m8_mine m8_1 m8_2 m8_3 m8_4 m8_5
 m9_1 m9_2 m9_3 m9_4 m10_1 m10_1_1 m10_1_2 m10_1_3 m10_2_1 m10_2_2 m10_2_3 m10_2_4
-m11_1 m11_2 m11_3 m11_4 m11_5 m11_6 m11_7 m11_8 m12_1 m12_2
+m11_1 m11_2 m11_3 m11_4 m11_5 m11_6 m11_7 m11_8 m12_1 m12_2 m12_4 m12_5 m12_6 m12_7 m12_8
 battle_spells crystal_pickup difficulty entrance ios_font landscape menu_loadouts
 menu_navigation scene_polish solo_language android_touch beacon_ember profile_recovery expedition_ui upgrade_touch
 watch_recovery weekly_recovery contract_path map_recovery trip_recovery
@@ -79,7 +79,7 @@ def main():
         if not run("isolation", ["--script", "res://isolation.gd"], "Isolated " + user_dir):
             return 1
         for name in cases:
-            limit = "500000" if name in PLAYTHROUGHS else "20000"
+            limit = "500000" if name in PLAYTHROUGHS else ("50000" if name in ("m12_5_smoke", "m12_6_smoke", "m12_7_smoke") else "20000")
             options = ["--fixed-fps", "60", "--quit-after", limit, "--script", f"res://tests/{name}.gd"]
             if not run(name, options, "finished with 0 failure"):
                 failures.append(name)

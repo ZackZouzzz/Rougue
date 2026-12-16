@@ -90,6 +90,15 @@ func _verify_easy_battle(run: Run) -> void:
 	director.advance(1.7, run._camera, run.objective)
 	_check(director.get_child_count() == 1 and director.get_child(0).config_id == BattleConfig.CHASER,
 		"Easy opens with one regular chaser")
+	_check(director.trial_kiting and director.get_child(0).contact_damage == 6 and
+		is_equal_approx(run.progression.crystal_bonus(), 0.35), "Easy trial contact damage and first pickup")
+	var initial := director._interval(0)
+	var guards := director._interval(1)
+	director.update_wave(20 * 60, false, false)
+	_check(is_equal_approx(director._interval(0), initial * 2) and is_equal_approx(director._interval(1), guards),
+		"Pairs have twice the interval without delaying guards")
+	director.update_wave(120 * 60, false, false)
+	_check(is_equal_approx(director.wave_rate, 0.85), "Final minute eases roaming pressure")
 	for index in 35:
 		director.advance(4.0, run._camera, run.objective)
 	_check(director.get_child_count() <= 10 and director.get_children().all(func(enemy: Chaser) -> bool:

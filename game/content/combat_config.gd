@@ -10,6 +10,10 @@ const ICE := &"spell_ice"
 const VOLT := &"spell_volt"
 const WIND := &"spell_wind"
 # Trial content stays outside the unlocked spell pool and the solo save fingerprint.
+const EASY_TRIAL := {
+	"enemyDamageMultiplier": 0.60, "earlyPickupBonus": [0.35, 0.2],
+	"pairAfterSeconds": 20, "restAfterSeconds": 120, "restRate": 0.85
+}
 const FUSE := &"spell_fuse"
 const FUSE_RULE := {"id": FUSE, "name": "引火索", "attackType": "GROUND_LINE", "element": "FIRE",
 	"cooldown": 1.8, "baseDamage": 32, "statusDuration": 4.0, "range": 4.0, "width": 0.8,
@@ -85,7 +89,10 @@ static func load_data() -> void:
 		push_error("Invalid combat configuration at %s." % PATH)
 		return
 	_data = parser.data
-	_fingerprint = JSON.stringify(_data).sha256_text()
+	# Solo campaign rewards have no effect on expedition or multiplayer save compatibility.
+	var shared := _data.duplicate()
+	shared.erase("beaconEncounters")
+	_fingerprint = JSON.stringify(shared).sha256_text()
 	for row: Dictionary in _data.spells:
 		_spells[StringName(row.id)] = row
 	for row: Dictionary in _data.upgrades:
@@ -180,6 +187,13 @@ static func difficulty(id: StringName) -> Dictionary:
 	var profiles: Dictionary = _data.get("difficulties", {})
 	var profile: Dictionary = profiles.get(String(normalize_difficulty(id)), {})
 	return DIFFICULTY_DEFAULTS.merged(spawning(), true).merged(profile, true)
+
+
+static func encounter_rules(id: StringName) -> Dictionary:
+	load_data()
+	var rules: Dictionary = _data.beaconEncounters
+	return {"xp": int(rules.xpPerLight), "lights": int(rules.xpLights),
+		"bonus": int(rules.bonusPercent)}.merged(rules[String(id)])
 
 
 static func rarity_weights() -> Dictionary:

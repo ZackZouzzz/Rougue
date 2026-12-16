@@ -98,6 +98,11 @@ func _resolve_hit(enemy: Chaser, damage: int, show_number: bool = false, critica
 		enemy_died.emit(enemy.entity_id, enemy.position)
 
 
+func strike_from_tower(target: Chaser, origin: Vector3, damage: int) -> void:
+	show_lightning(origin, target.position, Color("#ffac67"))
+	_resolve_hit(target, damage, true)
+
+
 func _launch_bolt(origin: Vector3, direction: Vector3) -> void:
 	var fire := Config.spell(Config.FIRE)
 	elemental.spawn_bolt(fire, {}, float(fire.simpleDamage if simple_mode else fire.baseDamage), origin + LAUNCH_HEIGHT, direction, false)

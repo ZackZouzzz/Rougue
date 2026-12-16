@@ -1,0 +1,25 @@
+PASS APK resources, music and ZIP
+PASS android old
+PASS windows old
+PASS windows new
+PASS android new
+PASS windows m12_4_smoke
+PASS android m12_4_smoke
+PASS windows beacon_ember_smoke
+PASS android beacon_ember_smoke
+PASS windows beacon_ember_hud
+PASS android beacon_ember_hud
+PASS windows difficulty_smoke
+PASS android difficulty_smoke
+PASS windows android_touch_smoke
+PASS android android_touch_smoke
+PASS windows upgrade_touch_smoke
+PASS windows solo_language_smoke
+PASS android upgrade_touch_smoke
+PASS windows entrance_smoke
+PASS android solo_language_smoke
+PASS windows m12_3_circle
+PASS android entrance_smoke
+PASS windows light
+PASS android m12_3_circle
+PASS android light

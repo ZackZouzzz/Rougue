@@ -1,6 +1,7 @@
 extends RefCounted
 
 const Lang = preload("res://game/ui/language.gd")
+var mine_lab: Node3D
 
 const Config = preload("res://game/content/combat_config.gd")
 const FrostBranch = preload("res://game/content/frost_branch.gd")
@@ -158,7 +159,10 @@ func cast(rule: Dictionary) -> bool:
 	if kind == "SPIRAL_PROJECTILE":
 		reach = WIND_AIM_RANGE
 	var target := _nearest(_origin, reach, {}, Vector2.ZERO, kind == "CHAIN_LIGHTNING" or rule.id == Config.FUSE)
-	if target == null:
+	# Only refractable projectiles may target an empty socket. Chains still need a living target.
+	var aim_socket: bool = (mine_lab != null and (rule.id == Config.ICE or
+		(mine_lab.campaign and rule.id in [Config.FIRE, Config.WIND])) and mine_lab.can_aim(_origin, reach))
+	if target == null and not aim_socket:
 		return false
 	_owner.spell_cast.emit(StringName(rule.element))
 	if _simple_mode:
@@ -192,10 +196,10 @@ func cast(rule: Dictionary) -> bool:
 		return true
 
 	var outside := not _objective.carrying and not _objective.contains(_origin)
-	var aim := target.position
+	var aim := _objective.lamp.position if aim_socket else target.position
 	var may_refract := outside and bool(mods.get("enableLanternRefract", false))
 	var lamp_in_range := _ground_distance(_origin, _objective.lamp.position) <= reach * reach
-	if may_refract and lamp_in_range and _objective.contains(target.position):
+	if not aim_socket and may_refract and lamp_in_range and _objective.contains(target.position):
 		aim = _objective.lamp.position
 	var heading := _ground_direction(_origin, aim)
 	if heading.is_zero_approx():
@@ -315,6 +319,8 @@ func _refract(bolt: Bolt) -> void:
 		var direction := bolt._direction.rotated(Vector3.UP, TAU * index / count)
 		var fragment := spawn_bolt(bolt.rule, bolt.modifiers, damage, center + SHOT_HEIGHT, direction, false, false)
 		fragment.empower()
+		if mine_lab != null and (mine_lab.campaign or bolt.rule.id == Config.ICE):
+			mine_lab.track(fragment, center)
 
 
 func _chain(rule: Dictionary, damage: float, target: Chaser, extra_jumps: int) -> void:

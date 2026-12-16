@@ -1,5 +1,13 @@
 {
   "version": "1.4.1",
+  "beaconEncounters": {
+    "xpPerLight": 1,
+    "xpLights": 2,
+    "bonusPercent": 20,
+    "normal": {"heal": 24, "sigilCooldown": 10, "returnSeconds": 4},
+    "hard": {"heal": 18, "sigilCooldown": 11, "returnSeconds": 3.5},
+    "nightmare": {"heal": 12, "sigilCooldown": 12, "returnSeconds": 3}
+  },
   "lastLight": {
     "protectionSeconds": 2.0,
     "radius": 3.0,

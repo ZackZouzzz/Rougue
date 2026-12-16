@@ -52,7 +52,7 @@ func bind_objective(objective: LampObjective) -> void:
 	_objective = objective
 	_actor = get_node_or_null("../Player")
 	for i in objective.stations.size():
-		objective.stations[i].display_name = [Lang.t("西灯"), Lang.t("北灯"), Lang.t("南灯")][i]
+		objective.stations[i].display_name = [Lang.t("西灯"), Lang.t("北灯"), Lang.t("南灯")][basin(objective.stations[i].position)]
 		objective.stations[i].update_display(objective.required_ticks())
 	objective.guards_requested.connect(_start_tide)
 
@@ -61,8 +61,9 @@ func _start_tide(_point: Vector3, number: int) -> void:
 	if start_tick >= 0:
 		return
 	start_tick = _tick
-	_preview = number - 1 == WEST
-	first_side = SOUTH if number - 1 == SOUTH else NORTH
+	var origin := basin(_objective.stations[number - 1].position)
+	_preview = origin == WEST
+	first_side = SOUTH if origin == SOUTH else NORTH
 	if reverse_tide:
 		first_side = NORTH + SOUTH - first_side
 	advance(_tick)
@@ -104,9 +105,9 @@ func advance(tick: int) -> void:
 	else:
 		phase = Phase.FLOOD
 		ticks_left = cycle - within
-	for index: int in [NORTH, SOUTH]:
-		var station := _objective.stations[index]
-		var wet := phase == Phase.FLOOD and not demonstration and index == side
+	# Practice has no west beacon. The physical basin determines which lamps flood.
+	for station in _objective.stations:
+		var wet := phase == Phase.FLOOD and not demonstration and basin(station.position) == side
 		if station.submerged != wet:
 			station.submerged = wet
 			station.update_display(_objective.required_ticks())

@@ -69,6 +69,14 @@ func _update_timer(run: Run) -> void:
 
 
 func _instruction(run: Run) -> String:
+	if run.city_lab != null and not run.full_level:
+		return _app.objective_hint.text
+	if run.surf_lab != null and not run.full_level:
+		return run.surf_lab.progress_text()
+	if run.ferry_lab != null and not run.full_level:
+		return run.ferry_lab.progress_text()
+	if run.mine_lab != null and not run.full_level:
+		return run.mine_lab.progress_text()
 	if run.watch:
 		return _app.objective_hint.text
 	var objective := run.objective
@@ -103,6 +111,17 @@ func _instruction(run: Run) -> String:
 
 
 func _alert(run: Run) -> String:
+	if not run.full_level and (run.mine_lab != null or run.ferry_lab != null or run.surf_lab != null or run.city_lab != null):
+		return _app.ability_hint.text
+	if run.full_level and not run.boss_spawned:
+		if run.surf_lab != null and run.surf_lab.rally_active():
+			return _app.ability_hint.text
+		if run.ferry_lab != null and (run.ferry_lab._pad.visible or run.ferry_lab._warning()):
+			return _app.ability_hint.text
+		if run.mine_lab != null and run.mine_lab.visible and not run.objective.carrying and run.mine.is_junction_socket(run.objective.lamp.position):
+			return _app.ability_hint.text if _app.ability_hint.visible else ""
+		if run.city_lab != null:
+			return _app.ability_hint.text
 	if run.beacon_ember != null:
 		return run.beacon_ember.hint(run._player.position)
 	if run.watch:

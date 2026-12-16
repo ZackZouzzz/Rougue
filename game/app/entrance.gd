@@ -220,10 +220,14 @@ func _build_trials() -> void:
 
 func _build_training() -> void:
 	var training := _page("training", Lang.t("练习与试用"), Lang.t("熟悉灯阵，试用英雄和不同法术搭配。"))
-	first.training = _tile(training, "trial", Rect2(0, 182, 397, 72), Lang.t("三分钟试玩"), Lang.t("一座灯台，点亮即胜"), app._start_local.bind(Setup.TRIAL))
-	_tile(training, "practice", Rect2(0, 263, 397, 72), Lang.t("末段充能练习"), Lang.t("火矢与霜针"), app._start_local.bind(Setup.PRACTICE))
-	_tile(training, "tide", Rect2(0, 344, 397, 72), Lang.t("听潮人试用"), Lang.t("在盐场试用霜径与霜针"), app._start_local.bind(Setup.SALT_LAB))
-	_embed(app.echo_button, training, 0, 425, 397, 60)
+	first.training = _tile(training, "trial", Rect2(0, 182, 194, 72), Lang.t("三分钟试玩"), Lang.t("一座灯台，点亮即胜"), app._start_local.bind(Setup.TRIAL))
+	_tile(training, "surf_lab", Rect2(203, 182, 194, 72), Lang.t("盐场返阵"), Lang.t("守高地，退潮抢充能"), app._start_local.bind(Setup.SURF_LAB))
+	_tile(training, "practice", Rect2(0, 263, 194, 72), Lang.t("末段充能练习"), Lang.t("火矢与霜针"), app._start_local.bind(Setup.PRACTICE))
+	_tile(training, "mine_lab", Rect2(203, 263, 194, 72), Lang.t("矿道折射"), Lang.t("霜针击亮两翼晶体"), app._start_local.bind(Setup.MINE_LAB))
+	_tile(training, "tide", Rect2(0, 344, 194, 72), Lang.t("听潮人试用"), Lang.t("霜径与霜针"), app._start_local.bind(Setup.SALT_LAB))
+	_tile(training, "ferry_lab", Rect2(203, 344, 194, 72), Lang.t("渡口破阵"), Lang.t("开桥破板或撤塔渡河"), app._start_local.bind(Setup.FERRY_LAB))
+	_embed(app.echo_button, training, 0, 425, 194, 72)
+	_tile(training, "city_lab", Rect2(203, 425, 194, 72), Lang.t("决战布阵"), Lang.t("点亮两区，借阵迎战"), app._start_local.bind(Setup.CITY_LAB))
 
 
 func _build_gear() -> void:

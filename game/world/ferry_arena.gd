@@ -6,6 +6,7 @@ const LampObjective = preload("res://game/world/lamp_objective.gd")
 const LampStation = preload("res://game/world/lamp_station.gd")
 const SpawnDirector = preload("res://game/world/spawn_director.gd")
 const Shooter = preload("res://game/world/ranged_enemy.gd")
+const Charger = preload("res://game/world/charger.gd")
 const BridgeShield = preload("res://game/world/bridge_shield.gd")
 const FerryBeam = preload("res://game/world/ferry_beam.gd")
 const Crossing = preload("res://game/world/landscapes/crossing.gdshader")
@@ -44,6 +45,9 @@ var _tower_shooters: Array[Shooter] = []
 var _ford_patrol_released := false
 var _ford_patrol_count := FORD_PATROL_POSITIONS.size()
 var _bridge_encounter_released := false
+var lure_point := Vector3.INF
+var bridge_charger: Charger
+const LURE_RADIUS := 0.46
 
 
 func _ready() -> void:
@@ -134,8 +138,15 @@ func advance_encounter(positions: Array[Vector3], director: SpawnDirector) -> vo
 				director.add_chaser(spawn)
 		if (bridge_open and bridge_shield.active and not _bridge_encounter_released
 				and absf(point.x) <= RIVER_HALF_WIDTH and absf(point.z - BRIDGE_Z) <= 0.6):
+			if lure_point.is_finite() and (point.distance_to(lure_point) > LURE_RADIUS
+					or not director.has_encounter_room(Config.CHARGER)):
+				continue
 			_bridge_encounter_released = true
-			director.add_enemy(Config.CHARGER, BRIDGE_CHARGER)
+			bridge_charger = director.add_enemy(Config.CHARGER, BRIDGE_CHARGER) as Charger
+
+
+func cancel_ford_patrol() -> void:
+	_ford_patrol_released = true
 
 
 func sync_objective() -> void:

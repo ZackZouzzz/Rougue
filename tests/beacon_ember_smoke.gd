@@ -198,6 +198,33 @@ func intercept() -> void:
 	run.free()
 
 
+func pursuit_return() -> void:
+	var run := start(S.new(S.WASTELAND, SEED))
+	enter(run, 0)
+	var event := run.beacon_ember
+	var lamp := run.objective.lamp.position
+	var guide := run._director.enemy_at(event.carrier_id)
+	guide.move_speed = 0
+	guide.position = lamp + Vector3.RIGHT * 4.2
+	run._player.position = lamp + Vector3.RIGHT * 3.1
+	step(run)
+	run.combat._resolve_hit(guide, 999)
+	run._player.position = lamp + Vector3.RIGHT * 2.95
+	step(run)
+	check(not event.collected, "No extended pickup from inside")
+	run._player.position = lamp + Vector3.RIGHT * 3.1
+	step(run)
+	check(event.collected and event.return_to_lamp(), "Close pursuit collects at 1.1m and points home")
+	var saved := event._respite_left
+	for tick in 30:
+		step(run)
+	check(saved > 0 and saved == event._respite_left, "Walking back preserves the respite")
+	run._player.position = lamp
+	step(run)
+	check(not event.return_to_lamp() and event._respite_left == saved - 1, "Charging spends the respite")
+	run.free()
+
+
 func ring_history() -> void:
 	var run := start(S.new(S.WASTELAND, SEED))
 	enter(run, 0)
@@ -299,6 +326,7 @@ func _verify() -> void:
 		run.free()
 	cap_and_switch()
 	intercept()
+	pursuit_return()
 	ring_history()
 	terminal_bonus()
 	pincer()

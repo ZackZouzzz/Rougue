@@ -68,6 +68,8 @@ var boss_scene: PackedScene = BOSS_SCENE
 var _first_surges: Dictionary[int, bool] = {}
 var wave_rate := 1.0
 var wave_hint := ""
+var trial_kiting := false
+var _paired := false
 var _rest_end := 0
 var _guard_quiet := 0
 var _crowd: ChaserBatch
@@ -86,6 +88,8 @@ func configure_difficulty(id: StringName, level_rules: Dictionary = {}) -> void:
 		return
 	difficulty_id = normalized
 	_level_rules = level_rules
+	trial_kiting = normalized == Config.EASY and not full_level and level_rules == Config.EASY_TRIAL
+	_paired = false
 	_settings = Config.difficulty(difficulty_id).merged(_level_rules, true)
 	_enemy_rules.clear()
 	_pools.clear()
@@ -107,6 +111,12 @@ func set_run_seed(value: int) -> void:
 func update_wave(tick: int, just_lit: bool, tide_danger: bool) -> void:
 	wave_rate = 1.0
 	wave_hint = ""
+	if trial_kiting:
+		var seconds := float(tick) / Engine.physics_ticks_per_second
+		_paired = seconds >= float(_settings.pairAfterSeconds)
+		if seconds >= float(_settings.restAfterSeconds):
+			wave_rate = float(_settings.restRate)
+		return
 	var rates: Array = _settings.waveRates
 	if not enabled or not full_level or rates.is_empty():
 		return
@@ -143,7 +153,8 @@ func advance(delta: float, view: Camera3D, objective: LampObjective = null, rear
 	if number != _charging_number:
 		_charging_number = number
 		_spawn_left = _interval(number)
-	_spawn_left -= delta * wave_rate * (station_rate if number > 0 else 1.0)
+	var pace := 1.0 if trial_kiting and number > 0 else wave_rate
+	_spawn_left -= delta * pace * (station_rate if number > 0 else 1.0)
 	if _spawn_left <= 0.000001:
 		_spawn_left += _interval(number)
 		_spawn_batch(number, origin)
@@ -161,6 +172,8 @@ func add_station_guards(point: Vector3, station_number: int) -> void:
 
 func _interval(number: int) -> float:
 	var base := float(_settings.chargingInterval if number > 0 else _settings.roamingInterval)
+	if _paired and number == 0:
+		base *= 2.0
 	return base * float(_settings.spawnIntervalMultiplier)
 
 
@@ -169,7 +182,11 @@ func population_cap() -> int:
 
 
 func can_add_encounter_enemy(id: StringName) -> bool:
-	if not enabled or get_child_count() >= population_cap():
+	return enabled and has_encounter_room(id)
+
+
+func has_encounter_room(id: StringName) -> bool:
+	if get_child_count() >= population_cap():
 		return false
 	if id == Config.CHARGER:
 		return int(_special_room().get(id, 1)) > 0 and _can_charge()
@@ -179,6 +196,8 @@ func can_add_encounter_enemy(id: StringName) -> bool:
 func _spawn_batch(number: int, origin: Vector3, guaranteed_elite: bool = false) -> void:
 	var batch: Array = _settings.chargingBatchSize if number > 0 else _settings.roamingBatchSize
 	var count := _rng.randi_range(int(batch[0]), int(batch[1]))
+	if number == 0 and _paired:
+		count = 2
 	# Reinforce the moving pack without multiplying special rolls or shortening the rest.
 	var extra := int(_settings.surgeChasers) if number == 0 and wave_rate > 1.0 else 0
 	var cap := population_cap()
@@ -191,7 +210,8 @@ func _spawn_batch(number: int, origin: Vector3, guaranteed_elite: bool = false) 
 	var room := _special_room()
 	for index in mini(count + extra, maxi(0, cap - get_child_count())):
 		# One roaming scout can still flank. The rest prefer the off-screen rear.
-		var point := _find_spawn_position(Vector3.ZERO if number == 0 and index == 0 else origin, false)
+		var scout := number == 0 and index == 0 and (not trial_kiting or _paired)
+		var point := _find_spawn_position(Vector3.ZERO if scout else origin, false)
 		if not point.is_finite():
 			return
 		if index >= count:

@@ -32,6 +32,12 @@ func _screen(tag: String) -> void:
 	_check(width <= action.size.x, "Clipped progress " + tag)
 	if tag.ends_with("-impact") or tag.ends_with("-return"):
 		_check(action.text.contains("(+20%)"), "Missing gain " + tag)
+	if tag.ends_with("-guide"):
+		_check(warning.text.contains("+20%"), "Explain the reward before leaving the circle")
+	if tag.ends_with("-return"):
+		_check(current_scene.guide_arrow.is_visible_in_tree(), "Missing return arrow " + tag)
+	if tag.ends_with("-impact"):
+		_check(not current_scene.guide_arrow.visible, "Avoid steering into the warning " + tag)
 	_check(warning.is_visible_in_tree() and root.get_visible_rect().encloses(warning.get_global_rect()), "Missing " + tag)
 	_check(warning.get_line_count() <= 2, "Wrapped " + tag)
 	if Lang.english:

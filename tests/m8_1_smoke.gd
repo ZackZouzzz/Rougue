@@ -43,8 +43,8 @@ func _verify() -> void:
 		_click_button(app.upgrade_cards[0])
 		await process_frame
 		await process_frame
-	_check(not paused and run.progression.level == 3 and run.progression.experience == 0,
-		"Both lightning-only rounds complete and resume")
+	_check(not paused and run.progression.level == 3 and run.progression.experience == 1,
+		"Both lightning rounds resume with the gallery XP carried over")
 	print("M8.1 smoke finished with %d failure(s)." % _failures)
 	quit(1 if _failures else 0)
 

@@ -111,8 +111,8 @@ func _verify_route(run: Run, route: Array) -> bool:
 	if not await _cross(run, Ferry.BRIDGE_Z if bridge else Ferry.FORD_Z):
 		return false
 	if not bridge:
-		_check(ferry._ford_patrol_released and not patrol_started,
-			"Approaching the ford releases the pursuit encounter even after tower withdrawal")
+		_check(patrol_started and ferry._ford_patrol_released and ferry.tower_cleared,
+			"Tower withdrawal cancels the pending patrol before crossing")
 	if not await _light(run, objective.stations[Ferry.TERMINAL]):
 		return false
 	_check(run.boss_spawned and is_instance_valid(run.boss) and objective.lit_count == route.size() + 1

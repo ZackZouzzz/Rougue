@@ -14,9 +14,11 @@ const Lang = preload("res://game/ui/language.gd")
 @export_range(0.1, 10.0) var respite_seconds := 3.0
 @export_range(0.0, 1.0) var reinforcement_rate := 0.35
 @export_range(0.2, 2.0) var pickup_radius := 0.72
+@export_range(0.2, 2.0) var pursuit_pickup_radius := 1.4
 @export_range(0.4, 1.5) var pincer_warning_seconds := 0.8
 @export_range(0.5, 3.0) var intercept_radius := 2.4
 @export_range(1, 4) var intercept_multiplier := 4
+@export_range(1, 6) var hard_intercept_multiplier := 5
 
 var station: Station
 var carrier_id := 0
@@ -61,12 +63,17 @@ func advance(player: Vector3, tick: int) -> void:
 	if station.lit:
 		close()
 		return
-	_respite_left = maxi(0, _respite_left - 1)
+	# Save the respite during the walk back. Recalling or switching still runs down the timer.
+	if _objective.charging or not _objective.aligned or _objective.station != station:
+		_respite_left = maxi(0, _respite_left - 1)
 	var required := _objective.required_ticks()
 	if carrier_id > 0 and not collected and ember == null:
 		_update_intercept(player, tick)
 	_track_ring(player, tick)
-	if ember != null and player.distance_squared_to(ember.position) <= pickup_radius * pickup_radius:
+	var radius := pickup_radius
+	if _outside and _objective.station == station and _objective.aligned and record.intercept >= 0:
+		radius = maxf(radius, pursuit_pickup_radius)
+	if ember != null and player.distance_squared_to(ember.position) <= radius * radius:
 		collected = true
 		record.pickup = tick
 		ember.hide()
@@ -113,6 +120,16 @@ func station_rate() -> float:
 	return reinforcement_rate if _respite_left > 0 and station == _objective.station else 1.0
 
 
+func return_to_lamp() -> bool:
+	return (not _closed and collected and _objective.station == station
+		and _objective.aligned and not _objective.charging and not _danger())
+
+
+func _danger() -> bool:
+	var impact := _director.enemy_at(impact_id) as Charger
+	return not _pincer.is_empty() or (impact != null and impact.phase in [Charger.Phase.WARNING, Charger.Phase.CHARGING])
+
+
 # A short pursuit opens the guide's guard. Keep spell targeting and reaction status independent.
 func _update_intercept(player: Vector3, tick: int) -> void:
 	var carrier := _director.enemy_at(carrier_id)
@@ -120,7 +137,9 @@ func _update_intercept(player: Vector3, tick: int) -> void:
 		return
 	var close_by := player.distance_squared_to(carrier.position) <= intercept_radius * intercept_radius
 	var outside := _objective.station == station and _objective.aligned and not _objective.contains(player)
-	var multiplier := intercept_multiplier if close_by and outside else 1
+	# Hard's 81 HP guide otherwise survives an exposed 18-damage opening bolt.
+	var exposed := hard_intercept_multiplier if _director.difficulty_id == Config.HARD else intercept_multiplier
+	var multiplier := exposed if close_by and outside else 1
 	if carrier.intercept_multiplier == multiplier:
 		return
 	carrier.intercept_multiplier = multiplier
@@ -285,10 +304,10 @@ func hint(player: Vector3) -> String:
 			if not _objective.aligned or _objective.station != station:
 				return Lang.t("原灯台充能 +%d%%") % bonus_percent
 			if not _objective.charging:
-				return Lang.t("%s 返阵 · 增援减缓") % _arrow(player, _objective.lamp.position)
-			return Lang.t("增援减缓")
+				return Lang.t("%s 返阵续充 · 增援减缓") % _arrow(player, _objective.lamp.position)
+			return Lang.t("增援减缓 · 剩 %d 秒") % ceili(float(_respite_left) / Engine.physics_ticks_per_second)
 		if not _objective.charging and not _objective.carrying and _objective.station == station:
-			return Lang.t("%s 返阵续充") % _arrow(player, station.position)
+			return Lang.t("%s 返阵续充") % _arrow(player, _objective.lamp.position)
 	elif ember != null and _objective.station == station and _objective.aligned:
 		return Lang.t("%s 拾取余烬 · 充能 +%d%%") % [_arrow(player, ember.position), bonus_percent]
 	else:
@@ -298,7 +317,7 @@ func hint(player: Vector3) -> String:
 			if carrier.intercept_multiplier > 1:
 				return Lang.t("%s 引灯者破绽 · 伤害 ×%d") % [arrow, carrier.intercept_multiplier]
 			if _objective.station == station and _objective.aligned:
-				return Lang.t("%s 引灯者 · 守阵或离圈近攻") % arrow
+				return Lang.t("%s 守阵或离圈追击 · 余烬 +%d%%") % [arrow, bonus_percent]
 	return ""
 
 

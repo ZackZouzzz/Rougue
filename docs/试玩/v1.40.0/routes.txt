@@ -1,0 +1,27 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+CITY {"damage":{"chaser":16,"city":28},"hp":82,"preview":[2,3],"record":{"allies":[0,1],"start":1090,"uses":[4,3,0,0]},"result":"WON","route":[0,1],"seed":9413,"seen":[2,3],"ticks":3679}
+CITY {"damage":{"chaser":12,"city":42,"elite":21},"hp":86,"preview":[0,1],"record":{"allies":[2,3],"start":1059,"uses":[0,0,4,4]},"result":"WON","route":[2,3],"seed":9413,"seen":[0,1],"ticks":3854}
+CITY {"damage":{"chaser":20,"city":42,"elite":7},"hp":49,"preview":[1,3],"record":{"allies":[0,2],"start":941,"uses":[7,0,7,0]},"result":"WON","route":[0,2],"seed":9413,"seen":[1,3],"ticks":4954}
+CITY {"damage":{"chaser":12,"city":28},"hp":100,"preview":[1,2],"record":{"allies":[0,3],"start":1130,"uses":[6,0,0,1]},"result":"WON","route":[0,3],"seed":9413,"seen":[1,2],"ticks":4825}
+CITY {"damage":{"chaser":16,"city":70,"elite":7},"hp":28,"preview":[0,3],"record":{"allies":[1,2],"start":1130,"uses":[0,5,4,0]},"result":"WON","route":[1,2],"seed":9413,"seen":[0,3],"ticks":4043}
+CITY {"damage":{"chaser":12,"city":98},"hp":72,"preview":[0,2],"record":{"allies":[1,3],"start":964,"uses":[0,4,0,3]},"result":"WON","route":[1,3],"seed":9413,"seen":[0,2],"ticks":3451}
+City tactics finished with 0 failure(s).
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+CITY {"damage":{"chaser":4,"city":42},"hp":74,"preview":[2,3],"record":{"allies":[0,1],"start":1090,"uses":[3,3,0,0]},"result":"WON","route":[0,1],"seed":1729,"seen":[2,3],"ticks":3062}
+CITY {"damage":{"chaser":20,"city":42,"elite":7},"hp":100,"preview":[0,1],"record":{"allies":[2,3],"start":1059,"uses":[0,0,3,4]},"result":"WON","route":[2,3],"seed":1729,"seen":[0,1],"ticks":3101}
+CITY {"damage":{"chaser":16,"city":14,"elite":7},"hp":85,"preview":[1,3],"record":{"allies":[0,2],"start":943,"uses":[5,0,5,0]},"result":"WON","route":[0,2],"seed":1729,"seen":[1,3],"ticks":4165}
+CITY {"damage":{"chaser":24,"city":14},"hp":100,"preview":[1,2],"record":{"allies":[0,3],"start":1130,"uses":[4,0,0,1]},"result":"WON","route":[0,3],"seed":1729,"seen":[1,2],"ticks":3726}
+CITY {"damage":{"chaser":12,"city":70,"elite":14},"hp":25,"preview":[0,3],"record":{"allies":[1,2],"start":1130,"uses":[0,4,3,0]},"result":"WON","route":[1,2],"seed":1729,"seen":[0,3],"ticks":3410}
+CITY {"damage":{"chaser":12,"city":70},"hp":80,"preview":[0,2],"record":{"allies":[1,3],"start":964,"uses":[0,3,0,2]},"result":"WON","route":[1,3],"seed":1729,"seen":[0,2],"ticks":2838}
+City tactics finished with 0 failure(s).
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+CITY {"damage":{"chaser":12,"city":28},"hp":86,"preview":[2,3],"record":{"allies":[0,1],"start":1090,"uses":[4,4,0,0]},"result":"WON","route":[0,1],"seed":3202,"seen":[2,3],"ticks":3695}
+CITY {"damage":{"chaser":16,"city":28,"elite":14},"hp":100,"preview":[0,1],"record":{"allies":[2,3],"start":1059,"uses":[0,0,4,3]},"result":"WON","route":[2,3],"seed":3202,"seen":[0,1],"ticks":3720}
+CITY {"damage":{"chaser":20,"city":56,"elite":7},"hp":35,"preview":[1,3],"record":{"allies":[0,2],"start":945,"uses":[8,0,8,0]},"result":"WON","route":[0,2],"seed":3202,"seen":[1,3],"ticks":5961}
+CITY {"damage":{"chaser":24,"city":28},"hp":100,"preview":[1,2],"record":{"allies":[0,3],"start":1130,"uses":[6,0,0,1]},"result":"WON","route":[0,3],"seed":3202,"seen":[1,2],"ticks":4824}
+CITY {"damage":{"chaser":12,"city":70,"elite":14},"hp":25,"preview":[0,3],"record":{"allies":[1,2],"start":1130,"uses":[0,5,4,0]},"result":"WON","route":[1,2],"seed":3202,"seen":[0,3],"ticks":4043}
+CITY {"damage":{"chaser":16,"city":84},"hp":72,"preview":[0,2],"record":{"allies":[1,3],"start":964,"uses":[0,4,0,3]},"result":"WON","route":[1,3],"seed":3202,"seen":[0,2],"ticks":3451}
+City tactics finished with 0 failure(s).

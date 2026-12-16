@@ -47,13 +47,13 @@ func _verify() -> void:
 		var run := _start(mode)
 		run.health.current_health = 50
 		_light(run)
-		_check(run.health.current_health == (60 if mode == Config.HARD else 56)
+		_check(run.health.current_health == (68 if mode == Config.HARD else 62)
 			and run.health.protection_ticks == 0, "Half HP earns a heal but no early protection")
 		run.free()
 		run = _start(mode)
 		run.health.current_health = 35
 		var ticks := 75 if mode == Config.HARD else 60
-		var expected := 45 if mode == Config.HARD else 41
+		var expected := 53 if mode == Config.HARD else 47
 		_light(run, true)
 		_check(run.objective.lit_count == 3 and run.boss_spawned and run.health.current_health == expected
 			and run.health.protection_ticks == ticks, "Last beacon %s spawns boss and grants relief" % mode)
@@ -78,8 +78,8 @@ func _verify() -> void:
 		var run := _start(mode, 1, mode == Config.HARD)
 		run.health.current_health = 50
 		_light(run, mode != Config.HARD)
-		_check(run.health.current_health == 50 and run.health.protection_ticks == 0,
-			"No relief outside high difficulty full wasteland %s" % mode)
+		_check(run.health.current_health == (74 if mode == Config.NORMAL else 50) and run.health.protection_ticks == 0,
+			"Regular campaign heal only, no protection outside high difficulty wasteland %s" % mode)
 		run.free()
 	var host := _start(Config.HARD, 4)
 	var inside := host.party.members[2]

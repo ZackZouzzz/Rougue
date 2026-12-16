@@ -164,10 +164,11 @@ func collect_near(player_position: Vector3, radius_bonus: float = 0.0, xp_only :
 	return collected
 
 
-func grant_experience(amount: int) -> void:
+func grant_experience(amount: int, pickup := true) -> void:
 	experience += amount
 	experience_changed.emit()
-	experience_gained.emit(amount)
+	if pickup:
+		experience_gained.emit(amount)
 
 
 func grant_relics(amount: int) -> void:

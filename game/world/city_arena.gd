@@ -15,6 +15,7 @@ const HEAL := 24
 
 var battle := Battle.new()
 var remaining: Array[int] = []
+var friendly_labels: Array[String] = []
 var _objective: Objective
 var _floor := ShaderMaterial.new()
 var _labels: Array[Label3D] = []
@@ -78,7 +79,13 @@ func _sync_route() -> void:
 		station.extinguished = station.locked
 		station.update_display(_objective.required_ticks())
 		_labels[i].text = Lang.t("已切断") if station.lit else Lang.t(SUPPORT[i])
-		_labels[i].modulate = Color("#71ffd0") if station.lit else Color(COLORS[i])
+		if not friendly_labels.is_empty():
+			var ally := friendly_labels[i]
+			if station.lit:
+				_labels[i].text = ally if not locked_in() else ""
+			elif not locked_in():
+				_labels[i].text += " → " + ally
+		_labels[i].modulate = Color("#71ffd0") if station.lit else Color(COLORS[i]).lightened(0.0 if friendly_labels.is_empty() else 0.35)
 	_floor.set_shader_parameter("links", active)
 
 

@@ -1,0 +1,17 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://game/run/salt_run.tscn" id="1_salt"]
+
+[node name="Run" instance=ExtResource("1_salt")]
+level_id = &"surf_lab"
+time_limit_seconds = 120
+
+[node name="Arena" parent="." index="2"]
+spawn_marker_position = Vector3(1.1, 0, 0)
+
+[node name="Player" parent="." index="3"]
+position = Vector3(1.1, 0, 0)
+
+[node name="LampObjective" parent="." index="8"]
+charge_seconds = 15.0
+station_positions = PackedVector3Array(1.1, 0, -4.7, 1.1, 0, 4.7)
