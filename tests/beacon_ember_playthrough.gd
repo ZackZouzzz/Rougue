@@ -5,6 +5,7 @@ const S = Run.RunSetup
 const FULL = preload("res://game/run/full_run.tscn")
 var failures := 0
 var secondary := S.Config.ICE if OS.get_environment("ROUGUE_EMBER_ICE") == "1" else &""
+var difficulty := S.Config.normalize_difficulty(StringName(OS.get_environment("ROUGUE_EMBER_DIFFICULTY")))
 
 
 func _initialize() -> void:
@@ -14,7 +15,7 @@ func _initialize() -> void:
 func _route(seed_id: int, index: int, chase: bool) -> Dictionary:
 	var run := FULL.instantiate() as Run
 	var pick := S.player_pick(S.Heroes.LAMPLIGHTER, secondary)
-	run.setup = S.new(S.WASTELAND, seed_id, {S.HOST_ID: pick})
+	run.setup = S.new(S.WASTELAND, seed_id, {S.HOST_ID: pick}, difficulty)
 	root.add_child(run)
 	var event := run.beacon_ember
 	var obj := run.objective
@@ -72,6 +73,11 @@ func _route(seed_id: int, index: int, chase: bool) -> Dictionary:
 		report.pickup = run.elapsed_ticks
 	report.hp = run.health.current_health
 	report.kills = run.defeated_count
+	report.intercept = event.record.get("intercept", -1)
+	report.charge = station.charged_ticks
+	report.reached_impact = station.charged_ticks * 100 >= obj.required_ticks() * event.impact_percent
+	report.outcome = "LIT" if station.lit else Run.Outcome.keys()[run.outcome]
+	report.difficulty = difficulty
 	print("ROUTE ", JSON.stringify(report))
 	run.queue_free()
 	await process_frame
@@ -81,16 +87,23 @@ func _route(seed_id: int, index: int, chase: bool) -> Dictionary:
 func _verify() -> void:
 	var trades := 0
 	var holds := 0
-	for seed_id in [3202, 9413, 8042, 1729]:
+	var seeds := [3202, 9413, 8042, 1729]
+	if OS.get_environment("ROUGUE_EMBER_HOLDOUT") == "1":
+		seeds = [251216, 112358, 47815, 76543, 30317, 222229]
+	for seed_id in seeds:
 		for index in 3:
 			var hold := await _route(seed_id, index, false)
 			var hunt := await _route(seed_id, index, true)
 			if hold.guide < 0 or hold.guide != hunt.guide or hold.get("origin") != hunt.get("origin"):
 				failures += 1
 				push_error("Guide placement diverged before choice")
-			if hold.impact < 0 or hunt.impact < 0:
-				failures += 1
-				push_error("Missing final warning")
+			for route in [hold, hunt]:
+				if route.outcome == "ACTIVE":
+					failures += 1
+					push_error("Route timed out")
+				if route.impact < 0 and route.reached_impact:
+					failures += 1
+					push_error("Missing final warning after threshold")
 			if hold.lit > 0 and hold.pickup < 0:
 				holds += 1
 			if hunt.lit > 0 and hunt.leave >= 0 and hunt.pickup >= hunt.leave and hunt.return >= hunt.pickup:

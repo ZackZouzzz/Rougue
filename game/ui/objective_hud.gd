@@ -72,9 +72,10 @@ func _instruction(run: Run) -> String:
 	if run.watch:
 		return _app.objective_hint.text
 	var objective := run.objective
-	if (run.beacon_ember != null and run.beacon_ember.station == objective.station
-			and objective.aligned and not objective.charging and not objective.station.lit):
-		return Lang.t("返阵续充  %d%%") % floori(100.0 * objective.charged_ticks / objective.required_ticks())
+	if run.beacon_ember != null:
+		var progress := run.beacon_ember.progress_hint()
+		if not progress.is_empty():
+			return progress
 	var hint: String = _app.objective_hint.text
 	if not _app.objective_hint.visible:
 		# The first trial uses its ability line to explain movement and lamp input.

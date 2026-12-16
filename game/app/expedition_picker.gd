@@ -1,6 +1,7 @@
 extends CenterContainer
 
 const Lang = preload("res://game/ui/language.gd")
+const PendingPress = preload("res://game/ui/pending_press.gd")
 ## Solo and party itinerary, camp choices and departure review share one layout.
 signal mark_route(index: int)
 signal depart
@@ -40,7 +41,7 @@ var _trail_labels: Array[Label] = []
 
 func _ready() -> void:
 	var stack := VBoxContainer.new()
-	stack.custom_minimum_size.x = 792
+	stack.custom_minimum_size.x = 848
 	stack.add_theme_constant_override("separation", 10)
 	add_child(stack)
 	_label(stack, title, 30, GOLD)
@@ -96,6 +97,7 @@ func _label(parent: Control, label: Label, size: int, tint: Color) -> void:
 
 
 func _begin(next_mode: String, heading: String, stage: int, route := "") -> void:
+	PendingPress.cancel_in(self)
 	team.hide()
 	confirm.disabled = false
 	hero.disabled = false
@@ -152,7 +154,7 @@ func _secondary(preferred: StringName) -> void:
 				secondary.select(secondary.item_count - 1)
 
 
-func camp(trip: Trip) -> void:
+func camp(trip: Trip, preferred_index := 0) -> void:
 	var d := trip.data
 	var next := Lang.t("潮汐盐场") if d.stage == 1 else Lang.t("长夜灯城")
 	_begin("ready" if d.ready else "claim", Lang.t("整备完成  ·  ") + next if d.ready else Lang.t("补给站  ·  任选一项"), int(d.stage), d.route)
@@ -170,10 +172,18 @@ func camp(trip: Trip) -> void:
 				"switch":
 					var fork := trip.other_branch()
 					_card(Lang.t("改为") + Lang.t(Trip.NAMES[fork]), Lang.t(Trip.DETAILS[fork]), Lang.t("替换当前分支"), MINT)
-				"heal":
-					_card(Lang.t("恢复 25 生命"), Lang.t("保留当前分支与灯饰\n治疗不超过生命上限"), Lang.t("补充生命"), GOLD)
+				"heal", "stock":
+					var amount := trip.recovery_amount(id)
+					var hp := int(d.build.hp)
+					var preview := Lang.t("当前生命 %d → %d") % [hp, hp + amount] if amount else Lang.t("生命已满")
+					var gain := Lang.t("恢复 %d 生命") % amount
+					if id == "stock":
+						_card(Lang.t("维持原装"), Lang.t("保留原有弹道") + "\n" + preview,
+							gain if amount else Lang.t("暂不选分支"), GOLD)
+					else:
+						_card(gain if amount else Lang.t("保留配装"), preview, Lang.t("保留分支与灯饰"), GOLD)
 				_:
-					_card(Lang.t(Trip.NAMES[id]), Lang.t(Trip.DETAILS[id]), Lang.t("维持原装") if id == "stock" else spell_name + Lang.t("分支"), MINT if id != "stock" else GOLD)
+					_card(Lang.t(Trip.NAMES[id]), Lang.t(Trip.DETAILS[id]), spell_name + Lang.t("分支"), MINT)
 		hint.text = (Lang.t("已获得") + Lang.t(Trip.NAMES[d.charm]) + "  ·  " + Lang.t(Trip.DETAILS[d.charm]) if d.stage == 1 else Lang.t("灯城决战前最后一次补给  ·  只能选择一项"))
 	else:
 		var detail := Lang.t("先点西灯，再点南北任一低地灯\n涨潮时上中央盐堤，退潮返阵，最后击败两名精英")
@@ -181,7 +191,7 @@ func camp(trip: Trip) -> void:
 			detail = Lang.t("四区点亮两区，击败中央的长夜司灯官\n未点亮的钟楼、炮台、工坊、驿站分别提供波纹、射线、护甲、援军")
 		_card(next, detail, Lang.t(Trip.NAMES[d.charm]) + "  ·  " + Lang.t(Trip.DETAILS[d.charm]), MINT)
 		hint.text = Lang.t("已保存段间进度  ·  进入下一段后，中途退出会回到这里")
-	_select(0)
+	_select(clampi(preferred_index, 0, cards.size() - 1))
 	if trip.recovered:
 		hint.text = Lang.t("已从备份恢复  ·  ") + hint.text
 	if not trip.error.is_empty():
@@ -193,25 +203,29 @@ func _card(name_text: String, body: String, footer: String, tint: Color) -> void
 	var index := cards.size()
 	row.add_child(card)
 	_style_button(card)
-	card.custom_minimum_size.y = 160
+	card.custom_minimum_size.y = 184 if mode == "claim" else 160
 	card.pressed.connect(_select.bind(index))
 	card.accessibility_name = name_text
 	cards.append(card)
-	var center := CenterContainer.new()
-	card.add_child(center)
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# Four rewards can share the last camp. Wrap within each button so a
+	# translation cannot extend beneath the neighboring touch target.
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 9)
+	card.add_child(box)
+	box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 12)
+	box.add_theme_constant_override("separation", 6)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	center.add_child(box)
 	for i in 3:
 		var label := Label.new()
-		_label(box, label, [23, 16, 16][i], [tint, INK, tint][i])
+		_label(box, label, [21, 16, 16][i], [tint, INK, tint][i])
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if i == 1:
+			label.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.text = [name_text, body, footer][i]
 
 
 func _select(index: int) -> void:
+	PendingPress.cancel(confirm)
 	selected = index
 	for i in cards.size():
 		var style := StyleBoxFlat.new()
@@ -227,12 +241,13 @@ func _select(index: int) -> void:
 	elif mode == "party_route":
 		mark_route.emit(index)
 	elif mode == "claim":
-		confirm.text = Lang.t("确认  ·  ") + Lang.t(Trip.NAMES[_choices[index]])
+		confirm.text = Lang.t("确认  ·  ") + cards[index].accessibility_name
 	else:
 		confirm.text = Lang.t("进入下一段")
 
 
 func _ask_abandon() -> void:
+	PendingPress.cancel_in(self)
 	mode = "abandon"
 	title.text = Lang.t("放弃本次远征？")
 	hint.text = Lang.t("会清除本次远征的段间进度、装备和奖励")

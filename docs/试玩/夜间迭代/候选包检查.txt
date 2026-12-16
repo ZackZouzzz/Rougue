@@ -1,0 +1,195 @@
+Windows, Godot 4.8.stable.official.6b1d9928d
+All tests below are scripted on PC, including APK assets and iOS PCK. No phone or human playtest.
+
+Isolated source snapshot. M11.5 intentional rollback warning confirmed in _ledger.
+PASS import 0
+PASS isolation 0
+PASS m0_smoke 0
+PASS m1_1_smoke 0
+PASS m1_2_smoke 0
+PASS m1_3_smoke 0
+PASS m2_1_smoke 0
+PASS m2_2_smoke 0
+PASS m3_1_smoke 0
+PASS m3_2_smoke 0
+PASS m4_1_smoke 0
+PASS m4_2_smoke 0
+PASS m4_3_smoke 0
+PASS m6_1_smoke 0
+PASS m6_2_smoke 0
+PASS m6_3_smoke 0
+PASS m6_4_smoke 0
+PASS m7_bridge_smoke 0
+PASS m7_smoke 0
+PASS m8_mine_smoke 0
+PASS m8_1_smoke 0
+PASS m8_2_smoke 0
+PASS m8_3_smoke 0
+PASS m8_4_smoke 0
+PASS m8_5_smoke 0
+PASS m9_1_smoke 0
+PASS m9_2_smoke 0
+PASS m9_3_smoke 0
+PASS m9_4_smoke 0
+PASS m10_1_smoke 0
+PASS m10_1_1_smoke 0
+PASS m10_1_2_smoke 0
+PASS m10_1_3_smoke 0
+PASS m10_2_1_smoke 0
+PASS m10_2_2_smoke 0
+PASS m10_2_3_smoke 0
+PASS m10_2_4_smoke 0
+PASS m11_1_smoke 0
+PASS m11_2_smoke 0
+PASS m11_3_smoke 0
+PASS m11_4_smoke 0
+PASS m11_5_smoke 0
+PASS m11_6_smoke 0
+PASS m11_7_smoke 0
+PASS m11_8_smoke 0
+PASS m12_1_smoke 0
+PASS m12_2_smoke 0
+PASS battle_spells_smoke 0
+PASS crystal_pickup_smoke 0
+PASS difficulty_smoke 0
+PASS entrance_smoke 0
+PASS ios_font_smoke 0
+PASS landscape_smoke 0
+PASS menu_loadouts_smoke 0
+PASS menu_navigation_smoke 0
+PASS scene_polish_smoke 0
+PASS solo_language_smoke 0
+PASS android_touch_smoke 0
+PASS beacon_ember_smoke 0
+PASS profile_recovery_smoke 0
+PASS expedition_ui_smoke 0
+PASS upgrade_touch_smoke 0
+PASS watch_recovery_smoke 0
+PASS weekly_recovery_smoke 0
+PASS contract_path_smoke 0
+PASS map_recovery_smoke 0
+PASS trip_recovery_smoke 0
+PASS beacon_ember_hud 0
+Completed 66 cases, 0 failed
+Exit 0
+FINISHED
+
+Build log
+IMPORT OK
+Export OK win
+Export OK apk
+warn: resource com.godot.game:mipmap/themed_icon for config 'anydpi-v26' is a file reference to 'res/mipmap-anydpi-v26/themed_icon.xml' but no such path exists.
+Android signer and alignment OK
+Export OK ios
+Source files identical. Version 1.35.1 build 449 in staging.
+ZIP exact EXE
+android resources 423
+UISupportedInterfaceOrientations ['UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight']
+UISupportedInterfaceOrientations~ipad ['UIInterfaceOrientationLandscapeLeft', 'UIInterfaceOrientationLandscapeRight']
+Xcode project ZIP 77
+Staged and checked
+FINISHED
+
+Windows ZIP extracted, executable hash identical. Launched for 120 frames in a disposable user directory. Exit 0.
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+
+Android APK
+package: name='com.zackzouzzz.rougue' versionCode='449' versionName='1.35.1' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+Signer #1 certificate SHA-256 digest: 8f85604a2d87cb658b5a27efb056e34d809a9f9c04251307980930ac5a38563b
+V2, V3 verified. Zipalign -c -P 16 4 passed. Manifest uses mipmap/icon (0x7f0a0000) with adaptive foreground, background and monochrome assets.
+
+iOS warnings
+WARNING: Xcode 构建: .ipa 只能在 macOS 上构建。正在离开 Xcode 项目，未构建包。
+WARNING: Project export for preset "iOS" completed with warnings.
+
+Resource checks on each target, identical output
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS Exact game_config.json
+PASS OFL
+PASS Excluded game/app/lan_session.gd
+PASS Excluded game/app/party_expedition.gd
+PASS Excluded game/run/coop_snapshot.gd
+PASS Excluded tests/m0_smoke.gd
+PASS Excluded tests/trip_recovery_smoke.gd
+PASS Loop wasteland.ogg 115.09 s
+PASS Loop ferry.ogg 117.26 s
+PASS Loop mine.ogg 119.37 s
+PASS Loop salt.ogg 119.33 s
+PASS Loop cavern.ogg 117.35 s
+PASS Loop long_night_city.wav 40.02 s
+PASS Menu scene
+Audit errors 0
+
+Package tests from an empty working directory, one disposable profile per fixture
+PASS windows entrance_smoke
+PASS windows menu_loadouts_smoke
+PASS windows android_touch_smoke
+PASS windows solo_language_smoke
+PASS windows m11_8_smoke
+PASS windows m12_1_smoke
+PASS windows m12_2_smoke
+PASS windows ios_font_smoke
+PASS windows upgrade_touch_smoke
+PASS windows expedition_ui_smoke
+PASS windows watch_recovery_smoke
+PASS windows contract_path_smoke
+PASS windows weekly_recovery_smoke
+PASS windows map_recovery_smoke
+PASS windows trip_recovery_smoke
+PASS windows beacon_ember_hud
+PASS windows menu_navigation_smoke
+PASS windows bestiary_smoke
+PASS windows spell_looks_smoke
+PASS windows m10_1_4_crowd
+PASS windows - read v1.35.0-ember fixture, resume second stage
+PASS android entrance_smoke
+PASS android menu_loadouts_smoke
+PASS android android_touch_smoke
+PASS android solo_language_smoke
+PASS android m11_8_smoke
+PASS android m12_1_smoke
+PASS android m12_2_smoke
+PASS android ios_font_smoke
+PASS android upgrade_touch_smoke
+PASS android expedition_ui_smoke
+PASS android watch_recovery_smoke
+PASS android contract_path_smoke
+PASS android weekly_recovery_smoke
+PASS android map_recovery_smoke
+PASS android trip_recovery_smoke
+PASS android beacon_ember_hud
+PASS android - read v1.35.0-ember fixture, resume second stage
+PASS ios entrance_smoke
+PASS ios menu_loadouts_smoke
+PASS ios android_touch_smoke
+PASS ios solo_language_smoke
+PASS ios m11_8_smoke
+PASS ios m12_1_smoke
+PASS ios m12_2_smoke
+PASS ios ios_font_smoke
+PASS ios upgrade_touch_smoke
+PASS ios expedition_ui_smoke
+PASS ios watch_recovery_smoke
+PASS ios contract_path_smoke
+PASS ios weekly_recovery_smoke
+PASS ios map_recovery_smoke
+PASS ios trip_recovery_smoke
+PASS ios beacon_ember_hud
+PASS ios - read v1.35.0-ember fixture, resume second stage
+Readback complete
+FINISHED
+
+Wastes, hard, fire only. 24 ROUTE records per pack match all 24 prior rows in the after group of 首轮对照.json.
+PASS windows hard
+Cleared without ember: 12. Left, collected, returned and lit: 11.
+Beacon routes finished with 0 failure(s).
+PASS android hard
+Cleared without ember: 12. Left, collected, returned and lit: 11.
+Beacon routes finished with 0 failure(s).
+PASS ios hard
+Cleared without ember: 12. Left, collected, returned and lit: 11.
+Beacon routes finished with 0 failure(s).
+FINISHED

@@ -1,0 +1,621 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"start_hp":100,"ticks":1237,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":0},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":15,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_split"]],"result":"WON","route":0,"seed":96127,"stage":1,"start_hp":75,"ticks":1777,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":4},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":28},"ember":0,"hp":72,"ice":30,"level":7,"lit":2,"map":"city","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_recall_nova"],["ice_shuttle","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":96127,"stage":2,"start_hp":100,"ticks":2345,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"ice_shuttle":1,"upg_refract":1},"xp":5},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"start_hp":100,"ticks":1237,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":0},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":15,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_split"]],"result":"WON","route":0,"seed":96127,"stage":1,"start_hp":75,"ticks":1777,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":4},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":28},"ember":0,"hp":72,"ice":30,"level":7,"lit":2,"map":"city","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_recall_nova"],["ice_shuttle","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":96127,"stage":2,"start_hp":100,"ticks":2345,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"ice_shuttle":1,"upg_refract":1},"xp":5},"reload":true}
+PASS | Matches after camp reloads on route 0 seed 96127 ["ice_shuttle", "heal"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"elite":27},"ember":0,"hp":73,"ice":0,"level":3,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":3202,"stage":0,"start_hp":100,"ticks":1304,"upgrades":{"ice_chill":1,"ice_cold":1,"upg_refract":1},"xp":4},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":13,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_freeze","volt_shock","upg_multicast"]],"result":"WON","route":0,"seed":3202,"stage":1,"start_hp":73,"ticks":1817,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":1},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"bomber":10,"city":28},"ember":0,"hp":72,"ice":36,"level":6,"lit":2,"map":"city","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_resonance"],["ice_pierce","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":3202,"stage":2,"start_hp":100,"ticks":2456,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"upg_refract":1},"xp":7},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"elite":27},"ember":0,"hp":73,"ice":0,"level":3,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":3202,"stage":0,"start_hp":100,"ticks":1304,"upgrades":{"ice_chill":1,"ice_cold":1,"upg_refract":1},"xp":4},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":13,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_freeze","volt_shock","upg_multicast"]],"result":"WON","route":0,"seed":3202,"stage":1,"start_hp":73,"ticks":1817,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":1},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"bomber":10,"city":28},"ember":0,"hp":72,"ice":36,"level":6,"lit":2,"map":"city","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_resonance"],["ice_pierce","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":3202,"stage":2,"start_hp":100,"ticks":2456,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"upg_refract":1},"xp":7},"reload":true}
+PASS | Matches after camp reloads on route 0 seed 3202 ["ice_shuttle", "heal"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"elite":18},"ember":0,"hp":82,"ice":0,"level":3,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_resonance"],["ice_cold","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":713,"stage":0,"start_hp":100,"ticks":1227,"upgrades":{"ice_chill":1,"ice_cold":1,"upg_refract":1},"xp":5},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":14,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_freeze","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":713,"stage":1,"start_hp":82,"ticks":1815,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":2},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":42},"ember":0,"hp":58,"ice":35,"level":6,"lit":2,"map":"city","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_resonance"],["ice_pierce","volt_shock","upg_recall_nova"]],"result":"WON","route":0,"seed":713,"stage":2,"start_hp":100,"ticks":2519,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"upg_refract":1},"xp":9},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"elite":18},"ember":0,"hp":82,"ice":0,"level":3,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_resonance"],["ice_cold","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":713,"stage":0,"start_hp":100,"ticks":1227,"upgrades":{"ice_chill":1,"ice_cold":1,"upg_refract":1},"xp":5},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":14,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_freeze","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":713,"stage":1,"start_hp":82,"ticks":1815,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":2},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":42},"ember":0,"hp":58,"ice":35,"level":6,"lit":2,"map":"city","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_resonance"],["ice_pierce","volt_shock","upg_recall_nova"]],"result":"WON","route":0,"seed":713,"stage":2,"start_hp":100,"ticks":2519,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"upg_refract":1},"xp":9},"reload":true}
+PASS | Matches after camp reloads on route 0 seed 713 ["ice_shuttle", "heal"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"elite":18},"ember":0,"hp":82,"ice":0,"level":5,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_resonance"],["ice_cold","volt_shock","upg_resonance"],["ice_freeze","volt_shock","upg_bright_lantern"],["ice_shatter","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":8042,"stage":0,"start_hp":100,"ticks":1243,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":2},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":14,"level":6,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":8042,"stage":1,"start_hp":82,"ticks":1746,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"upg_refract":1},"xp":5},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"bomber":10,"city":28},"ember":0,"hp":72,"ice":30,"level":8,"lit":2,"map":"city","max_hp":100,"offers":[["ice_shuttle","volt_shock","upg_boomerang"],["ice_split","volt_shock","upg_split"]],"result":"WON","route":0,"seed":8042,"stage":2,"start_hp":100,"ticks":2348,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"ice_shuttle":1,"ice_split":1,"upg_refract":1},"xp":8},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"elite":18},"ember":0,"hp":82,"ice":0,"level":5,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_resonance"],["ice_cold","volt_shock","upg_resonance"],["ice_freeze","volt_shock","upg_bright_lantern"],["ice_shatter","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":8042,"stage":0,"start_hp":100,"ticks":1243,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":2},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":14,"level":6,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_resonance"]],"result":"WON","route":0,"seed":8042,"stage":1,"start_hp":82,"ticks":1746,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"upg_refract":1},"xp":5},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"bomber":10,"city":28},"ember":0,"hp":72,"ice":30,"level":8,"lit":2,"map":"city","max_hp":100,"offers":[["ice_shuttle","volt_shock","upg_boomerang"],["ice_split","volt_shock","upg_split"]],"result":"WON","route":0,"seed":8042,"stage":2,"start_hp":100,"ticks":2348,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"ice_shuttle":1,"ice_split":1,"upg_refract":1},"xp":8},"reload":true}
+PASS | Matches after camp reloads on route 0 seed 8042 ["ice_shuttle", "heal"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":3,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_split"]],"result":"WON","route":0,"seed":142,"stage":0,"start_hp":100,"ticks":1227,"upgrades":{"ice_chill":1,"ice_cold":1,"upg_refract":1},"xp":2},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{"elite":10},"ember":0,"hp":90,"ice":14,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_freeze","volt_shock","upg_resonance"],["ice_shatter","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":142,"stage":1,"start_hp":75,"ticks":1776,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":4},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":28},"ember":0,"hp":72,"ice":29,"level":7,"lit":2,"map":"city","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_recall_nova"],["ice_shuttle","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":142,"stage":2,"start_hp":100,"ticks":2275,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"ice_shuttle":1,"upg_refract":1},"xp":5},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":3,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_split"]],"result":"WON","route":0,"seed":142,"stage":0,"start_hp":100,"ticks":1227,"upgrades":{"ice_chill":1,"ice_cold":1,"upg_refract":1},"xp":2},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{"elite":10},"ember":0,"hp":90,"ice":14,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_freeze","volt_shock","upg_resonance"],["ice_shatter","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":142,"stage":1,"start_hp":75,"ticks":1776,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":4},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","heal"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"return_knot","charm_uses":1,"damage":{"city":28},"ember":0,"hp":72,"ice":29,"level":7,"lit":2,"map":"city","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_recall_nova"],["ice_shuttle","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":142,"stage":2,"start_hp":100,"ticks":2275,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"ice_shuttle":1,"upg_refract":1},"xp":5},"reload":true}
+PASS | Matches after camp reloads on route 0 seed 142 ["ice_shuttle", "heal"]
+PASS | Cleared route 0 on 5 seeds
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","swap"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"start_hp":100,"ticks":1237,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":0},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","swap"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":15,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_split"]],"result":"WON","route":0,"seed":96127,"stage":1,"start_hp":75,"ticks":1777,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":4},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","swap"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":20},"ember":0,"hp":80,"ice":30,"level":7,"lit":2,"map":"city","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_recall_nova"],["ice_shuttle","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":96127,"stage":2,"start_hp":100,"ticks":2345,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"ice_shuttle":1,"upg_refract":1},"xp":5},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","swap"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"start_hp":100,"ticks":1237,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":0},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","swap"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":15,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_split"]],"result":"WON","route":0,"seed":96127,"stage":1,"start_hp":75,"ticks":1777,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":4},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","swap"],"leg":{"branch":"ice_shuttle","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":20},"ember":0,"hp":80,"ice":30,"level":7,"lit":2,"map":"city","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_recall_nova"],["ice_shuttle","volt_shock","upg_bright_lantern"]],"result":"WON","route":0,"seed":96127,"stage":2,"start_hp":100,"ticks":2345,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"ice_shuttle":1,"upg_refract":1},"xp":5},"reload":true}
+PASS | Matches after camp reloads on route 0 seed 96127 ["ice_shuttle", "swap"]
+PASS | Reached city with alternate supplies on route 0 seed 96127 ["ice_shuttle", "swap"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","switch"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"start_hp":100,"ticks":1237,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":0},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","switch"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":15,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_split"]],"result":"WON","route":0,"seed":96127,"stage":1,"start_hp":75,"ticks":1777,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":4},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","switch"],"leg":{"branch":"hail","candidates":[],"charm":"return_knot","charm_uses":2,"damage":{"city":42},"ember":0,"hp":58,"ice":45,"level":6,"lit":2,"map":"city","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_recall_nova"]],"result":"WON","route":0,"seed":96127,"stage":2,"start_hp":100,"ticks":2949,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"upg_refract":1},"xp":6},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","switch"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"start_hp":100,"ticks":1237,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":0},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","switch"],"leg":{"branch":"ice_shuttle","candidates":["heal","swap","switch"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":15,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_split"]],"result":"WON","route":0,"seed":96127,"stage":1,"start_hp":75,"ticks":1777,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":4},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ice_shuttle","switch"],"leg":{"branch":"hail","candidates":[],"charm":"return_knot","charm_uses":2,"damage":{"city":42},"ember":0,"hp":58,"ice":45,"level":6,"lit":2,"map":"city","max_hp":100,"offers":[["ice_pierce","volt_shock","upg_recall_nova"]],"result":"WON","route":0,"seed":96127,"stage":2,"start_hp":100,"ticks":2949,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_pierce":1,"ice_shatter":1,"upg_refract":1},"xp":6},"reload":true}
+PASS | Matches after camp reloads on route 0 seed 96127 ["ice_shuttle", "switch"]
+PASS | Reached city with alternate supplies on route 0 seed 96127 ["ice_shuttle", "switch"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","hail"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"start_hp":100,"ticks":1237,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":0},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["stock","hail"],"leg":{"branch":"stock","candidates":["heal","swap","ice_shuttle","hail"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[],"result":"WON","route":0,"seed":96127,"stage":1,"start_hp":90,"ticks":1836,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":6},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","hail"],"leg":{"branch":"hail","candidates":[],"charm":"return_knot","charm_uses":2,"damage":{"city":42},"ember":0,"hp":58,"ice":45,"level":5,"lit":2,"map":"city","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_recall_nova"]],"result":"WON","route":0,"seed":96127,"stage":2,"start_hp":100,"ticks":2949,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":10},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","hail"],"leg":{"branch":"stock","candidates":["ice_shuttle","hail","stock"],"charm":"","charm_uses":0,"damage":{"charger":7,"elite":18},"ember":0,"hp":75,"ice":0,"level":4,"lit":2,"map":"mine","max_hp":100,"offers":[["ice_chill","volt_shock","upg_bright_lantern"],["ice_cold","volt_shock","upg_recall_nova"],["ice_freeze","volt_shock","upg_boomerang"]],"result":"WON","route":0,"seed":96127,"stage":0,"start_hp":100,"ticks":1237,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":0},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["stock","hail"],"leg":{"branch":"stock","candidates":["heal","swap","ice_shuttle","hail"],"charm":"return_knot","charm_uses":1,"damage":{},"ember":0,"hp":100,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[],"result":"WON","route":0,"seed":96127,"stage":1,"start_hp":90,"ticks":1836,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"upg_refract":1},"xp":6},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","hail"],"leg":{"branch":"hail","candidates":[],"charm":"return_knot","charm_uses":2,"damage":{"city":42},"ember":0,"hp":58,"ice":45,"level":5,"lit":2,"map":"city","max_hp":100,"offers":[["ice_shatter","volt_shock","upg_recall_nova"]],"result":"WON","route":0,"seed":96127,"stage":2,"start_hp":100,"ticks":2949,"upgrades":{"ice_chill":1,"ice_cold":1,"ice_freeze":1,"ice_shatter":1,"upg_refract":1},"xp":10},"reload":true}
+PASS | Matches after camp reloads on route 0 seed 96127 ["stock", "hail"]
+PASS | Reached city with alternate supplies on route 0 seed 96127 ["stock", "hail"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"start_hp":100,"ticks":1947,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"start_hp":67,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":1},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"chaser":5,"city":42,"elite":2},"ember":11,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","max_hp":100,"offers":[],"result":"WON","route":1,"seed":96127,"stage":2,"start_hp":100,"ticks":2949,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":5},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"start_hp":100,"ticks":1947,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"start_hp":67,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":1},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"chaser":5,"city":42,"elite":2},"ember":11,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","max_hp":100,"offers":[],"result":"WON","route":1,"seed":96127,"stage":2,"start_hp":100,"ticks":2949,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":5},"reload":true}
+PASS | Matches after camp reloads on route 1 seed 96127 ["ember", "heal"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_multicast"]],"result":"WON","route":1,"seed":3202,"stage":0,"start_hp":100,"ticks":1754,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":5},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_multicast"]],"result":"WON","route":1,"seed":3202,"stage":1,"start_hp":67,"ticks":1896,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":0},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"bomber":10,"chaser":5,"city":42,"elite":2},"ember":10,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","max_hp":100,"offers":[],"result":"WON","route":1,"seed":3202,"stage":2,"start_hp":100,"ticks":2749,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":7},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_multicast"]],"result":"WON","route":1,"seed":3202,"stage":0,"start_hp":100,"ticks":1754,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":5},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_multicast"]],"result":"WON","route":1,"seed":3202,"stage":1,"start_hp":67,"ticks":1896,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":0},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"bomber":10,"chaser":5,"city":42,"elite":2},"ember":10,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","max_hp":100,"offers":[],"result":"WON","route":1,"seed":3202,"stage":2,"start_hp":100,"ticks":2749,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":7},"reload":true}
+PASS | Matches after camp reloads on route 1 seed 3202 ["ember", "heal"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"chaser":9,"ranged_projectile":11},"ember":0,"hp":80,"ice":0,"level":4,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_boomerang"],["fire_embers","volt_shock","upg_multicast"],["fire_spread","volt_shock","upg_boomerang"]],"result":"WON","route":1,"seed":713,"stage":0,"start_hp":100,"ticks":1653,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":0},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":1,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[],"result":"WON","route":1,"seed":713,"stage":1,"start_hp":80,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":2},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":42,"elite":2},"ember":11,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","max_hp":100,"offers":[],"result":"WON","route":1,"seed":713,"stage":2,"start_hp":100,"ticks":2977,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":8},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"chaser":9,"ranged_projectile":11},"ember":0,"hp":80,"ice":0,"level":4,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_boomerang"],["fire_embers","volt_shock","upg_multicast"],["fire_spread","volt_shock","upg_boomerang"]],"result":"WON","route":1,"seed":713,"stage":0,"start_hp":100,"ticks":1653,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":0},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":1,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[],"result":"WON","route":1,"seed":713,"stage":1,"start_hp":80,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":2},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":42,"elite":2},"ember":11,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","max_hp":100,"offers":[],"result":"WON","route":1,"seed":713,"stage":2,"start_hp":100,"ticks":2977,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":8},"reload":true}
+PASS | Matches after camp reloads on route 1 seed 713 ["ember", "heal"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":22},"ember":0,"hp":78,"ice":0,"level":5,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_multicast"],["fire_embers","volt_shock","upg_resonance"],["fire_spread","volt_shock","upg_multicast"],["fire_chain","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":8042,"stage":0,"start_hp":100,"ticks":1653,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":8},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":20},"ember":5,"hp":80,"ice":0,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[],"result":"WON","route":1,"seed":8042,"stage":1,"start_hp":78,"ticks":1866,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":8},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":42,"elite":2},"ember":13,"hp":58,"ice":0,"level":6,"lit":2,"map":"city","max_hp":100,"offers":[["fire_flash","volt_shock","upg_boomerang"]],"result":"WON","route":1,"seed":8042,"stage":2,"start_hp":100,"ticks":2785,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_flash":1,"fire_ignite":1,"fire_spread":1},"xp":3},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":22},"ember":0,"hp":78,"ice":0,"level":5,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_multicast"],["fire_embers","volt_shock","upg_resonance"],["fire_spread","volt_shock","upg_multicast"],["fire_chain","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":8042,"stage":0,"start_hp":100,"ticks":1653,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":8},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":20},"ember":5,"hp":80,"ice":0,"level":5,"lit":2,"map":"salt","max_hp":100,"offers":[],"result":"WON","route":1,"seed":8042,"stage":1,"start_hp":78,"ticks":1866,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":8},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":42,"elite":2},"ember":13,"hp":58,"ice":0,"level":6,"lit":2,"map":"city","max_hp":100,"offers":[["fire_flash","volt_shock","upg_boomerang"]],"result":"WON","route":1,"seed":8042,"stage":2,"start_hp":100,"ticks":2785,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_flash":1,"fire_ignite":1,"fire_spread":1},"xp":3},"reload":true}
+PASS | Matches after camp reloads on route 1 seed 8042 ["ember", "heal"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"chaser":9,"ranged_projectile":22},"ember":0,"hp":69,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_refract"],["fire_embers","volt_shock","upg_chain_react"]],"result":"WON","route":1,"seed":142,"stage":0,"start_hp":100,"ticks":1653,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":5},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":3,"lit":2,"map":"salt","max_hp":100,"offers":[],"result":"WON","route":1,"seed":142,"stage":1,"start_hp":69,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":42,"elite":2},"ember":12,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","max_hp":100,"offers":[["fire_spread","volt_shock","upg_recall_nova"]],"result":"WON","route":1,"seed":142,"stage":2,"start_hp":100,"ticks":3128,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":3},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"chaser":9,"ranged_projectile":22},"ember":0,"hp":69,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_refract"],["fire_embers","volt_shock","upg_chain_react"]],"result":"WON","route":1,"seed":142,"stage":0,"start_hp":100,"ticks":1653,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":5},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":3,"lit":2,"map":"salt","max_hp":100,"offers":[],"result":"WON","route":1,"seed":142,"stage":1,"start_hp":69,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","heal"],"leg":{"branch":"ember","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":42,"elite":2},"ember":12,"hp":58,"ice":0,"level":4,"lit":2,"map":"city","max_hp":100,"offers":[["fire_spread","volt_shock","upg_recall_nova"]],"result":"WON","route":1,"seed":142,"stage":2,"start_hp":100,"ticks":3128,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":3},"reload":true}
+PASS | Matches after camp reloads on route 1 seed 142 ["ember", "heal"]
+PASS | Cleared route 1 on 5 seeds
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","swap"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"start_hp":100,"ticks":1947,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","swap"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"start_hp":67,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":1},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","swap"],"leg":{"branch":"ember","candidates":[],"charm":"return_knot","charm_uses":2,"damage":{"chaser":5,"city":42,"elite":10},"ember":11,"hp":58,"ice":0,"level":5,"lit":2,"map":"city","max_hp":100,"offers":[["fire_chain","volt_shock","upg_recall_nova"]],"result":"WON","route":1,"seed":96127,"stage":2,"start_hp":90,"ticks":2894,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":6},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","swap"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"start_hp":100,"ticks":1947,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","swap"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"start_hp":67,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":1},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","swap"],"leg":{"branch":"ember","candidates":[],"charm":"return_knot","charm_uses":2,"damage":{"chaser":5,"city":42,"elite":10},"ember":11,"hp":58,"ice":0,"level":5,"lit":2,"map":"city","max_hp":100,"offers":[["fire_chain","volt_shock","upg_recall_nova"]],"result":"WON","route":1,"seed":96127,"stage":2,"start_hp":90,"ticks":2894,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":6},"reload":true}
+PASS | Matches after camp reloads on route 1 seed 96127 ["ember", "swap"]
+PASS | Reached city with alternate supplies on route 1 seed 96127 ["ember", "swap"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","switch"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"start_hp":100,"ticks":1947,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","switch"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"start_hp":67,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":1},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","switch"],"leg":{"branch":"core","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":48},"ember":0,"hp":52,"ice":0,"level":5,"lit":2,"map":"city","max_hp":100,"offers":[["fire_chain","volt_shock","upg_recall_nova"]],"result":"WON","route":1,"seed":96127,"stage":2,"start_hp":90,"ticks":2892,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":3},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","switch"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"start_hp":100,"ticks":1947,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","switch"],"leg":{"branch":"ember","candidates":["heal","swap","switch"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":4,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"start_hp":67,"ticks":1917,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":1},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["ember","switch"],"leg":{"branch":"core","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":48},"ember":0,"hp":52,"ice":0,"level":5,"lit":2,"map":"city","max_hp":100,"offers":[["fire_chain","volt_shock","upg_recall_nova"]],"result":"WON","route":1,"seed":96127,"stage":2,"start_hp":90,"ticks":2892,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":3},"reload":true}
+PASS | Matches after camp reloads on route 1 seed 96127 ["ember", "switch"]
+PASS | Reached city with alternate supplies on route 1 seed 96127 ["ember", "switch"]
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","core"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"start_hp":100,"ticks":1947,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","core"],"leg":{"branch":"stock","candidates":["heal","swap","core","ember"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":0,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"start_hp":82,"ticks":1887,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":0},"reload":false}
+PASS | Requested supply available
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","core"],"leg":{"branch":"core","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":48},"ember":0,"hp":52,"ice":0,"level":5,"lit":2,"map":"city","max_hp":100,"offers":[["fire_chain","volt_shock","upg_recall_nova"]],"result":"WON","route":1,"seed":96127,"stage":2,"start_hp":90,"ticks":2892,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":2},"reload":false}
+PASS | Root seed and one reward per completed leg
+PASS | Upgrade prompt
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","core"],"leg":{"branch":"stock","candidates":["core","ember","stock"],"charm":"","charm_uses":0,"damage":{"ranged_projectile":33},"ember":0,"hp":67,"ice":0,"level":3,"lit":2,"map":"ferry","max_hp":100,"offers":[["fire_ignite","volt_shock","upg_resonance"],["fire_embers","volt_shock","upg_resonance"]],"result":"WON","route":1,"seed":96127,"stage":0,"start_hp":100,"ticks":1947,"upgrades":{"fire_embers":1,"fire_ignite":1},"xp":6},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","core"],"leg":{"branch":"stock","candidates":["heal","swap","core","ember"],"charm":"copper","charm_uses":0,"damage":{"elite":10},"ember":0,"hp":90,"ice":0,"level":4,"lit":2,"map":"salt","max_hp":100,"offers":[["fire_spread","volt_shock","upg_split"]],"result":"WON","route":1,"seed":96127,"stage":1,"start_hp":82,"ticks":1887,"upgrades":{"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":0},"reload":true}
+PASS | Home restores the unclaimed supply
+PASS | Requested supply available
+PASS | Home restores the confirmed supply
+PASS | Root seed and one reward per completed leg
+PASS | Chosen branch and charm active in combat
+PASS | Exact health, experience and learned skills on entry
+PASS | Upgrade prompt
+TRIP_RUN {"choices":["stock","core"],"leg":{"branch":"core","candidates":[],"charm":"copper","charm_uses":1,"damage":{"city":48},"ember":0,"hp":52,"ice":0,"level":5,"lit":2,"map":"city","max_hp":100,"offers":[["fire_chain","volt_shock","upg_recall_nova"]],"result":"WON","route":1,"seed":96127,"stage":2,"start_hp":90,"ticks":2892,"upgrades":{"fire_chain":1,"fire_embers":1,"fire_ignite":1,"fire_spread":1},"xp":2},"reload":true}
+PASS | Matches after camp reloads on route 1 seed 96127 ["stock", "core"]
+PASS | Reached city with alternate supplies on route 1 seed 96127 ["stock", "core"]
+M9.3 playthrough finished with 0 failure(s).

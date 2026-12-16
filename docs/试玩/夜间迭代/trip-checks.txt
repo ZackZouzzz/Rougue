@@ -1,0 +1,60 @@
+Godot 4.8 stable, Windows. Synthetic results with temporary files for failure tests.
+Before
+ERROR: Offer retry zh-mine
+ERROR: Keep both camps zh-mine
+ERROR: Offer retry zh-ferry
+ERROR: Keep both camps zh-ferry
+ERROR: Offer retry zh-replace
+ERROR: Keep both camps zh-replace
+ERROR: Offer retry en-mine
+ERROR: Keep both camps en-mine
+ERROR: Offer retry en-ferry
+ERROR: Keep both camps en-ferry
+ERROR: Offer retry en-replace
+ERROR: Keep both camps en-replace
+After
+PASS import 0
+PASS isolation 0
+PASS trip_recovery_smoke 0
+PASS m9_3_smoke 0
+PASS m9_4_smoke 0
+PASS map_recovery_smoke 0
+PASS expedition_ui_smoke 0
+PASS watch_recovery_smoke 0
+PASS weekly_recovery_smoke 0
+PASS profile_recovery_smoke 0
+PASS contract_path_smoke 0
+PASS m11_5_smoke 0
+PASS m6_4_smoke 0
+PASS menu_navigation_smoke 0
+PASS entrance_smoke 0
+PASS android_touch_smoke 0
+PASS solo_language_smoke 0
+PASS m9_3_playthrough 0
+Completed 16 cases, 0 failed
+Exit 0
+FINISHED
+
+Rendered touch simulation
+720x540 trip_recovery_smoke 0
+Trip recovery finished with 0 failure(s).
+720x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+720x540 map_recovery_smoke 0
+Map recovery finished with 0 failure(s).
+960x540 trip_recovery_smoke 0
+Trip recovery finished with 0 failure(s).
+960x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+960x540 map_recovery_smoke 0
+Map recovery finished with 0 failure(s).
+1280x540 trip_recovery_smoke 0
+Trip recovery finished with 0 failure(s).
+1280x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+1280x540 map_recovery_smoke 0
+Map recovery finished with 0 failure(s).
+FINISHED
+
+Pilot: 96 TRIP_RUN lines identical to 远征两线原始记录.txt, joined with LF and no final newline.
+SHA256 ae09e7af7807eeefed1b2662877a7d10f1d5d2c52deb165e04bb1dc295169940

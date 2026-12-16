@@ -1,0 +1,182 @@
+Godot 4.8 | 2026-12-16 | 59 offline cases | isolated fixture directory
+
+m0_smoke   M0 smoke finished with 0 failure(s).
+m1_1_smoke   M1.1 smoke finished with 0 failure(s).
+m1_2_smoke   M1.2 smoke finished with 0 failure(s).
+m1_3_smoke   M1.3 smoke finished with 0 failure(s).
+m2_1_smoke   M2.1 smoke finished with 0 failure(s).
+m2_2_smoke   M2.2 smoke finished with 0 failure(s).
+m3_1_smoke   M3.1 smoke finished with 0 failure(s).
+m3_2_smoke   M3.2 smoke finished with 0 failure(s).
+m4_1_smoke   M4.1 smoke finished with 0 failure(s).
+m4_2_smoke   M4.2 smoke finished with 0 failure(s).
+m4_3_smoke   M4.3 smoke finished with 0 failure(s).
+m6_1_smoke   M6.1 smoke finished with 0 failure(s).
+m6_2_smoke   M6.2 smoke finished with 0 failure(s).
+m6_3_smoke   M6.3 smoke finished with 0 failure(s).
+m6_4_smoke   M6.4 smoke finished with 0 failure(s).
+m7_bridge_smoke   M7 bridge smoke finished with 0 failure(s).
+m7_smoke   M7 smoke finished with 0 failure(s).
+m8_mine_smoke   M8 mine smoke finished with 0 failure(s).
+m8_1_smoke   M8.1 smoke finished with 0 failure(s).
+m8_2_smoke   M8.2 smoke finished with 0 failure(s).
+m8_3_smoke   M8.3 smoke finished with 0 failure(s).
+m8_4_smoke   M8.4 smoke finished with 0 failure(s).
+m8_5_smoke   M8.5 smoke finished with 0 failure(s).
+m9_1_smoke   M9.1 smoke finished with 0 failure(s).
+m9_2_smoke   M9.2 smoke finished with 0 failure(s).
+m9_3_smoke   M9.3 smoke finished with 0 failure(s).
+m9_4_smoke   M9.4 smoke finished with 0 failure(s).
+m10_1_smoke   M10.1 smoke finished with 0 failure(s).
+m10_1_1_smoke   M10.1.1 smoke finished with 0 failure(s).
+m10_1_2_smoke   M10.1.2 smoke finished with 0 failure(s).
+m10_1_3_smoke   M10.1.3 smoke finished with 0 failure(s).
+m10_2_1_smoke   M10.2.1 smoke finished with 0 failure(s).
+m10_2_2_smoke   M10.2.2 smoke finished with 0 failure(s).
+m10_2_3_smoke   M10.2.3 smoke finished with 0 failure(s).
+m10_2_4_smoke   M10.2.4 smoke finished with 0 failure(s).
+m11_1_smoke   M11.1 smoke finished with 0 failure(s).
+m11_2_smoke   M11.2 smoke finished with 0 failure(s).
+m11_3_smoke   M11.3 smoke finished with 0 failure(s).
+m11_4_smoke   M11.4 smoke finished with 0 failure(s).
+m11_5_smoke   M11.5 smoke finished with 0 failure(s).
+m11_6_smoke   M11.6 smoke finished with 0 failure(s).
+m11_7_smoke   M11.7 smoke finished with 0 failure(s).
+m11_8_smoke   M11.8 smoke finished with 0 failure(s).
+m12_1_smoke   M12.1 smoke finished with 0 failure(s).
+m12_2_smoke   M12.2 smoke finished with 0 failure(s).
+battle_spells_smoke   Battle spells smoke finished with 0 failure(s).
+crystal_pickup_smoke   Crystal pickup 576 comparisons finished with 0 failure(s).
+difficulty_smoke   Difficulty smoke finished with 0 failure(s).
+entrance_smoke   Entrance smoke finished with 0 failure(s).
+ios_font_smoke   iOS font check finished with 0 failure(s).
+landscape_smoke   Landscape smoke finished with 0 failure(s).
+menu_loadouts_smoke   Loadout previews 24 cases finished with 0 failure(s).
+menu_navigation_smoke   Keyboard and 18 starts finished with 0 failure(s).
+scene_polish_smoke   Scene polish finished with 0 failure(s).
+solo_language_smoke   Solo language smoke finished with 0 failure(s).
+android_touch_smoke   Android touch smoke finished with 0 failure(s).
+beacon_ember_smoke   Beacon ember smoke finished with 0 failure(s).
+profile_recovery_smoke   Profile recovery smoke finished with 0 failure(s).
+beacon_ember_hud   Beacon HUD finished with 0 failure(s).
+
+M11.5 deliberately saves to a missing directory to verify rollback. One expected warning.
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Keep current hero, difficulty, codex and stamp with invalid unlocked_heroes in v1 primary
+PASS | Both copies repaired after invalid unlocked_heroes in v1 primary
+PASS | Keep current hero, difficulty, codex and stamp with invalid unlocked_heroes in v1 backup
+PASS | Both copies repaired after invalid unlocked_heroes in v1 backup
+PASS | Keep current hero, difficulty, codex and stamp with invalid selected_hero in v1 primary
+PASS | Both copies repaired after invalid selected_hero in v1 primary
+PASS | Keep current hero, difficulty, codex and stamp with invalid selected_hero in v1 backup
+PASS | Both copies repaired after invalid selected_hero in v1 backup
+PASS | Keep current hero, difficulty, codex and stamp with invalid secondary_spell in v1 primary
+PASS | Both copies repaired after invalid secondary_spell in v1 primary
+PASS | Keep current hero, difficulty, codex and stamp with invalid secondary_spell in v1 backup
+PASS | Both copies repaired after invalid secondary_spell in v1 backup
+PASS | Keep current hero, difficulty, codex and stamp with invalid expedition_unlocked in v1 primary
+PASS | Both copies repaired after invalid expedition_unlocked in v1 primary
+PASS | Keep current hero, difficulty, codex and stamp with invalid expedition_unlocked in v1 backup
+PASS | Both copies repaired after invalid expedition_unlocked in v1 backup
+PASS | Reject invalid v2 unlock field and restore from the good copy
+PASS | Reject invalid v3 unlock field and restore from the good copy
+PASS | Merge the old frost unlock with the newer ledger, watch, expedition and loadout
+PASS | Minimal v1 profile still migrates exactly once
+Profile recovery smoke finished with 0 failure(s).
+
+1.34.0 -> local project
+PASS | Old version reached camp
+PASS | Old files complete
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+
+1.35.0 -> local project
+PASS | Old version reached camp
+PASS | Old files complete
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+
+1.35.0-ember -> local project
+PASS | Old version reached camp
+PASS | Old files complete
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+
+M9.3 separate process: first
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Reached menu control trip
+PASS | Locked until a Normal or higher full clear
+PASS | Reached menu control wasteland
+PASS | Easy victory leaves the unlock gate intact
+PASS | Reached menu control mine
+PASS | Expedition unlocked and persisted
+PASS | Reached menu control trip
+PASS | Choose one of two starting maps
+PASS | First leg is a short mine
+PASS | Only gallery starts open
+PASS | Elite pair replaces boss
+PASS | Spend the expedition last light
+PASS | Camp offers fire forks and stock
+PASS | Camp was backed up before claiming
+M9.3 smoke finished with 0 failure(s).
+
+M9.3 separate process: claim
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Reached menu control trip
+PASS | Reopen unclaimed camp
+PASS | Reward claimed once
+M9.3 smoke finished with 0 failure(s).
+
+M9.3 separate process: resume
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Reached menu control trip
+PASS | Restore claimed fire branch
+PASS | HP, one-second protection and personal charm
+PASS | Camp reload does not renew a spent light
+PASS | Fire prerequisites, focus and reroll budget survive camp
+PASS | Fusion and tracking restored after camp
+PASS | Carry growth, spells and gallery reward
+PASS | No stale room, loot or enemies
+PASS | Ember counts hits rather than splash victims
+PASS | Fire field pauses
+PASS | Ember field ends after four ticks, plus six burn damage with one second left
+PASS | City receives switched branch
+PASS | Core boosts direct damage and reduces blast radius
+PASS | Defeat clears both saves
+PASS | Same seed retries at stage one with different gear and route
+PASS | Ferry reward and ice options
+PASS | Stock heals once with cap
+PASS | Only one final supply
+PASS | Victory clears the camp
+PASS | Reached menu control trial
+PASS | Fresh Easy trial still has one small fireball
+M9.3 smoke finished with 0 failure(s).

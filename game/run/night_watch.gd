@@ -18,6 +18,7 @@ const PACKS := ["重甲追兵", "追兵与冲锋", "重甲与投射", "追兵与
 const TRAITS := ["重甲", "双响", "裂壳", "引路"]
 const TIPS := ["绕行避开重甲", "双响 · 离开两次落点", "裂壳 · 锁向后绕背", "引路 · 避开纵队"]
 const RADIUS := 1.65
+const CAMP_HEAL := 20
 const HINTS := {
 	Heroes.LAMPLIGHTER: "提灯绕行，引追兵踩进余烬火圈",
 	Heroes.NIGHTWATCH: "穿过灯阵加速，拉直怪群让霜针贯穿",
@@ -205,6 +206,10 @@ func after_combat(run) -> void:
 		_prepare(run)
 
 
+func camp_recovery(life) -> int:
+	return clampi(life.max_health - life.current_health, 0, CAMP_HEAL)
+
+
 func decide(run, extract: bool) -> void:
 	if not waiting or run.outcome != run.Outcome.ACTIVE:
 		return
@@ -212,5 +217,5 @@ func decide(run, extract: bool) -> void:
 	if extract:
 		run._finish(run.Outcome.WON)
 	else:
-		run.health.restore_health(20)
+		run.health.restore_health(camp_recovery(run.health))
 		_prepare(run)

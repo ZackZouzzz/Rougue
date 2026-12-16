@@ -1,0 +1,67 @@
+Windows, Godot 4.8.0. Inputs re-extracted from dist independently of staging. Separate temporary profiles. Scripted menu_upgrade.gd. No device transfer.
+PASS Android APK v2/v3 same certificate as 1.35.0-ember. 16 KB alignment verified.
+PASS Manifest and adaptive icon links. AAPT also reports the extra themed_icon resource.
+PASS handoff 0 windows.exe -> android.zip
+PASS handoff 1 android.zip -> ios.pck
+PASS handoff 2 ios.pck -> ShouDengRen-1.35.1-night-windows-x64.exe
+FINISHED
+
+create 0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Old version reached camp
+PASS | Old files complete
+
+resume 0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+
+create 1
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Old version reached camp
+PASS | Old files complete
+
+resume 1
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+
+create 2
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Old version reached camp
+PASS | Old files complete
+
+resume 2
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two

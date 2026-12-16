@@ -12,6 +12,7 @@ const TABS := Watch.MODES + [Weekly.MODE]
 const Config = Watch.Config
 const Heroes = Watch.Heroes
 const Lang = Watch.Lang
+const PendingPress = preload("res://game/ui/pending_press.gd")
 const GOLD := Color("#ffda90")
 const MINT := Color("#91edd0")
 const PALE := Color("#c1d2db")
@@ -26,6 +27,7 @@ var hero_button: Button
 var spell_button: Button
 var cancel: Button
 var start: Button
+var retry_save: Button
 var profile: Profile
 var hero: StringName
 var secondary: StringName
@@ -76,6 +78,9 @@ func _ready() -> void:
 	record = _label(stack, GOLD, 17)
 	var actions := _row(stack)
 	cancel = _button(actions, "", PALE)
+	retry_save = _button(actions, Lang.t("重试保存"), MINT)
+	retry_save.name = "RetryWatchSave"
+	retry_save.hide()
 	start = _button(actions, "", GOLD)
 	start.add_theme_stylebox_override("normal", _box(Color("#214d43"), MINT.darkened(0.3)))
 	cancel.pressed.connect(func():
@@ -132,6 +137,7 @@ func _label(parent: Control, tint: Color, px: int) -> Label:
 func open(data: Profile, archive_week := -1) -> void:
 	profile = data
 	camping = false
+	retry_save.hide()
 	tabs.show()
 	week = Weekly.today() if archive_week < 0 else archive_week
 	if archive_week >= 0:
@@ -162,6 +168,7 @@ func _change_spell() -> void:
 
 
 func _select(key: String) -> void:
+	PendingPress.cancel(start)
 	mode = key
 	for i in modes.size():
 		var selected: bool = TABS[i] == key
@@ -205,6 +212,7 @@ func _select(key: String) -> void:
 
 
 func _show_week(index: int) -> void:
+	PendingPress.cancel(start)
 	var latest := Weekly.today()
 	week = clampi(index, 0, maxi(0, latest))
 	previous.disabled = week <= 0
@@ -249,9 +257,13 @@ func camp(run, data: Profile, saved: bool) -> void:
 	var wave: int = run.watch.cleared
 	title.text = Lang.t("守夜营地  ·  完成第 %d 波") % wave
 	gate.text = Lang.t("生命 %d / %d    ·    击败 %d") % [run.health.current_health, run.health.max_health, run.defeated_count]
-	brief.text = Lang.t("下三波  ·  %s") % Lang.t(Watch.PACKS[Watch.pack(wave + 1)]) + "\n" + Lang.t("继续可回复 20 生命，战败仅保留最远清场记录。")
-	record.text = _bests() if saved else Lang.t("保存失败，请重试")
+	var hp: int = run.health.current_health
+	var gain: int = run.watch.camp_recovery(run.health)
+	var recovery := Lang.t("继续后生命 %d → %d") % [hp, hp + gain] if gain else Lang.t("生命已满")
+	brief.text = Lang.t("下三波  ·  %s") % Lang.t(Watch.PACKS[Watch.pack(wave + 1)]) + "\n" + recovery + Lang.t("  ·  战败只记录清场波数")
+	record.text = _bests() if saved else Lang.t("清场纪录未保存，可以重试")
+	retry_save.visible = not saved
 	cancel.text = Lang.t("撤离并结算")
 	start.text = Lang.t("继续守夜")
 	start.disabled = false
-	start.grab_focus()
+	(start if saved else retry_save).grab_focus()

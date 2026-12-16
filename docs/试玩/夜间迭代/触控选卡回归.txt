@@ -1,0 +1,70 @@
+Windows / Godot 4.8 / test script input and lifecycle simulation
+Before: upgrade touch, seed 9413, 1280x540
+ERROR: zh stale release accepted a reward after next
+ERROR: zh stale release accepted a reward after reroll
+ERROR: zh stale release accepted a reward after background
+ERROR: en stale release accepted a reward after next
+ERROR: en stale release accepted a reward after reroll
+ERROR: en stale release accepted a reward after background
+
+Other focused probes before the corresponding fixes (first assertion per path)
+contract / ERROR: FAIL | A new preview needs a fresh confirmation
+android_touch_smoke / ERROR: FAIL | Returning to the camp does not extract on an old release
+expedition_ui_smoke / ERROR: Changing rewards requires a new confirmation
+abandon / ERROR: Old confirmation never abandons a trip
+resume / ERROR: Background preserves trip
+
+Rendered after fixes
+720x540 upgrade_touch_smoke 0
+Upgrade touch smoke finished with 0 failure(s).
+720x540 android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+720x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+960x540 upgrade_touch_smoke 0
+Upgrade touch smoke finished with 0 failure(s).
+960x540 android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+960x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+1280x540 upgrade_touch_smoke 0
+Upgrade touch smoke finished with 0 failure(s).
+1280x540 android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+1280x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+FINISHED
+720x540 / zh card texts 83, skill previews 44, two learned recipes
+720x540 / en card texts 83, skill previews 44, two learned recipes
+960x540 / zh card texts 83, skill previews 44, two learned recipes
+960x540 / en card texts 83, skill previews 44, two learned recipes
+1280x540 / zh card texts 83, skill previews 44, two learned recipes
+1280x540 / en card texts 83, skill previews 44, two learned recipes
+
+Isolated headless after fixes
+PASS import 0
+PASS isolation 0
+PASS m2_1_smoke 0
+PASS m2_2_smoke 0
+PASS m6_4_smoke 0
+PASS m8_1_smoke 0
+PASS m8_2_smoke 0
+PASS m8_3_smoke 0
+PASS m9_3_smoke 0
+PASS m11_1_smoke 0
+PASS m11_2_smoke 0
+PASS m11_3_smoke 0
+PASS m11_5_smoke 0
+PASS m11_7_smoke 0
+PASS m12_2_smoke 0
+PASS ios_font_smoke 0
+PASS menu_navigation_smoke 0
+PASS entrance_smoke 0
+PASS solo_language_smoke 0
+PASS upgrade_touch_smoke 0
+PASS android_touch_smoke 0
+PASS expedition_ui_smoke 0
+PASS beacon_ember_hud 0
+Completed 21 cases, 0 failed
+Exit 0
+FINISHED

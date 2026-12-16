@@ -40,7 +40,7 @@ func _init() -> void:
 
 func migrate(stamps: Dictionary) -> void:
 	for key in ESSENCE:
-		if stamps.has(key):
+		if stamps.has(key) and ranks[key] == 0:
 			wallets[key] = 3
 			ranks[key] = 1
 

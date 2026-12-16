@@ -9,19 +9,49 @@ func _verify() -> void:
 	app._profile.unlock_expedition()
 	for route in 2:
 		var wins := 0
+		var branch := "ice_shuttle" if route == 0 else "ember"
 		for seed_id in SEEDS:
-			var report := await _journey(route, seed_id, false)
-			if report.size() == 3 and report.back().result == "WON":
-				if wins == 0:
-					var replay := await _journey(route, seed_id, true)
-					_check(report == replay, "Same route after both camp reloads including upgrade candidates and HP")
+			if await _compare_camps(route, seed_id, [branch, "heal"]):
 				wins += 1
 		_check(wins > 0, "Cleared route %d on %d seeds" % [route, wins])
+		# Hold the seed and build constant to check the other ways into Night City.
+		for choices in [[branch, "swap"], [branch, "switch"], ["stock", "hail" if route == 0 else "core"]]:
+			await _compare_camps(route, SEEDS[0], choices)
 	print("M9.3 playthrough finished with %d failure(s)." % _failures)
 	quit(1 if _failures else 0)
 
 
-func _journey(route: int, seed_id: int, reload_camps: bool) -> Array:
+func _compare_camps(route: int, seed_id: int, choices: Array) -> bool:
+	var report := await _journey(route, seed_id, false, choices)
+	var replay := await _journey(route, seed_id, true, choices)
+	var label := "route %d seed %d %s" % [route, seed_id, str(choices)]
+	_check(report == replay, "Matches after camp reloads on " + label)
+	if choices[1] != "heal":
+		_check(report.size() == 3, "Reached city with alternate supplies on " + label)
+	return report.size() == 3 and report.back().result == "WON"
+
+
+func _check_entry(run: Run, route: int, previous: Dictionary, choices: Array) -> void:
+	var heal := int({"stock": 15, "heal": 25}.get(choices.back(), 0))
+	var expected_hp := mini(int(previous.max_hp), int(previous.hp) + heal)
+	var fork: String = choices[0]
+	if choices.back() == "switch":
+		fork = "hail" if route == 0 else "core"
+	elif choices.size() == 2 and fork == "stock":
+		fork = choices[1]
+	var charm := "return_knot" if route == 0 else "copper"
+	if choices.back() == "swap":
+		charm = "copper" if route == 0 else "return_knot"
+	var branch := run.combat.elemental.frost_branch if route == 0 else run.combat.elemental.fire_branch
+	_check(branch == ("" if fork == "stock" else fork) and run.health.charm.id == charm,
+		"Chosen branch and charm active in combat")
+	_check(run.health.current_health == expected_hp and run.health.max_health == previous.max_hp
+		and run.progression.level == previous.level and run.progression.experience == previous.xp
+		and run.progression.upgrade_stacks == previous.upgrades,
+		"Exact health, experience and learned skills on entry")
+
+
+func _journey(route: int, seed_id: int, reload_camps: bool, choices: Array) -> Array:
 	var app := current_scene
 	var panel = app.itinerary
 	app.entrance.actions.trip.pressed.emit()
@@ -34,6 +64,12 @@ func _journey(route: int, seed_id: int, reload_camps: bool) -> Array:
 	var report := []
 	for stage in 3:
 		var run := app.active_run as Run
+		var start_hp := run.health.current_health
+		var d := run.setup.expedition
+		_check(d.seed == seed_id and d.stage == stage and d.claims == choices.slice(0, stage),
+			"Root seed and one reward per completed leg")
+		if stage > 0:
+			_check_entry(run, route, report.back(), d.claims)
 		var offers := []
 		var obj := run.objective
 		var path := [0, 2] if run.ferry != null else [0, 1]
@@ -89,27 +125,34 @@ func _journey(route: int, seed_id: int, reload_camps: bool) -> Array:
 			var step := target - pos
 			run.touch_movement = (Vector2(step.x, step.z) * 10.0).limit_length()
 			await _wait_ticks(4)
-		var d := run.setup.expedition
 		var row := {"route": route, "seed": seed_id, "map": run.level_id, "stage": stage,
+			"start_hp": start_hp, "max_hp": run.health.max_health, "upgrades": run.progression.upgrade_stacks.duplicate(),
 			"hp": run.health.current_health, "level": run.progression.level, "xp": run.progression.experience,
 			"ticks": run.elapsed_ticks, "lit": obj.lit_count, "result": Run.Outcome.keys()[run.outcome],
 			"branch": d.branch, "charm": d.charm, "offers": offers, "damage": run.stats.damage_by_source,
 			"ember": run.combat.elemental.ember_zones, "ice": run.combat.elemental.frost_hits,
 			"charm_uses": run.health.charm.uses, "candidates": app.expedition.data.get("candidates", []).duplicate()}
-		print("TRIP_RUN ", JSON.stringify({"reload": reload_camps, "leg": row}))
+		print("TRIP_RUN ", JSON.stringify({"reload": reload_camps, "leg": row, "choices": choices}))
 		report.append(row)
 		if run.outcome != Run.Outcome.WON or stage == 2:
 			break
 		if reload_camps:
 			panel.cancel.pressed.emit()
 			await process_frame
-			app.entrance.actions.trip.pressed.emit()
-		panel.cards[(0 if route == 0 else 1) if stage == 0 else 0].pressed.emit()
+			app.entrance.main.pressed.emit()
+			_check(panel.mode == "claim" and app.expedition.data.candidates == row.candidates,
+				"Home restores the unclaimed supply")
+		var index: int = app.expedition.data.candidates.find(choices[stage])
+		if not _check(index >= 0, "Requested supply available"):
+			quit(1)
+			return report
+		panel.cards[index].pressed.emit()
 		panel.confirm.pressed.emit()
 		if reload_camps:
 			panel.cancel.pressed.emit()
 			await process_frame
-			app.entrance.actions.trip.pressed.emit()
+			app.entrance.main.pressed.emit()
+			_check(panel.mode == "ready", "Home restores the confirmed supply")
 		panel.confirm.pressed.emit()
 		await process_frame
 	app._return_to_menu()

@@ -1,0 +1,103 @@
+Extracted delivery packages. Scripted, temporary profiles. Touch events only after loading a fixed trial seed, no forced outcomes or upgrades.
+Kept circling in Windows renderer, APK assets at 1200x540
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+ticks=1800 hp=78 kills=6 drafts=2 resumed=2
+ticks=3600 hp=70 kills=13 drafts=4 resumed=4
+ticks=5400 hp=38 kills=22 drafts=5 resumed=5
+ticks=7200 hp=27 kills=30 drafts=6 resumed=6
+ticks=9000 hp=23 kills=36 drafts=7 resumed=7
+Seed=9413 outcome=DEFEATED elapsed=10341 hp=0 kills=43 drafts=7 resumed=7 wall_ms=174041
+Circle trial finished with 1 failure(s).
+ERROR: Did not reach trial time limit
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (circle.gd:19)
+       [1] _play (circle.gd:83)
+
+After 90 seconds, place lamp. Headless --fixed-fps 60
+windows.exe
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ticks=1800 hp=78 kills=6 drafts=2 resumed=2
+ticks=3600 hp=70 kills=13 drafts=4 resumed=4
+ticks=5400 hp=38 kills=22 drafts=5 resumed=5
+Placed via lamp button at 5489
+Seed=9413 outcome=WON elapsed=5969 hp=31 kills=23 drafts=5 resumed=5 wall_ms=1238
+Circle lamp finished with 0 failure(s).
+
+android.zip
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ticks=1800 hp=78 kills=6 drafts=2 resumed=2
+ticks=3600 hp=70 kills=13 drafts=4 resumed=4
+ticks=5400 hp=38 kills=22 drafts=5 resumed=5
+Placed via lamp button at 5489
+Seed=9413 outcome=WON elapsed=5969 hp=31 kills=23 drafts=5 resumed=5 wall_ms=1176
+Circle lamp finished with 0 failure(s).
+
+ios.pck
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ticks=1800 hp=78 kills=6 drafts=2 resumed=2
+ticks=3600 hp=70 kills=13 drafts=4 resumed=4
+ticks=5400 hp=38 kills=22 drafts=5 resumed=5
+Placed via lamp button at 5489
+Seed=9413 outcome=WON elapsed=5969 hp=31 kills=23 drafts=5 resumed=5 wall_ms=1224
+Circle lamp finished with 0 failure(s).
+
+Fixed-step, four routes. Route 0 is the original path repeated, 1 reversed, 2 wider and slower, 3 wider and reversed. A defeat before 180 s fails the extra survival assertion.
+Route 0
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ticks=1800 hp=78 kills=6 drafts=2 resumed=2
+ticks=3600 hp=70 kills=13 drafts=4 resumed=4
+ticks=5400 hp=38 kills=22 drafts=5 resumed=5
+ticks=7200 hp=27 kills=30 drafts=6 resumed=6
+ticks=9000 hp=23 kills=36 drafts=7 resumed=7
+Seed=9413 outcome=DEFEATED elapsed=10341 hp=0 kills=43 drafts=7 resumed=7 wall_ms=1712
+ERROR: Did not reach trial time limit
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (circle-alt.gd:19)
+       [1] _play (circle-alt.gd:86)
+Circle trial finished with 1 failure(s).
+
+Route 1
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ticks=1800 hp=99 kills=6 drafts=2 resumed=2
+ticks=3600 hp=84 kills=14 drafts=4 resumed=4
+ticks=5400 hp=59 kills=22 drafts=5 resumed=5
+ticks=7200 hp=41 kills=29 drafts=6 resumed=6
+ticks=9000 hp=23 kills=37 drafts=7 resumed=7
+Seed=9413 outcome=TIMED_OUT elapsed=10800 hp=5 kills=45 drafts=8 resumed=8 wall_ms=1794
+Circle trial finished with 0 failure(s).
+
+Route 2
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ticks=1800 hp=85 kills=6 drafts=2 resumed=2
+ticks=3600 hp=74 kills=13 drafts=3 resumed=3
+ticks=5400 hp=59 kills=22 drafts=5 resumed=5
+ticks=7200 hp=41 kills=29 drafts=6 resumed=6
+ticks=9000 hp=16 kills=37 drafts=7 resumed=7
+Seed=9413 outcome=TIMED_OUT elapsed=10800 hp=1 kills=45 drafts=8 resumed=8 wall_ms=1899
+Circle trial finished with 0 failure(s).
+
+Route 3
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+ticks=1800 hp=99 kills=6 drafts=2 resumed=2
+ticks=3600 hp=67 kills=14 drafts=3 resumed=3
+ticks=5400 hp=59 kills=22 drafts=5 resumed=5
+ticks=7200 hp=27 kills=29 drafts=6 resumed=6
+ticks=9000 hp=9 kills=37 drafts=7 resumed=7
+Seed=9413 outcome=DEFEATED elapsed=10064 hp=0 kills=42 drafts=7 resumed=7 wall_ms=1632
+ERROR: Did not reach trial time limit
+   at: push_error (core/variant/variant_utility.cpp:1024)
+   GDScript backtrace (most recent call first):
+       [0] _check (circle-alt.gd:19)
+       [1] _play (circle-alt.gd:86)
+Circle trial finished with 1 failure(s).

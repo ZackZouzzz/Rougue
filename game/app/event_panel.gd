@@ -2,6 +2,7 @@ extends ColorRect
 signal resolve(ticket: int, choice: String)
 signal later
 const Lang = preload("res://game/ui/language.gd")
+const PendingPress = preload("res://game/ui/pending_press.gd")
 const Events = preload("res://game/run/run_events.gd")
 const GOLD := Color("#ffda90")
 const MINT := Color("#91edd0")
@@ -132,6 +133,7 @@ func display(run) -> void:
 
 
 func _select(index: int) -> void:
+	PendingPress.cancel(accept)
 	if index >= 0:
 		options[index].grab_focus()
 	selected = "" if index < 0 else _ids[index]

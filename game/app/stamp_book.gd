@@ -1,6 +1,7 @@
 extends CenterContainer
 
 const Lang = preload("res://game/ui/language.gd")
+const PendingPress = preload("res://game/ui/pending_press.gd")
 
 signal back
 signal visit(key: String)
@@ -16,8 +17,10 @@ const GOALS := [
 	"守夜 · 精英每 2 秒转向。橙色正面减伤 35%，绕到青色背面增伤 65%。"]
 var cards: Array[Button] = []
 var title := Label.new()
+var info := Label.new()
 var hint := Label.new()
 var start := Button.new()
+var show_map := Button.new()
 var selected := 0
 var _diff := ""
 var _unlocked := false
@@ -32,8 +35,6 @@ func _ready() -> void:
 	stack.add_theme_constant_override("separation", 10)
 	stack.custom_minimum_size.x = 756
 	_caption(stack, title, 30, Color("#ffda90"))
-	var info := Label.new()
-	info.text = Lang.t("普通及以上难度通关盖章   ·   再次完成可刷新个人最佳用时")
 	_caption(stack, info, 16, Color("#acc6c7"))
 	var grid := GridContainer.new()
 	grid.columns = 4
@@ -56,11 +57,17 @@ func _ready() -> void:
 	cancel.text = Lang.t("返回菜单")
 	cancel.pressed.connect(func(): back.emit())
 	start.pressed.connect(func(): visit.emit(Profile.STAMPS.keys()[selected]))
+	show_map.name = "ShowMap"
+	show_map.pressed.connect(func():
+		var key: String = Profile.STAMPS.keys()[selected]
+		if key in Setup.CONTRACTS:
+			_select(Profile.STAMPS.keys().find(String(Setup.CONTRACTS[key]))))
 	difficulty_button.pressed.connect(func():
+		PendingPress.cancel(start)
 		var options := Setup.CONTRACT_DIFFICULTIES
 		contract_difficulty = options[(options.find(contract_difficulty) + 1) % options.size()]
 		_update_difficulty())
-	for button: Button in [cancel, difficulty_button, start]:
+	for button: Button in [cancel, show_map, difficulty_button, start]:
 		actions.add_child(button)
 		button.custom_minimum_size.y = 46
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -73,22 +80,31 @@ func _caption(parent: Control, label: Label, size_px: int, tint: Color) -> void:
 	label.add_theme_color_override("font_color", tint)
 
 
-func open(profile: Profile, difficulty: StringName) -> void:
+static func centiseconds(ms: int) -> int:
+	return roundi(ms / 10.0)
+
+
+func open(profile: Profile, difficulty: StringName, contract := "", contract_level := &"") -> void:
 	_profile = profile
 	contract_difficulty = difficulty if difficulty in Setup.CONTRACT_DIFFICULTIES else Config.NORMAL
-	_update_difficulty()
 	_diff = Lang.t(Config.DIFFICULTY_NAMES[contract_difficulty])
+	if contract in Setup.CONTRACTS:
+		selected = Profile.STAMPS.keys().find(contract)
+		if contract_level in Setup.CONTRACT_DIFFICULTIES:
+			contract_difficulty = contract_level
+	_update_difficulty()
 	_unlocked = profile.expedition_unlocked
 	title.text = Lang.t("地图印章   ·   %d / %d") % [profile.stamps.size(), cards.size()]
 	for i in cards.size():
 		var key: String = Profile.STAMPS.keys()[i]
 		var ms := int(profile.stamps.get(key, 0))
-		var status := Lang.t("未完成") if ms <= 0 else "%02d:%02d.%02d" % [ms / 60000, ms / 1000 % 60, ms / 10 % 100]
-		var contract := key in Setup.CONTRACTS
-		if contract and not profile.can_contract(key):
+		var cs := centiseconds(ms)
+		var status := Lang.t("未完成") if ms <= 0 else "%02d:%02d.%02d" % [cs / 6000, cs / 100 % 60, cs % 100]
+		var is_contract := key in Setup.CONTRACTS
+		if is_contract and not profile.can_contract(key):
 			status = Lang.t("尚未解锁")
-		cards[i].text = ("◆  " if ms else ("☆  " if contract else "◇  ")) + Lang.t(Profile.STAMPS[key]) + "\n" + status
-		var tint := Color("#ffd78d") if ms else (Color("#90ebd3") if contract else Color("#b0c6c8"))
+		cards[i].text = ("◆  " if ms else ("☆  " if is_contract else "◇  ")) + Lang.t(Profile.STAMPS[key]) + "\n" + status
+		var tint := Color("#ffd78d") if ms else (Color("#90ebd3") if is_contract else Color("#b0c6c8"))
 		for state in ["font_color", "font_hover_color", "font_focus_color"]:
 			cards[i].add_theme_color_override(state, tint)
 	_select(selected)
@@ -99,6 +115,9 @@ func _update_difficulty() -> void:
 
 
 func _select(index: int) -> void:
+	PendingPress.cancel(start)
+	PendingPress.cancel(show_map)
+	PendingPress.cancel(difficulty_button)
 	selected = index
 	for i in cards.size():
 		var style := StyleBoxFlat.new()
@@ -110,15 +129,25 @@ func _select(index: int) -> void:
 			cards[i].add_theme_stylebox_override(key, style)
 	cards[index].grab_focus()
 	hint.text = Lang.t(GOALS[index])
+	info.text = Lang.t("普通及以上难度通关盖章   ·   再次完成可刷新个人最佳用时")
 	start.disabled = false
+	start.show()
+	show_map.hide()
 	var key: String = Profile.STAMPS.keys()[index]
 	difficulty_button.visible = key in Setup.CONTRACTS
 	if difficulty_button.visible:
 		var unlocked := _profile.can_contract(key)
 		var stage := Lang.t(Setup.LEVEL_NAMES[Setup.CONTRACTS[key]])
-		difficulty_button.disabled = not unlocked
+		difficulty_button.visible = unlocked
+		start.visible = unlocked
 		start.disabled = not unlocked
-		start.text = Lang.t("挑战契约 · %s") % stage if unlocked else Lang.t("先通关%s") % stage
+		show_map.visible = not unlocked
+		if unlocked:
+			info.text = Lang.t("三档难度共用契约最佳用时  ·  不影响原图纪录和奖励")
+			start.text = Lang.t("挑战契约 · %s") % stage
+		else:
+			info.text = Lang.t("普通或以上难度通关%s，解锁此契约") % stage
+			show_map.text = Lang.t("查看原图 · %s") % stage
 	elif key.begins_with("trip_"):
 		start.text = Lang.t("单人远征 · 优先继续存档") if _unlocked else Lang.t("普通通关一张正式地图后开放")
 		start.disabled = not _unlocked

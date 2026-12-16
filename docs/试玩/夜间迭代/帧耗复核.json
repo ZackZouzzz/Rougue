@@ -1,0 +1,264 @@
+{
+  "frame_intervals": {
+    "old_4096": {
+      "frames": 6956,
+      "sampled_wall_s": 225.85,
+      "over16_7": 1272,
+      "over100": 146,
+      "over1000": 70,
+      "wall_over100ms_pct": 57.46,
+      "max_ms": 2075.94
+    },
+    "old_1024_timeout": {
+      "frames": 2227,
+      "sampled_wall_s": 238.572,
+      "over16_7": 1218,
+      "over100": 166,
+      "over1000": 96,
+      "wall_over100ms_pct": 82.14,
+      "max_ms": 2092.161
+    },
+    "raw": {
+      "frames": 13297,
+      "sampled_wall_s": 120.006,
+      "over16_7": 1,
+      "over100": 0,
+      "over1000": 0,
+      "wall_over100ms_pct": 0.0,
+      "max_ms": 17.461
+    },
+    "trace": {
+      "frames": 13281,
+      "sampled_wall_s": 120.012,
+      "over16_7": 0,
+      "over100": 0,
+      "over1000": 0,
+      "wall_over100ms_pct": 0.0,
+      "max_ms": 16.515
+    }
+  },
+  "baseline": {
+    "drop_nodes": 7303,
+    "drops": 138411,
+    "engine": "4.8-stable (official)",
+    "frames": 13297,
+    "max_bolts": 300,
+    "max_enemies": 200,
+    "memory": 0,
+    "p50_ms": 10.301,
+    "p95_ms": 12.288,
+    "p99_ms": 13.034,
+    "peak_draw_calls": 326,
+    "real_seconds": 121.901,
+    "resolution": "(1920, 1080)",
+    "simulated_seconds": 122.0
+  },
+  "diagnostic": {
+    "run": {
+      "complete": true,
+      "display": "Windows",
+      "drop_nodes": 7303,
+      "drops": 138411,
+      "engine": "4.8-stable (official)",
+      "frames": 13281,
+      "max_bolts": 300,
+      "max_enemies": 200,
+      "memory": 0,
+      "p50_ms": 10.303,
+      "p95_ms": 12.212,
+      "p99_ms": 12.826,
+      "peak_draw_calls": 324,
+      "physics_hz": 60,
+      "real_seconds": 121.913,
+      "release": true,
+      "requested_seconds": 120,
+      "resolution": "(1920, 1080)",
+      "sampled_sim_seconds": 120.0,
+      "simulated_seconds": 122.0,
+      "spawn_seed": 9413,
+      "vsync_disabled": true,
+      "warmup_seconds": 2
+    },
+    "full_workload": true,
+    "met_frame_budget": true,
+    "overall": {
+      "frames": 13281,
+      "wall_s": 120.012,
+      "last_tick": 7320,
+      "drops": 138411,
+      "frame_p95_ms": 12.212,
+      "max_ms": 16.515,
+      "frames_over_16_7_ms": 0,
+      "frames_over_100_ms": 0,
+      "long_frame_wall_pct": 0.0,
+      "focused_frames": 13281,
+      "window_modes": [
+        0
+      ],
+      "multi_step_frames": 0,
+      "physics_frames": 7201,
+      "physics_batch_p95_ms": 4.632,
+      "max_step_p95_ms": 4.632,
+      "drawn_frames": 13281,
+      "before_draw_p95_ms": 4.704,
+      "draw_p95_ms": 2.383,
+      "other_p95_ms": 1.322
+    },
+    "by_simulation_30s": [
+      {
+        "frames": 3321,
+        "wall_s": 30.02,
+        "last_tick": 1920,
+        "drops": 36649,
+        "frame_p95_ms": 12.199,
+        "max_ms": 16.515,
+        "frames_over_16_7_ms": 0,
+        "frames_over_100_ms": 0,
+        "long_frame_wall_pct": 0.0,
+        "focused_frames": 3321,
+        "window_modes": [
+          0
+        ],
+        "multi_step_frames": 0,
+        "physics_frames": 1801,
+        "physics_batch_p95_ms": 4.642,
+        "max_step_p95_ms": 4.642,
+        "drawn_frames": 3321,
+        "before_draw_p95_ms": 4.734,
+        "draw_p95_ms": 2.42,
+        "other_p95_ms": 1.344
+      },
+      {
+        "frames": 3328,
+        "wall_s": 30.0,
+        "last_tick": 3720,
+        "drops": 70367,
+        "frame_p95_ms": 12.202,
+        "max_ms": 14.992,
+        "frames_over_16_7_ms": 0,
+        "frames_over_100_ms": 0,
+        "long_frame_wall_pct": 0.0,
+        "focused_frames": 3328,
+        "window_modes": [
+          0
+        ],
+        "multi_step_frames": 0,
+        "physics_frames": 1800,
+        "physics_batch_p95_ms": 4.612,
+        "max_step_p95_ms": 4.612,
+        "drawn_frames": 3328,
+        "before_draw_p95_ms": 4.694,
+        "draw_p95_ms": 2.355,
+        "other_p95_ms": 1.313
+      },
+      {
+        "frames": 3298,
+        "wall_s": 30.004,
+        "last_tick": 5520,
+        "drops": 104364,
+        "frame_p95_ms": 12.301,
+        "max_ms": 14.524,
+        "frames_over_16_7_ms": 0,
+        "frames_over_100_ms": 0,
+        "long_frame_wall_pct": 0.0,
+        "focused_frames": 3298,
+        "window_modes": [
+          0
+        ],
+        "multi_step_frames": 0,
+        "physics_frames": 1800,
+        "physics_batch_p95_ms": 4.674,
+        "max_step_p95_ms": 4.674,
+        "drawn_frames": 3298,
+        "before_draw_p95_ms": 4.706,
+        "draw_p95_ms": 2.39,
+        "other_p95_ms": 1.33
+      },
+      {
+        "frames": 3334,
+        "wall_s": 29.988,
+        "last_tick": 7320,
+        "drops": 138411,
+        "frame_p95_ms": 12.134,
+        "max_ms": 14.705,
+        "frames_over_16_7_ms": 0,
+        "frames_over_100_ms": 0,
+        "long_frame_wall_pct": 0.0,
+        "focused_frames": 3334,
+        "window_modes": [
+          0
+        ],
+        "multi_step_frames": 0,
+        "physics_frames": 1800,
+        "physics_batch_p95_ms": 4.602,
+        "max_step_p95_ms": 4.602,
+        "drawn_frames": 3334,
+        "before_draw_p95_ms": 4.681,
+        "draw_p95_ms": 2.372,
+        "other_p95_ms": 1.303
+      }
+    ],
+    "slowest": [
+      {
+        "frame_us": 16515,
+        "tick": 1680,
+        "steps": 1,
+        "physics_batch_us": 5187,
+        "max_step_us": 5187,
+        "before_draw_us": 7171,
+        "draw_us": 2908,
+        "focused": 1,
+        "window_mode": 0,
+        "drops": 32021
+      },
+      {
+        "frame_us": 15345,
+        "tick": 1442,
+        "steps": 1,
+        "physics_batch_us": 6922,
+        "max_step_us": 6922,
+        "before_draw_us": 3903,
+        "draw_us": 2807,
+        "focused": 1,
+        "window_mode": 0,
+        "drops": 27507
+      },
+      {
+        "frame_us": 14992,
+        "tick": 3370,
+        "steps": 1,
+        "physics_batch_us": 5447,
+        "max_step_us": 5447,
+        "before_draw_us": 4691,
+        "draw_us": 3182,
+        "focused": 1,
+        "window_mode": 0,
+        "drops": 63874
+      },
+      {
+        "frame_us": 14705,
+        "tick": 6684,
+        "steps": 1,
+        "physics_batch_us": 5841,
+        "max_step_us": 5841,
+        "before_draw_us": 4030,
+        "draw_us": 3513,
+        "focused": 1,
+        "window_mode": 0,
+        "drops": 126224
+      },
+      {
+        "frame_us": 14524,
+        "tick": 5188,
+        "steps": 1,
+        "physics_batch_us": 5814,
+        "max_step_us": 5814,
+        "before_draw_us": 4225,
+        "draw_us": 3303,
+        "focused": 1,
+        "window_mode": 0,
+        "drops": 97969
+      }
+    ]
+  }
+}

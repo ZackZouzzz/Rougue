@@ -1,0 +1,70 @@
+Godot 4.8 stable, local Windows tests. No device testing.
+Original UI assertions (16 baseline + 2 added before rechecking replay)
+ERROR: FAIL | Held launch after switch to weekly
+ERROR: FAIL | Held launch after change week
+ERROR: FAIL | Show retry save zh-best
+ERROR: FAIL | Show retry save zh-slower
+ERROR: FAIL | Show retry save zh-defeat
+ERROR: FAIL | Show retry save zh-timeout
+ERROR: FAIL | Block incompatible replay
+ERROR: FAIL | Preserve unreadable score
+ERROR: FAIL | Held launch after switch to weekly
+ERROR: FAIL | Held launch after change week
+ERROR: FAIL | Show retry save en-best
+ERROR: FAIL | Show retry save en-slower
+ERROR: FAIL | Show retry save en-defeat
+ERROR: FAIL | Show retry save en-timeout
+ERROR: FAIL | Block incompatible replay
+ERROR: FAIL | Preserve unreadable score
+ERROR: FAIL | Recheck week on replay
+ERROR: FAIL | Recheck week on replay
+
+After: isolated cases
+PASS import 0
+PASS isolation 0
+PASS weekly_recovery_smoke 0
+PASS m12_1_playthrough 0
+PASS m12_1_smoke 0
+PASS watch_recovery_smoke 0
+PASS m11_7_smoke 0
+PASS m11_4_smoke 0
+PASS m11_5_smoke 0
+PASS m11_6_smoke 0
+PASS m12_2_smoke 0
+PASS contract_path_smoke 0
+PASS m6_4_smoke 0
+PASS profile_recovery_smoke 0
+PASS solo_language_smoke 0
+PASS android_touch_smoke 0
+PASS menu_navigation_smoke 0
+PASS upgrade_touch_smoke 0
+PASS expedition_ui_smoke 0
+PASS entrance_smoke 0
+PASS beacon_ember_hud 0
+Completed 19 cases, 0 failed
+Exit 0
+FINISHED
+
+After: touch simulations
+720x540 weekly_recovery_smoke 0
+Weekly recovery finished with 0 failure(s).
+720x540 m12_1_smoke 0
+M12.1 smoke finished with 0 failure(s).
+720x540 watch_recovery_smoke 0
+Watch recovery finished with 0 failure(s).
+960x540 weekly_recovery_smoke 0
+Weekly recovery finished with 0 failure(s).
+960x540 m12_1_smoke 0
+M12.1 smoke finished with 0 failure(s).
+960x540 watch_recovery_smoke 0
+Watch recovery finished with 0 failure(s).
+1280x540 weekly_recovery_smoke 0
+Weekly recovery finished with 0 failure(s).
+1280x540 m12_1_smoke 0
+M12.1 smoke finished with 0 failure(s).
+1280x540 watch_recovery_smoke 0
+Watch recovery finished with 0 failure(s).
+FINISHED
+
+Weekly pilot exact match with weekly-baseline.txt
+WEEKLY first={ "seed": 197165666, "lit": [729, 1669, 2571], "ticks": 3838, "hp": 1, "kills": 110, "result": "WON" } retry={ "seed": 197165666, "lit": [729, 1669, 2571], "ticks": 3838, "hp": 1, "kills": 110, "result": "WON" } saved={ "attempts": 2, "best_ticks": 3838, "config": "5be1c2f03fa29e0c89301757627f54fc3ccbe24865ba08dad8e86796a5779be3", "monday": "2026-12-14", "rules": 1.0, "seed": 197165666.0, "wins": 2 }

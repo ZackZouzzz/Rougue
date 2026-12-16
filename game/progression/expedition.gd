@@ -95,13 +95,18 @@ func finish_leg(run: Node, member = null) -> bool:
 	return save()
 
 
+func recovery_amount(id: String) -> int:
+	var limit := 25 if id == "heal" else 15 if id == "stock" else 0
+	return clampi(int(data.build.max_hp) - int(data.build.hp), 0, limit)
+
+
 func claim(id: String) -> bool:
 	if data.ready or not id in data.candidates or data.claims.size() != int(data.stage) - 1:
 		return false
 	var previous := data.duplicate(true)
 	match id:
 		"heal", "stock":
-			data.build.hp = mini(int(data.build.max_hp), int(data.build.hp) + (25 if id == "heal" else 15))
+			data.build.hp = int(data.build.hp) + recovery_amount(id)
 		"swap":
 			data.charm = other_charm()
 		"switch":

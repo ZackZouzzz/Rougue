@@ -1,0 +1,4 @@
+2ef71d0747c077d94c0c4cca8466da7f259bb8dd3d404c0b786d65c6a67d9355  ShouDengRen-1.35.1-night-windows-x64.exe
+d1f47f0627db7d21621989e32b4215a7742b0cb6054b53e1e98a41cc62370054  ShouDengRen-1.35.1-night-windows-x64.zip
+842b295908545b3dfe4ec314183494d548723711dcd722c601f28ba9f0f70302  ShouDengRen-1.35.1-night-android.apk
+2449cf22c07c44f346f23007eaa9a3ed6c1c43b41ce12f6d37af1f6c5a20bfa5  ShouDengRen-1.35.1-night-ios-xcode.zip

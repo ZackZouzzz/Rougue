@@ -109,14 +109,14 @@ func record(index: int, ticks: int, won: bool) -> Dictionary:
 	var pending := "%s.%d.tmp" % [path, OS.get_process_id()]
 	var file := FileAccess.open(pending, FileAccess.WRITE)
 	if file == null:
-		return {"error": "保存失败，请重试"}
+		return {"error": "保存失败，请重试", "retryable": true}
 	var contents := JSON.stringify(data)
 	file.store_string(contents)
 	file.close()
 	if FileAccess.get_file_as_string(pending) != contents or DirAccess.rename_absolute(
 			ProjectSettings.globalize_path(pending), ProjectSettings.globalize_path(path)) != OK:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(pending))
-		return {"error": "保存失败，请重试"}
+		return {"error": "保存失败，请重试", "retryable": true}
 	data.improved = improved
 	return data
 

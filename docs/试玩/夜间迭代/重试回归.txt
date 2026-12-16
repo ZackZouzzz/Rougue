@@ -1,0 +1,54 @@
+beacon_ember_hud 0
+Beacon HUD finished with 0 failure(s).
+beacon_ember_smoke 0
+Beacon ember smoke finished with 0 failure(s).
+m6_4_smoke 0
+M6.4 smoke finished with 0 failure(s).
+m12_1_smoke 0
+M12.1 smoke finished with 0 failure(s).
+m12_2_smoke 0
+M12.2 smoke finished with 0 failure(s).
+solo_language_smoke 0
+Solo language smoke finished with 0 failure(s).
+android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+FINISHED
+
+PASS | Recall outside and redeploy do not count as a return
+PASS | Separate exits retain the first exit and first physical return
+PASS | Last-tick return and lighting are both recorded
+PASS | Closed encounter stops recording
+PASS | Remote bonus does not invent a return
+
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+zh-guide → 引灯者 · 守阵或离圈近攻
+zh-intercept ↑ 引灯者破绽 · 伤害 ×4
+zh-ember ↑ 拾取余烬 · 充能 +20%
+zh-return → 返阵 · 增援减缓
+zh-impact → 冲锋 · 侧移躲红线
+zh-result 荒原灯站  ·  普通  ·  种子 3202
+本局  3 号灯台 · 未点亮 · 离圈 1 次 · 已拾余烬
+zh-compare 荒原灯站  ·  普通  ·  种子 3202
+本局  3 号灯台 · 8.0 秒 · 离圈 0 次 · 未拾余烬
+上局  3 号灯台 · 未点亮 · 离圈 1 次 · 已拾余烬
+zh-clear 荒原灯站  ·  普通  ·  种子 3202
+本局  1 号灯台 · 9.0 秒 · 离圈 0 次 · 未拾余烬
+上局  3 号灯台 · 8.0 秒 · 离圈 0 次 · 未拾余烬
+委托材料 +2
+en-guide → Guide · Hold or chase up close
+en-intercept ↑ Guide exposed · ×4 damage
+en-ember ↑ Grab ember · +20% charge
+en-return → Return · Fewer reinforcements
+en-impact →← Flankers · Avoid red circles
+en-result Wastes  ·  Normal  ·  Seed 3202
+This run  Beacon 3 · Unlit · Exits 1 · Ember taken
+en-compare Wastes  ·  Normal  ·  Seed 3202
+This run  Beacon 3 · 8.0s · Exits 0 · Ember left
+Last run  Beacon 3 · Unlit · Exits 1 · Ember taken
+en-clear Wastes  ·  Normal  ·  Seed 3202
+This run  Beacon 1 · 9.0s · Exits 0 · Ember left
+Last run  Beacon 3 · 8.0s · Exits 0 · Ember left
+Watch bonus +2
+Beacon HUD finished with 0 failure(s).

@@ -1,0 +1,48 @@
+beacon_ember_smoke 0
+Beacon ember smoke finished with 0 failure(s).
+battle_spells_smoke 0
+Battle spells smoke finished with 0 failure(s).
+m3_2_smoke 0
+M3.2 smoke finished with 0 failure(s).
+m6_2_smoke 0
+M6.2 smoke finished with 0 failure(s).
+m8_2_smoke 0
+M8.2 smoke finished with 0 failure(s).
+m11_7_smoke 0
+M11.7 smoke finished with 0 failure(s).
+m12_2_smoke 0
+M12.2 smoke finished with 0 failure(s).
+difficulty_smoke 0
+Difficulty smoke finished with 0 failure(s).
+m9_3_smoke 0
+M9.3 smoke finished with 0 failure(s).
+m10_1_3_smoke 0
+M10.1.3 smoke finished with 0 failure(s).
+FINISHED
+beacon_ember_smoke 0
+Beacon ember smoke finished with 0 failure(s).
+beacon_ember_hud 0
+Beacon HUD finished with 0 failure(s).
+solo_language_smoke 0
+Solo language smoke finished with 0 failure(s).
+ios_font_smoke 0
+iOS font check finished with 0 failure(s).
+android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+m8_3_smoke 0
+M8.3 smoke finished with 0 failure(s).
+FINISHED
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+OpenGL API 3.3.0 NVIDIA 610.74 - Compatibility - Using Device: NVIDIA - NVIDIA GeForce RTX 4060 Laptop GPU
+
+zh-guide → 引灯者 · 守阵或离圈近攻
+zh-intercept ↑ 引灯者破绽 · 伤害 ×4
+zh-ember ↑ 拾取余烬 · 充能 +20%
+zh-return → 返阵 · 增援减缓
+zh-impact → 冲锋 · 侧移躲红线
+en-guide → Guide · Hold or chase up close
+en-intercept ↑ Guide exposed · ×4 damage
+en-ember ↑ Grab ember · +20% charge
+en-return → Return · Fewer reinforcements
+en-impact →← Flankers · Avoid red circles
+Beacon HUD finished with 0 failure(s).

@@ -1,6 +1,8 @@
 # 守灯人
 
-当前版本 v1.35.0 为中英文单机版。首次启动默认简体中文。打开左下方「设置 → English」切换语言。原有存档、图鉴、印章、周挑战和远征继续点沿用原路径。
+当前为中英文单机版。首次启动默认简体中文。打开左下方「设置 → English」切换语言。原有存档、图鉴、印章、周挑战和远征继续点沿用原路径。
+
+[1.35.1 夜间本地试玩与验收](./docs/试玩/夜间迭代/README.md) 涵盖荒原首台的引灯余烬、同种子对照、触控修复和结算补存。试玩包在本机 dist 目录，仓库发布预设仍为 1.35.0。
 
 Choose **设置 → English** from the home screen. To switch back, select **Settings → 简体中文**. Audio, camera and language preferences are saved locally.
 
@@ -267,6 +269,20 @@ $godot = 'C:\path\to\Godot_v4.8-stable_win64_console.exe'
 ## 验收
 
 当前单机版运行 `tests/solo_language_smoke.gd` 检查语言切换和离线入口。以下含有历代版本的验收记录，局域网多进程用例在单机版停用。
+
+完整的无窗口回归可使用 [独立测试入口](./tests/solo_regression.py)。它在临时工程中导入资源，确认测试存档目录已隔离后再运行单机用例。每项日志单独保存。可在命令末尾加 `--only profile_recovery_smoke m9_3_smoke` 仅检查存档和远征。
+
+```powershell
+$logs = Join-Path $env:TEMP ("rougue-check-" + [guid]::NewGuid().ToString("N"))
+python tests/solo_regression.py $godot $logs
+```
+
+三段远征、守夜、周挑战和地图契约的长流程模拟需单独指定。下面的命令会在新目录保留每项日志。远征会对两条路线各跑五个种子，逐一比较连续游玩和两次补给前后读档的结果。
+
+```powershell
+$routes = Join-Path $env:TEMP ("rougue-routes-" + [guid]::NewGuid().ToString("N"))
+python tests/solo_regression.py $godot $routes --only m9_3_playthrough m11_7_watch m12_1_playthrough m12_2_playthrough
+```
 
 在同一个 PowerShell 窗口运行以下命令。第一条检查默认入口和启动错误。第二条检查三次进局与返回、玩家数量、复位、XZ 平面上的直行与斜行速度和四边碰撞。
 

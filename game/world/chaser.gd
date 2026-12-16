@@ -25,6 +25,7 @@ var spell_cover: BridgeShield
 var armor_source: Node3D
 var shell_target: Node3D
 var shell_front := Vector3.ZERO
+var intercept_multiplier := 1
 var navigation_waypoint := Vector3.INF
 var _area_victims: Dictionary[int, bool] = {}
 
@@ -155,6 +156,7 @@ func blocks_spell_from(source: Vector3) -> bool:
 
 
 func effective_damage(damage: int) -> int:
+	damage *= intercept_multiplier
 	if shell_target != null and not shell_front.is_zero_approx():
 		var front := shell_front.dot(shell_target.position - position) >= 0
 		damage = maxi(1, roundi(damage * (0.65 if front else 1.65)))

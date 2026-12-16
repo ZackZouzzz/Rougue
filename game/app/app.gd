@@ -38,6 +38,7 @@ const DIFFICULTY_HINTS := {
 	Config.NIGHTMARE: "更快、更密集的怪群，适合熟练玩家",
 }
 const TouchControls = preload("res://game/app/touch_controls.gd")
+const PendingPress = preload("res://game/ui/pending_press.gd")
 const Preferences = preload("res://game/ui/local_preferences.gd")
 var preferences: Preferences
 const QualitySettings = preload("res://game/ui/quality_settings.gd")
@@ -70,6 +71,7 @@ var codex_panel := preload("res://game/app/codex_panel.gd").new()
 var chapters := preload("res://game/app/chapter_map.gd").new()
 @onready var gear_return: Button = $UI/RunOverlay/Center/Panel/Actions/ExitRow/Loadout
 @onready var chapter_return: Button = $UI/RunOverlay/Center/Panel/Actions/ExitRow/Continue
+@onready var contract_return: Button = $UI/RunOverlay/Center/Panel/Actions/ExitRow/ContractReturn
 const Watch = Run.Watch
 const Weekly = PlayerProfile.Weekly
 var watch_panel := preload("res://game/app/watch_panel.gd").new()
@@ -94,6 +96,8 @@ var challenge_picker := LoneLampPicker.new()
 @onready var overlay_title: Label = $UI/RunOverlay/Center/Panel/Actions/Title
 @onready var overlay_summary: Label = $UI/RunOverlay/Center/Panel/Actions/Summary
 @onready var retry_details: Label = $UI/RunOverlay/Center/Panel/Actions/RetryDetails
+@onready var _actions: VBoxContainer = $UI/RunOverlay/Center/Panel/Actions
+@onready var _action_gap := _actions.get_theme_constant("separation")
 @onready var retry_loadout: LoadoutPicker = $UI/RunOverlay/Center/Panel/Actions/RetryLoadout
 @onready var confirm_retry_button: Button = $UI/RunOverlay/Center/Panel/Actions/ConfirmRetry
 @onready var cancel_retry_button: Button = $UI/RunOverlay/Center/Panel/Actions/CancelRetry
@@ -101,6 +105,7 @@ var challenge_picker := LoneLampPicker.new()
 @onready var resume_button: Button = $UI/RunOverlay/Center/Panel/Actions/Resume
 @onready var restart_button: Button = $UI/RunOverlay/Center/Panel/Actions/Restart
 @onready var overlay_return: Button = $UI/RunOverlay/Center/Panel/Actions/ExitRow/ReturnToMenu
+@onready var watch_save: Button = $UI/RunOverlay/Center/Panel/Actions/ExitRow/RetryWatchSave
 @onready var xp_label: Label = $UI/RunHUD/Margin/Row/Experience/Status
 @onready var xp_bar: ProgressBar = $UI/RunHUD/Margin/Row/Experience/Bar
 var fire_panel := preload("res://game/ui/fire_tree_panel.gd").new()
@@ -125,12 +130,14 @@ var fire_panel := preload("res://game/ui/fire_tree_panel.gd").new()
 var active_run: Run
 var _arrivals_seen := {}
 var _view := View.MENU
+var _picker_from_stamps := false
 var _shown_offer := 0
 var _result_title := ""
 var _use_touch := OS.has_feature("mobile")
 var profile_path := PlayerProfile.DEFAULT_PATH
 var _profile: PlayerProfile
 var _retry_waiting := false
+var _previous_ember := ""
 var _playtest_saved := false
 var _easy_start_position: Vector3
 var _easy_has_moved := false
@@ -179,6 +186,9 @@ func _ready() -> void:
 	watch_panel.weekly_depart.connect(_start_weekly)
 	watch_panel.back.connect(_set_view.bind(View.MENU))
 	watch_panel.decision.connect(_decide_watch)
+	watch_panel.retry_save.pressed.connect(_retry_result_save)
+	watch_save.text = Lang.t("重试保存")
+	watch_save.pressed.connect(_retry_result_save)
 	$UI.add_child(event_panel)
 	event_panel.theme = main_menu.theme
 	event_panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -205,6 +215,7 @@ func _ready() -> void:
 	chapters.back.connect(_set_view.bind(View.MENU))
 	chapters.depart.connect(_depart_chapter)
 	chapter_return.pressed.connect(_open_chapters)
+	contract_return.pressed.connect(_review_contract)
 	gear_return.pressed.connect(func():
 		_return_to_menu()
 		entrance.open("gear"))
@@ -436,6 +447,8 @@ func _notification(what: int) -> void:
 	if _use_touch and what in [NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT]:
 		if _view == View.PLAYING and not in_match:
 			_set_view(View.PAUSED)
+		else:
+			PendingPress.cancel_in($UI)
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST and _use_touch:
 		_mobile_back()
 
@@ -457,6 +470,9 @@ func _mobile_back() -> void:
 			get_tree().quit()
 		return
 	if _view == View.RESULTS:
+		if watch_save.visible:
+			watch_save.grab_focus()
+			return
 		_return_to_menu()
 		return
 	var back := InputEventAction.new()
@@ -542,6 +558,26 @@ func _open_stamps() -> void:
 	book.open(_profile, selected_difficulty())
 
 
+func _result_contract() -> String:
+	if not active_run.setup.contract.is_empty():
+		return active_run.setup.contract
+	if chapter_return.visible and not active_run.simple_mode:
+		for key: String in RunSetup.CONTRACTS:
+			if RunSetup.CONTRACTS[key] == active_run.level_id and _profile.can_contract(key):
+				return key
+	return ""
+
+
+func _review_contract() -> void:
+	if _view != View.RESULTS or not contract_return.visible:
+		return
+	var key := _result_contract()
+	var difficulty := active_run.setup.difficulty_id
+	_unload_run()
+	_set_view(View.STAMPS)
+	book.open(_profile, selected_difficulty(), key, difficulty)
+
+
 func _open_chapters() -> void:
 	if _view not in [View.MENU, View.RESULTS] or in_match:
 		return
@@ -588,6 +624,8 @@ func _open_expedition() -> void:
 		var pick := menu_loadout.selection()
 		var diff := selected_difficulty()
 		itinerary.routes(_profile, randi(), Config.NORMAL if diff == Config.EASY else diff, pick.hero_id, pick.secondary_spell)
+	if _picker_from_stamps and itinerary.mode in ["route", "message"]:
+		itinerary.cancel.text = Lang.t("返回印章")
 
 
 func _trip_retry(same_seed: bool) -> void:
@@ -624,8 +662,8 @@ func _claim_supply(choice: String) -> void:
 		lan.expedition.claim(choice)
 		return
 	if _view == View.EXPEDITION and itinerary.mode == "claim":
-		expedition.claim(choice)
-		itinerary.camp(expedition)
+		var claimed := expedition.claim(choice)
+		itinerary.camp(expedition, 0 if claimed else itinerary.selected)
 
 
 func _close_itinerary() -> void:
@@ -633,11 +671,13 @@ func _close_itinerary() -> void:
 		lan.leave()
 		return
 	if itinerary.mode == "abandon":
-		itinerary.camp(expedition)
+		itinerary.camp(expedition, itinerary.selected)
 	elif itinerary.mode == "route" and active_run != null:
 		_set_view(View.PAUSED if active_run.outcome == Run.Outcome.ACTIVE else View.RESULTS)
 	elif itinerary.mode in ["claim", "ready"] and not expedition.save():
 		itinerary.hint.text = expedition.error
+	elif _picker_from_stamps:
+		_resume_stamp_book()
 	else:
 		_return_to_menu()
 
@@ -652,12 +692,22 @@ func _open_challenge() -> void:
 	_set_view(View.CHALLENGE)
 	if active_run == null:
 		challenge_picker.open(Branch.STOCK, -1)
+		if _picker_from_stamps:
+			challenge_picker.cancel.text = Lang.t("返回印章")
 	else:
 		challenge_picker.open(active_run.setup.frost_branch, active_run.run_seed)
 
 
 func _close_challenge() -> void:
+	if _picker_from_stamps:
+		_resume_stamp_book()
+		return
 	_set_view(View.MENU if active_run == null else View.RESULTS)
+
+
+func _resume_stamp_book() -> void:
+	_set_view(View.STAMPS)
+	book.cards[book.selected].grab_focus()
 
 
 func _start_challenge(branch: StringName) -> void:
@@ -680,8 +730,18 @@ func _start_weekly(index: int) -> void:
 	_start_run(Weekly.make_setup(index))
 
 
+func _weekly_archive() -> void:
+	var index := active_run.setup.weekly_index
+	_unload_run()
+	_set_view(View.WATCH)
+	watch_panel.open(_profile, index)
+
+
 func _retry_weekly() -> void:
 	var index := active_run.setup.weekly_index
+	if index > Weekly.today() or _profile.weekly.read_score(index).has("error"):
+		_weekly_archive()
+		return
 	var setup := Weekly.make_setup(index)
 	setup.is_rechallenge = true
 	_unload_run()
@@ -697,8 +757,16 @@ func _finish_weekly(result: Run.Outcome) -> void:
 		_result_title = Lang.t("周挑战新纪录")
 	overlay_summary.text = Lang.t("每周挑战") + "   ·   " + Weekly.monday(index)
 	overlay_summary.text += "\n" + Lang.t("用时 %.2f 秒  ·  击败 %d") % [active_run.elapsed_ticks / 60.0, active_run.defeated_count]
-	overlay_summary.text += "\n" + Weekly.summary(score)
+	var retryable: bool = score.get("retryable", false)
+	overlay_summary.text += "\n" + (Lang.t("成绩未保存，重开或离开将丢失本次成绩") if retryable else Weekly.summary(score))
 	_set_view(View.RESULTS)
+	if retryable:
+		watch_save.show()
+		watch_save.grab_focus()
+	elif score.has("error"):
+		# A changed or unreadable record is protected just like in the archive.
+		retry_button.hide()
+		restart_button.grab_focus()
 
 
 func _start_watch(mode: String, hero: StringName, secondary: StringName) -> void:
@@ -721,6 +789,25 @@ func _record_watch(won: bool) -> bool:
 func _camp_watch() -> void:
 	_set_view(View.CAMP)
 	watch_panel.camp(active_run, _profile, _record_watch(false))
+
+
+func _retry_result_save() -> void:
+	if active_run == null:
+		return
+	# Reuse the frozen result. No combat restart or second playtest entry.
+	if _view == View.CAMP and active_run.watch and watch_panel.retry_save.visible:
+		PendingPress.cancel_in(watch_panel)
+		_camp_watch()
+	elif _view == View.RESULTS and watch_save.visible:
+		PendingPress.cancel_in(overlay)
+		if active_run.setup.weekly:
+			_finish_weekly(active_run.outcome)
+		elif active_run.watch:
+			_finish_watch(active_run.outcome == Run.Outcome.WON)
+		elif active_run.setup.journey and active_run.map_save_failed and not in_match:
+			_end_expedition(active_run.outcome)
+		elif active_run.map_save_failed:
+			_finish_map(active_run.outcome)
 
 
 func _decide_watch(extract: bool) -> void:
@@ -746,13 +833,13 @@ func _finish_watch(won: bool) -> void:
 	var hero := active_run._player.hero_id
 	var saved := _record_watch(won)
 	_result_title = Lang.t("挑战成功" if won else "战败")
+	if won and w.mode == Watch.ENDLESS:
+		_result_title = Lang.t("安全撤离")
 	overlay_summary.text = Lang.t("清场 %d 波    ·    击败 %d    ·    %s") % [w.cleared, active_run.defeated_count,
 		_format_time(floori(float(active_run.elapsed_ticks) / Engine.physics_ticks_per_second))]
 	if not saved:
-		overlay_summary.text += "\n" + Lang.t("保存失败，请重试")
+		overlay_summary.text += "\n" + Lang.t("成绩未保存，重开或离开将丢失本次成绩")
 	elif w.mode == Watch.ENDLESS:
-		if won:
-			_result_title = Lang.t("安全撤离")
 		overlay_summary.text += "\n" + Lang.t("最远清场  %d 波     ·     最佳撤离  %d 波") % [_profile.watch.best, _profile.watch.extracted]
 	elif won and w.mode == Watch.MASTERY:
 		overlay_summary.text += "\n" + Lang.t("专精 · ") + Lang.t(Heroes.definition(hero).name) + "    " + Watch.starter_name(hero)
@@ -761,6 +848,9 @@ func _finish_watch(won: bool) -> void:
 	elif won:
 		overlay_summary.text += "\n" + Lang.t("最快清场  %.2f 秒") % (_profile.watch.elite_ms / 1000.0)
 	_set_view(View.RESULTS)
+	if not saved:
+		watch_save.show()
+		watch_save.grab_focus()
 
 
 func _start_local(level_id: StringName) -> void:
@@ -862,6 +952,8 @@ func _reroll() -> void:
 
 
 func _show_upgrade() -> void:
+	if upgrade_overlay.visible:
+		PendingPress.cancel_in(upgrade_overlay)
 	var progress := active_run.progression
 	fire_panel.display(progress)
 	if Config.Skills.Fusion.base(progress.offer_options[1]) != &"":
@@ -960,10 +1052,7 @@ func _return_to_menu() -> void:
 func _restart_run() -> void:
 	if active_run.setup.weekly:
 		if _view == View.RESULTS:
-			var index := active_run.setup.weekly_index
-			_unload_run()
-			_set_view(View.WATCH)
-			watch_panel.open(_profile, index)
+			_weekly_archive()
 		elif _view == View.PAUSED:
 			_retry_weekly()
 		return
@@ -988,7 +1077,8 @@ func _open_retry() -> void:
 	if _view != View.RESULTS or active_run.practice:
 		return
 	if active_run.setup.weekly:
-		_retry_weekly()
+		if retry_button.visible:
+			_retry_weekly()
 		return
 	if active_run.watch:
 		_restart_watch(true)
@@ -1033,11 +1123,14 @@ func _confirm_retry() -> void:
 		&"", active_run.setup.contract)
 	setup.is_rechallenge = true
 	var retry_pool := active_run.progression.chapter_pool
+	var last_ember := active_run.beacon_ember.summary() if active_run.beacon_ember != null else ""
 	_unload_run()
 	_start_run(setup, retry_pool)
+	_previous_ember = last_ember
 
 
 func _unload_run() -> void:
+	_previous_ember = ""
 	if active_run == null:
 		return
 	if active_run.watch and active_run.watch.mode == Watch.ENDLESS and active_run.outcome == Run.Outcome.ACTIVE:
@@ -1067,6 +1160,7 @@ func _save_playtest() -> void:
 
 func _set_view(view: View) -> void:
 	var previous := _view
+	_picker_from_stamps = previous == View.STAMPS and view in [View.EXPEDITION, View.CHALLENGE]
 	_view = view
 	var editing_retry := view == View.RETRY_SETUP
 	var easy := active_run != null and active_run.setup.difficulty_id == Config.EASY
@@ -1078,10 +1172,16 @@ func _set_view(view: View) -> void:
 	event_button.hide()
 	codex_panel.visible = view == View.CODEX
 	chapters.visible = view == View.CHAPTERS
-	chapter_return.visible = (view == View.RESULTS and not active_run.setup.weekly and not active_run.watch and not in_match and not active_run.setup.journey
+	var pending_map := view == View.RESULTS and active_run.map_save_failed
+	chapter_return.visible = (view == View.RESULTS and not pending_map and not active_run.setup.weekly and not active_run.watch and not in_match and not active_run.setup.journey
 		and active_run.setup.contract.is_empty() and not active_run.setup.lone_lamp and not active_run.setup.fixed_trial and not active_run.practice
 		and active_run.outcome == Run.Outcome.WON)
 	gear_return.visible = chapter_return.visible and easy and _profile.frost_unlocked
+	var contract := _result_contract() if view == View.RESULTS and not pending_map else ""
+	contract_return.visible = not contract.is_empty()
+	if contract_return.visible:
+		contract_return.text = (Lang.t("契约 · %s") % Lang.t(PlayerProfile.STAMPS[contract])
+			if active_run.setup.contract.is_empty() else Lang.t("返回契约"))
 	if chapter_return.visible:
 		chapter_return.text = Lang.t("灯火之旅 · 普通") if easy else Lang.t("灯火之旅")
 	book.visible = view == View.STAMPS
@@ -1091,12 +1191,16 @@ func _set_view(view: View) -> void:
 		# Expand the menu artwork on phones. Never change the battle camera's aspect.
 		get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_KEEP_HEIGHT if entrance.visible else Window.CONTENT_SCALE_ASPECT_KEEP
 	challenge_picker.visible = view == View.CHALLENGE
-	run_hud.visible = not main_menu.visible
+	run_hud.visible = not main_menu.visible and not (view == View.UPGRADING and fire_panel.visible)
+	if view != View.PLAYING and arrival_title.visible:
+		arrival_title.hide()
+		run_hud.modulate.a = 1.0
 	var guest := is_guest
 	pause_button.visible = view == View.PLAYING and not guest
 	return_button.visible = view == View.PLAYING
 	touch_controls.set_playing(_use_touch and view == View.PLAYING, _use_touch and view in [View.UPGRADING, View.EVENT])
 	overlay.visible = show_overlay
+	watch_save.visible = pending_map
 	upgrade_overlay.visible = view == View.UPGRADING
 	resume_button.visible = view == View.PAUSED and not guest
 	restart_button.visible = not guest and view in [View.PAUSED, View.RESULTS]
@@ -1137,6 +1241,10 @@ func _set_view(view: View) -> void:
 		retry_details.visible = show_overlay
 	if active_run != null and active_run.setup.contract != "":
 		retry_details.visible = show_overlay
+	var ember_summary := ""
+	if view == View.RESULTS and active_run.beacon_ember != null:
+		ember_summary = active_run.beacon_ember.summary()
+	_actions.add_theme_constant_override("separation", _action_gap if ember_summary.is_empty() else 4)
 	if retry_details.visible:
 		var level_name: String = Lang.t(RunSetup.LEVEL_NAMES[active_run.setup.level_id])
 		if active_run.setup.contract != "":
@@ -1145,14 +1253,16 @@ func _set_view(view: View) -> void:
 			level_name = Lang.t(Watch.TITLES[active_run.watch.mode])
 		var difficulty_name: String = Lang.t(Config.DIFFICULTY_NAMES[active_run.setup.difficulty_id])
 		retry_details.text = Lang.t("%s  ·  %s  ·  种子 %d") % [level_name, difficulty_name, active_run.run_seed]
-		var encounter := active_run.beacon_ember
-		if view == View.RESULTS and encounter != null and encounter.carrier_id > 0:
-			retry_details.text += "  ·  " + Lang.t("已拾余烬" if encounter.collected else "未拾余烬")
+		if not ember_summary.is_empty():
+			retry_details.text += "\n" + Lang.t("本局  %s") % ember_summary
+			if not _previous_ember.is_empty():
+				retry_details.text += "\n" + Lang.t("上局  %s") % _previous_ember
 		if active_run.setup.journey:
 			var d := active_run.setup.expedition
 			retry_details.text = Lang.t("第 %d 段  ·  %s  ·  种子 %d") % [d.stage + 1, level_name, d.seed]
 		if view != View.PAUSED and not editing_retry and not active_run.events.summary().is_empty():
 			retry_details.text += "\n" + active_run.events.summary()
+		if retry_details.text.contains("\n"):
 			retry_details.add_theme_font_size_override("font_size", 16)
 		else:
 			retry_details.remove_theme_font_size_override("font_size")
@@ -1178,11 +1288,14 @@ func _set_view(view: View) -> void:
 				resume_button.grab_focus()
 		View.RESULTS:
 			var lines := overlay_summary.text.count("\n")
-			var dense := lines >= 6 or not active_run.events.summary().is_empty()
-			overlay_summary.add_theme_font_size_override("font_size", 14 if lines >= 8 else (16 if dense else 18))
+			var dense := lines >= 6 or not active_run.events.summary().is_empty() or not ember_summary.is_empty()
+			var compact := lines >= 8 or (not ember_summary.is_empty() and lines + retry_details.text.count("\n") >= 9)
+			overlay_summary.add_theme_font_size_override("font_size", 14 if compact else (16 if dense else 18))
 			overlay_summary.add_theme_constant_override("line_spacing", 1 if dense else 3)
 			overlay_title.text = _result_title
-			if retry_button.visible:
+			if pending_map:
+				watch_save.grab_focus()
+			elif retry_button.visible:
 				retry_button.grab_focus()
 			elif restart_button.visible:
 				restart_button.grab_focus()
@@ -1198,19 +1311,24 @@ func _set_view(view: View) -> void:
 				retry_loadout.hero_menu.grab_focus()
 
 
-func _settle_codex(result: Run.Outcome) -> Dictionary:
+func _settle_map(result: Run.Outcome) -> Dictionary:
 	var run := active_run
+	if run.map_settled or run.practice:
+		return {}
+	var stats := {}
+	if not in_match and run.progression.trees_enabled and run.setup.contract.is_empty() and String(run.level_id) in Chapters.ORDER:
+		var fx := run.combat.elemental.skills
+		stats = {"event_materials": run.events.materials, "ignite": fx.ignited, "freeze": fx.frozen, "chain": fx.longest_chain,
+			"coals": run.fire_trail.ember_kills, "fire_build": run.progression.upgrade_stacks.has(Config.FireTree.ROOT)}
+	var receipt := _profile.settle_map(run.setup, result == Run.Outcome.WON, run.elapsed_ticks,
+		run.objective.lit_count > 0, stats)
+	run.map_save_failed = receipt.is_empty()
+	run.map_settled = not run.map_save_failed
+	if run.map_save_failed:
+		overlay_summary.text += "\n" + Lang.t("成绩未保存，重开或离开将丢失本次成绩")
+	if not receipt.has("gain"):
+		return receipt
 	var key := String(run.level_id)
-	if run.codex_settled or in_match or not run.progression.trees_enabled or key not in Chapters.ORDER or run.setup.journey:
-		return {}
-	var fx := run.combat.elemental.skills
-	var stats := {"event_materials": run.events.materials, "ignite": fx.ignited, "freeze": fx.frozen, "chain": fx.longest_chain,
-		"coals": run.fire_trail.ember_kills, "fire_build": run.progression.upgrade_stacks.has(Config.FireTree.ROOT)}
-	var receipt := _profile.settle(key, run.setup.difficulty_id, result == Run.Outcome.WON, run.elapsed_ticks, stats)
-	if receipt.is_empty():
-		overlay_summary.text += "\n" + Lang.t("保存失败，请重试")
-		return {}
-	run.codex_settled = true
 	var line := Lang.t(Chapters.Codex.ESSENCE[key]) + " +%d" % receipt.gain
 	if receipt.new > 0:
 		line += Lang.t(" · 图鉴新收录 %d") % receipt.new
@@ -1241,9 +1359,10 @@ func _on_finished(result: Run.Outcome) -> void:
 			return
 		_end_expedition(result)
 		return
-	if (result == Run.Outcome.WON and active_run.full_level and not active_run.simple_mode
-			and not active_run.setup.fixed_trial and active_run.setup.contract.is_empty()):
-		_profile.unlock_expedition()
+	_finish_map(result)
+
+
+func _finish_map(result: Run.Outcome) -> void:
 	var seconds := floori(float(active_run.elapsed_ticks) / Engine.physics_ticks_per_second)
 	var elapsed := _format_time(seconds)
 	var boss_name := Lang.t("长夜司灯官") if active_run.city != null else Lang.t("守门兽")
@@ -1278,11 +1397,14 @@ func _on_finished(result: Run.Outcome) -> void:
 			overlay_summary.text += Lang.t("\n点亮灯台  %d / %d") % [
 				active_run.objective.lit_count, active_run.objective.stations.size()]
 		var charm := active_run.health.charm
+		var show_ember := active_run.beacon_ember != null and active_run.beacon_ember.carrier_id > 0
+		var charm_line := ""
 		if charm.id == Charm.CENSER:
-			overlay_summary.text += Lang.t("\n余烬盏 · 触发 %d 次") % charm.uses
+			charm_line = Lang.t("\n余烬盏 · 触发 %d 次") % charm.uses
 		elif charm.id != &"":
-			overlay_summary.text += (Lang.t("\n铜漏 %d 次 · 抵挡 %d 伤害") if charm.id == Charm.COPPER
+			charm_line = (Lang.t("\n铜漏 %d 次 · 抵挡 %d 伤害") if charm.id == Charm.COPPER
 				else Lang.t("\n归途结 %d 次 · 吸取 %d 经验")) % [charm.uses, charm.total]
+		overlay_summary.text += charm_line.replace("\n", "   ·   ") if show_ember else charm_line
 		overlay_summary.text += "\n" + _spell_summary()
 		if active_run.setup.lone_lamp:
 			var boss_time := Lang.t("%.1f 秒") % active_run.boss_seconds() if active_run.boss_spawned else Lang.t("未进入")
@@ -1293,7 +1415,7 @@ func _on_finished(result: Run.Outcome) -> void:
 			var pair := Lang.t("留薪 %d") % fuse.pairs if active_run.progression.spell_level(Config.FIRE) > 0 else Lang.t("反应 %d") % active_run.combat.reaction_count
 			overlay_summary.text += Lang.t("\n火线命中 %d · 回响 %d 次命中 %d · %s") % [fuse.hits, fuse.echoes, fuse.echo_hits, pair]
 		elif not active_run.simple_mode:
-			var compact := charm.id != &"" or (active_run.ferry != null and active_run.ferry.beam.shots > 0)
+			var compact := show_ember or charm.id != &"" or (active_run.ferry != null and active_run.ferry.beam.shots > 0)
 			overlay_summary.text += (Lang.t(" · 反应 %d") if compact else Lang.t("\n元素反应  %d")) % active_run.combat.reaction_count
 		if result == Run.Outcome.DEFEATED:
 			var sources := {&"tower_beam": Lang.t("塔楼射线"), &"city": Lang.t("长夜司灯官与城区机关"), &"chaser": Lang.t("噬暗魔"), &"charger": Lang.t("影袭者"), &"gatekeeper": Lang.t("守门兽"),
@@ -1308,28 +1430,26 @@ func _on_finished(result: Run.Outcome) -> void:
 			trail.hits, trail.freezes + trail.boss_slows, active_run.health.shields_earned]
 		_set_view(View.RESULTS)
 		return
+	var settlement := _settle_map(result)
+	var stamp: String = settlement.get("stamp", "")
 	if not active_run.setup.contract.is_empty():
 		var id := active_run.setup.contract
-		if result == Run.Outcome.WON:
-			var award := _profile.award(id, active_run.elapsed_ticks)
-			if not award.is_empty():
-				overlay_summary.text += "\n" + award
+		if not stamp.is_empty():
+			overlay_summary.text += "\n" + stamp
 		if _profile.stamps.has(id):
-			overlay_summary.text += "\n" + Lang.t("契约最佳 %.2f 秒") % (_profile.stamps[id] / 1000.0)
+			overlay_summary.text += "\n" + Lang.t("契约最佳 %.2f 秒") % (StampBook.centiseconds(_profile.stamps[id]) / 100.0)
 		_set_view(View.RESULTS)
 		return
-	var settlement := _settle_codex(result)
 	if result == Run.Outcome.WON and active_run.full_level and not active_run.simple_mode:
 		var key := "lone_lamp" if active_run.setup.lone_lamp else String(active_run.level_id)
 		var first := bool(settlement.get("first", false))
-		var stamp: String = _profile.award(key, active_run.elapsed_ticks) if active_run.setup.lone_lamp else settlement.get("stamp", "")
 		if first and _profile.stamps.has(key) and key in Chapters.ORDER:
 			var reward: Array = Chapters.CARDS[Chapters.card_for(key)]
 			overlay_summary.text += "\n" + Lang.t("首通入池 · %s") % Lang.t(reward[1])
 		if not stamp.is_empty():
 			overlay_summary.text = overlay_summary.text.replace(Lang.t("胜利  ") + elapsed, Lang.t("胜利  ") + elapsed + "    ◆ " + stamp)
-	var frost_unlocked := not active_run.practice and active_run.objective.lit_count > 0 and _profile.unlock_frost()
-	var hero_unlocked := result == Run.Outcome.WON and active_run.full_level and _profile.unlock_hero(Heroes.THUNDERCALLER)
+	var frost_unlocked: bool = settlement.get("frost", false)
+	var hero_unlocked: bool = settlement.get("hero", false)
 	if frost_unlocked:
 		overlay_summary.text += Lang.t("\n已解锁副法术 · 霜针")
 	if active_run.simple_mode and result == Run.Outcome.WON and _profile.frost_unlocked:
@@ -1342,6 +1462,8 @@ func _on_finished(result: Run.Outcome) -> void:
 
 
 func _end_expedition(result: Run.Outcome) -> void:
+	if not in_match and active_run.map_settled:
+		return
 	var d := active_run.setup.expedition
 	var ticks := active_run.elapsed_ticks
 	var kills := active_run.defeated_count
@@ -1352,15 +1474,25 @@ func _end_expedition(result: Run.Outcome) -> void:
 	overlay_summary.text = Lang.t("%s → 潮汐盐场 → 长夜灯城\n总用时 %s   击败 %d   等级 %d\n%s") % [
 		Lang.t(RunSetup.LEVEL_NAMES[StringName(d.route)]), _format_time(ticks / Engine.physics_ticks_per_second),
 		kills, active_run.progression.level, _spell_summary()]
-	if result == Run.Outcome.WON:
-		_profile.unlock_expedition()
-		var stamp := _profile.award("trip_" + d.route, ticks)
-		if not stamp.is_empty():
-			overlay_summary.text += "\n" + stamp
 	if in_match:
+		if result == Run.Outcome.WON:
+			_profile.unlock_expedition()
+			var stamp := _profile.award("trip_" + d.route, ticks)
+			if not stamp.is_empty():
+				overlay_summary.text += "\n" + stamp
 		lan.expedition.phase = lan.expedition.Phase.RESULTS
 	else:
-		expedition.clear()
+		if result == Run.Outcome.WON:
+			var receipt := _profile.settle_expedition(d.route, ticks)
+			active_run.map_save_failed = receipt.is_empty()
+			if active_run.map_save_failed:
+				overlay_summary.text += "\n" + Lang.t("印章未保存。回菜单可从补给站重打末段，开始新远征会清除进度。")
+			elif not receipt.stamp.is_empty():
+				overlay_summary.text += "\n" + receipt.stamp
+		# Keep both copies of the last camp until the stamp has been committed.
+		if not active_run.map_save_failed:
+			active_run.map_settled = true
+			expedition.clear()
 	_set_view(View.RESULTS)
 
 

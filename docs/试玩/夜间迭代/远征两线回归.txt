@@ -1,0 +1,92 @@
+Godot 4.8 / simulated runs / before new supply preview
+ERROR: Full HP has no promised healing zh-fire
+ERROR: Full HP has no promised healing zh-fire
+ERROR: Full HP has no promised healing zh-fire-restored
+ERROR: Confirm names target charm
+ERROR: Preview actual gain 8 at 92 HP zh-ice
+ERROR: Preview actual gain 10 at 90 HP zh-ice
+ERROR: Preview actual gain 10 at 90 HP zh-ice-restored
+ERROR: Confirm names target charm
+ERROR: Preview actual gain 15 at 58 HP zh-switch
+ERROR: Preview actual gain 25 at 58 HP zh-switch
+ERROR: Preview actual gain 25 at 58 HP zh-switch-restored
+ERROR: Confirm names target charm
+ERROR: Confirm names target branch
+ERROR: Full HP has no promised healing en-fire
+ERROR: Full HP has no promised healing en-fire
+ERROR: Full HP has no promised healing en-fire-restored
+ERROR: Confirm names target charm
+ERROR: Preview actual gain 8 at 92 HP en-ice
+ERROR: Preview actual gain 10 at 90 HP en-ice
+ERROR: Preview actual gain 10 at 90 HP en-ice-restored
+ERROR: Confirm names target charm
+ERROR: Preview actual gain 15 at 58 HP en-switch
+ERROR: Preview actual gain 25 at 58 HP en-switch
+ERROR: Preview actual gain 25 at 58 HP en-switch-restored
+ERROR: Confirm names target charm
+ERROR: Confirm names target branch
+Expedition UI 24 panels finished with 26 failure(s).
+
+New preview / Windows rendered
+
+tripfit
+720x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+960x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+1280x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+FINISHED
+
+tripfull
+PASS import 0
+PASS isolation 0
+PASS m9_3_playthrough 0
+PASS m9_3_smoke 0
+PASS m9_4_smoke 0
+PASS m11_1_smoke 0
+PASS m11_3_smoke 0
+PASS m8_1_smoke 0
+PASS expedition_ui_smoke 0
+PASS android_touch_smoke 0
+PASS solo_language_smoke 0
+PASS menu_navigation_smoke 0
+Completed 10 cases, 0 failed
+Exit 0
+FINISHED
+
+tripalt2
+PASS import 0
+PASS isolation 0
+PASS m9_3_playthrough 0
+Completed 1 cases, 0 failed
+Exit 0
+FINISHED
+
+First extended attempt stopped at import, before combat. Reran in another isolated project.
+FAIL import 3221225477
+Exit 1
+FINISHED
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid unicode codepoint (22a421cf), cannot represent as UTF-16
+Unicode parsing error, some characters were replaced with � (U+FFFD): Invalid unicode codepoint (22a421cf), cannot represent as UTF-16
+
+Compared every original field on all 36 pre-change leg samples. No mismatches.
+All 16 continuous and reload pairs match for all three legs.
+PASS | Matches after camp reloads on route 0 seed 96127 ["ice_shuttle", "heal"]
+PASS | Matches after camp reloads on route 0 seed 3202 ["ice_shuttle", "heal"]
+PASS | Matches after camp reloads on route 0 seed 713 ["ice_shuttle", "heal"]
+PASS | Matches after camp reloads on route 0 seed 8042 ["ice_shuttle", "heal"]
+PASS | Matches after camp reloads on route 0 seed 142 ["ice_shuttle", "heal"]
+PASS | Cleared route 0 on 5 seeds
+PASS | Matches after camp reloads on route 0 seed 96127 ["ice_shuttle", "swap"]
+PASS | Matches after camp reloads on route 0 seed 96127 ["ice_shuttle", "switch"]
+PASS | Matches after camp reloads on route 0 seed 96127 ["stock", "hail"]
+PASS | Matches after camp reloads on route 1 seed 96127 ["ember", "heal"]
+PASS | Matches after camp reloads on route 1 seed 3202 ["ember", "heal"]
+PASS | Matches after camp reloads on route 1 seed 713 ["ember", "heal"]
+PASS | Matches after camp reloads on route 1 seed 8042 ["ember", "heal"]
+PASS | Matches after camp reloads on route 1 seed 142 ["ember", "heal"]
+PASS | Cleared route 1 on 5 seeds
+PASS | Matches after camp reloads on route 1 seed 96127 ["ember", "swap"]
+PASS | Matches after camp reloads on route 1 seed 96127 ["ember", "switch"]
+PASS | Matches after camp reloads on route 1 seed 96127 ["stock", "core"]

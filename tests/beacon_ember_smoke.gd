@@ -158,6 +158,76 @@ func cap_and_switch() -> void:
 	step(run)
 	check(event.station.charged_ticks == banked + 96 and obj.charged_ticks == 1 and event.station_rate() == 1.0,
 		"Swapping lamps cannot redirect reward or relief")
+	check(event.progress_hint().is_empty() and event.hint(point) == "原灯台充能 +20%",
+		"Swapping lamps cannot label the new station with old bonus")
+	run.free()
+
+
+func intercept() -> void:
+	var run := start(S.new(S.WASTELAND, SEED))
+	enter(run, 0)
+	var event := run.beacon_ember
+	var guide := run._director.enemy_at(event.carrier_id)
+	var lamp := run.objective.lamp.position
+	guide.move_speed = 0
+	guide.position = lamp + Vector3.RIGHT * 4.1
+	var bystander := run._director.add_chaser(guide.position + Vector3.BACK)
+	run._player.position = lamp + Vector3.RIGHT * 2.8
+	step(run)
+	check(guide.effective_damage(18) == 18, "Nearby guide stays protected inside circle")
+	run._player.position = lamp + Vector3.RIGHT * 3.2
+	step(run)
+	check(guide.effective_damage(18) == 72 and bystander.effective_damage(18) == 18 and
+			guide.health == guide.max_health, "Close pursuit only amplifies hits against the guide")
+	var at := run.elapsed_ticks
+	check(run.stats.beacon_ember.intercept == at, "Local log records first close pursuit")
+	run._player.position = lamp + Vector3.RIGHT * 7.0
+	step(run)
+	check(guide.effective_damage(18) == 18, "Breaking range ends exposure")
+	run._player.position = lamp + Vector3.RIGHT * 3.2
+	step(run)
+	check(guide.effective_damage(18) == 72 and event.record.intercept == at, "No stacking on repeated exits")
+	step(run, true)
+	check(guide.effective_damage(18) == 18, "Recall cancels close pursuit")
+	run._player.position = lamp
+	step(run, true)
+	run._player.position = lamp + Vector3.RIGHT * 3.2
+	step(run)
+	run.objective.add_charge(event.station, run.objective.required_ticks())
+	check(guide.effective_damage(18) == 18, "Lighting the station clears the guide's modifier")
+	run.free()
+
+
+func ring_history() -> void:
+	var run := start(S.new(S.WASTELAND, SEED))
+	enter(run, 0)
+	var obj := run.objective
+	var history: Dictionary = run.stats.beacon_ember
+	var inside := obj.lamp.position
+	var outside := inside + Vector3.RIGHT * 3.4
+	run._player.position = outside
+	step(run)
+	var first := run.elapsed_ticks
+	step(run)
+	step(run, true)
+	run._player.position = inside
+	step(run, true)
+	check(history.exits == 1 and history.recalls == 1 and history.returns == 0 and history.return < 0,
+		"Recall outside and redeploy do not count as a return")
+	for i in 2:
+		run._player.position = outside
+		step(run)
+		step(run)
+		if i == 1:
+			obj.charged_ticks = obj.required_ticks() - 1
+		run._player.position = inside
+		step(run)
+	check(history.leave == first and history.exits == 3 and history.returns == 2 and history.return == first + 6,
+		"Separate exits retain the first exit and first physical return")
+	check(history.last_leave == run.elapsed_ticks - 2 and history.last_return == run.elapsed_ticks
+		and history.lit == run.elapsed_ticks, "Last-tick return and lighting are both recorded")
+	step(run, true)
+	check(history.recalls == 1, "Closed encounter stops recording")
 	run.free()
 
 
@@ -173,6 +243,7 @@ func terminal_bonus() -> void:
 	step(run)
 	check(obj.lit_count == 1 and obj.charged_ticks == 480 and run.stats.stations[0].lit_tick == run.elapsed_ticks - 1
 		and event.ember == null and event.station_rate() == 1.0, "Capped bonus settles, records and cleans up exactly once")
+	check(event.record.returns == 0 and event.record.lit == event.record.pickup, "Remote bonus does not invent a return")
 	run.free()
 
 
@@ -227,6 +298,8 @@ func _verify() -> void:
 		finish_station(run)
 		run.free()
 	cap_and_switch()
+	intercept()
+	ring_history()
 	terminal_bonus()
 	pincer()
 	OS.delay_msec(180)

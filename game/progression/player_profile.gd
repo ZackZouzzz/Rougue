@@ -36,8 +36,14 @@ func _init(path: String = DEFAULT_PATH) -> void:
 	if primary.is_empty() and backup.is_empty():
 		return
 	var data := primary if not primary.is_empty() else backup
-	expedition_unlocked = data.get("expedition_unlocked", false) == true or backup.get("expedition_unlocked", false) == true
-	for saved in [data, backup]:
+	# A v1 file contains only the Frost Needle unlock. It cannot replace a
+	# complete loadout, ledger and watch record from the other copy.
+	if data.schema_version == 1 and backup.get("schema_version", 0) > 1:
+		data = backup
+	expedition_unlocked = primary.get("expedition_unlocked", false) or backup.get("expedition_unlocked", false)
+	for saved in [primary, backup]:
+		if saved.has("watch"):
+			_merge_watch(saved.watch)
 		if saved.get("stamps") is Dictionary:
 			for key in saved.stamps:
 				var ms = saved.stamps[key]
@@ -45,14 +51,15 @@ func _init(path: String = DEFAULT_PATH) -> void:
 					_record(key, int(ms))
 	if not data.has("stamps"):
 		_import_clears()
-	if data.has("watch"):
-		watch = data.watch
 	if data.has("codex"):
 		codex.restore(data.codex)
 	else:
+		# A v2 primary can have newer stamps but no ledger of its own.
+		if backup.has("codex"):
+			codex.restore(backup.codex)
 		codex.migrate(stamps)
-	frost_unlocked = bool(data.frost_unlocked) or bool(backup.get("frost_unlocked", false))
-	for saved in [data, backup]:
+	frost_unlocked = primary.get("frost_unlocked", false) or backup.get("frost_unlocked", false)
+	for saved in [primary, backup]:
 		for saved_id in saved.get("unlocked_heroes", []):
 			var id := StringName(saved_id)
 			if Heroes.DEFINITIONS.has(id) and id not in unlocked_heroes:
@@ -64,8 +71,19 @@ func _init(path: String = DEFAULT_PATH) -> void:
 	var difficulty: Variant = data.get("selected_difficulty")
 	if difficulty is String and Config.DIFFICULTY_NAMES.has(StringName(difficulty)):
 		selected_difficulty = StringName(difficulty)
-	if primary.is_empty() or primary != _data() or backup.is_empty():
+	if primary != _data() or backup.is_empty() or backup.schema_version == 1:
 		_save()
+
+
+func _merge_watch(saved: Dictionary) -> void:
+	# These are independent lifetime records, unlike the current loadout.
+	watch.best = maxi(watch.best, saved.best)
+	watch.extracted = maxi(watch.extracted, saved.extracted)
+	if saved.elite_ms > 0 and (watch.elite_ms == 0 or saved.elite_ms < watch.elite_ms):
+		watch.elite_ms = saved.elite_ms
+	for hero in saved.mastered:
+		if hero not in watch.mastered:
+			watch.mastered.append(hero)
 
 
 func _record(key: String, ms: int) -> bool:
@@ -95,6 +113,48 @@ func toggle_gold() -> bool:
 	return false
 
 
+# Stage unlocks in memory so the ledger, stamps and loadout share one profile
+# commit. A nonempty receipt also covers runs with nothing new to write.
+func settle_map(setup: Setup, won: bool, ticks: int, lit: bool, stats: Dictionary) -> Dictionary:
+	if not setup.contract.is_empty():
+		return _save_stamp(setup.contract, ticks) if won else {"stamp": ""}
+	var key := String(setup.level_id)
+	var cleared := won and key in Codex.ESSENCE
+	var expedition := cleared and setup.difficulty_id != Config.EASY and not expedition_unlocked
+	var frost := lit and not frost_unlocked
+	var hero := cleared and Heroes.THUNDERCALLER not in unlocked_heroes
+	if expedition:
+		expedition_unlocked = true
+	if frost:
+		frost_unlocked = true
+	if hero:
+		unlocked_heroes.append(Heroes.THUNDERCALLER)
+	var receipt: Dictionary
+	if not stats.is_empty():
+		receipt = settle(key, setup.difficulty_id, won, ticks, stats)
+	else:
+		var stamp := "lone_lamp" if cleared and setup.lone_lamp else ""
+		receipt = _save_stamp(stamp, ticks, expedition or frost or hero)
+	if receipt.is_empty():
+		if expedition:
+			expedition_unlocked = false
+		if frost:
+			frost_unlocked = false
+		if hero:
+			unlocked_heroes.pop_back()
+		return {}
+	receipt.frost = frost
+	receipt.hero = hero
+	return receipt
+
+
+func _stamp(key: String, ticks: int) -> String:
+	var improved := stamps.has(key)
+	if key.is_empty() or not _record(key, maxi(1, roundi(ticks * 1000.0 / Engine.physics_ticks_per_second))):
+		return ""
+	return Lang.t("刷新纪录 · " if improved else "新印章 · ") + Lang.t(STAMPS[key])
+
+
 func settle(key: String, difficulty: StringName, won: bool, ticks: int, stats: Dictionary) -> Dictionary:
 	var old := codex.save_data()
 	var result := codex.earn(key, difficulty, won, ticks, stats)
@@ -102,9 +162,7 @@ func settle(key: String, difficulty: StringName, won: bool, ticks: int, stats: D
 		return {}
 	var previous := stamps.duplicate()
 	result.first = won and not stamps.has(key)
-	result.stamp = ""
-	if won and _record(key, maxi(1, roundi(ticks * 1000.0 / Engine.physics_ticks_per_second))):
-		result.stamp = Lang.t("刷新纪录 · " if previous.has(key) else "新印章 · ") + Lang.t(STAMPS[key])
+	result.stamp = _stamp(key, ticks) if won else ""
 	if _save():
 		return result
 	stamps = previous
@@ -117,13 +175,29 @@ func can_contract(key: String) -> bool:
 
 
 func award(key: String, ticks: int) -> String:
+	var receipt := _save_stamp(key, ticks)
+	return Lang.t("印章保存失败") if receipt.is_empty() else receipt.stamp
+
+
+func settle_expedition(route: String, ticks: int) -> Dictionary:
+	var key := "trip_" + route
+	if not STAMPS.has(key):
+		return {}
+	var already_unlocked := expedition_unlocked
+	expedition_unlocked = true
+	var receipt := _save_stamp(key, ticks, not already_unlocked)
+	if receipt.is_empty():
+		expedition_unlocked = already_unlocked
+	return receipt
+
+
+func _save_stamp(key: String, ticks: int, changed := false) -> Dictionary:
 	var old := stamps.duplicate()
-	if not _record(key, maxi(1, roundi(ticks * 1000.0 / Engine.physics_ticks_per_second))):
-		return ""
-	if not _save():
+	var stamp := _stamp(key, ticks)
+	if (changed or not stamp.is_empty()) and not _save():
 		stamps = old
-		return Lang.t("印章保存失败")
-	return (Lang.t("刷新纪录 · ") if old.has(key) else Lang.t("新印章 · ")) + Lang.t(STAMPS[key])
+		return {}
+	return {"stamp": stamp}
 
 
 func _import_clears() -> void:
@@ -169,7 +243,8 @@ func _import_clears() -> void:
 func unlock_expedition() -> void:
 	if not expedition_unlocked:
 		expedition_unlocked = true
-		_save()
+		if not _save():
+			expedition_unlocked = false
 
 
 func unlock_frost() -> bool:
@@ -305,6 +380,10 @@ func _read(path: String) -> Dictionary:
 	if typeof(version) not in [TYPE_FLOAT, TYPE_INT] or (version != 1 and version != 2 and version != SCHEMA_VERSION):
 		return {}
 	data.schema_version = int(version)
+	if data.schema_version == 1:
+		return {"schema_version": 1, "frost_unlocked": data.frost_unlocked}
+	if not data.get("expedition_unlocked", false) is bool:
+		return {}
 	if data.has("watch") and not _valid_watch(data.watch):
 		return {}
 	if data.get("stamps") is Dictionary:
@@ -318,14 +397,10 @@ func _read(path: String) -> Dictionary:
 		data.codex = ledger.save_data()
 	else:
 		data.erase("codex")
-	match data.schema_version:
-		1:
-			return data
-		2, SCHEMA_VERSION:
-			if (data.get("selected_hero") is String and data.get("secondary_spell") is String
-					and data.get("unlocked_heroes") is Array):
-				for id in data.unlocked_heroes:
-					if not id is String:
-						return {}
-				return data
-	return {}
+	if not (data.get("selected_hero") is String and data.get("secondary_spell") is String
+			and data.get("unlocked_heroes") is Array):
+		return {}
+	for id in data.unlocked_heroes:
+		if not id is String:
+			return {}
+	return data

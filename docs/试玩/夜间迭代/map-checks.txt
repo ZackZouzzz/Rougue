@@ -1,0 +1,124 @@
+Godot 4.8, Windows. Injected outcomes, no personal saves. Commits = _save calls on initial result, before any retries.
+
+Before
+MAP zh-first blocked=false commits=4 retry=false
+MAP zh-first blocked=true commits=4 retry=false
+MAP zh-trial blocked=false commits=1 retry=false
+MAP zh-trial blocked=true commits=1 retry=false
+MAP zh-easy blocked=false commits=2 retry=false
+MAP zh-easy blocked=true commits=2 retry=false
+MAP zh-loss blocked=false commits=2 retry=false
+MAP zh-loss blocked=true commits=2 retry=false
+MAP zh-lone blocked=false commits=4 retry=false
+MAP zh-lone blocked=true commits=4 retry=false
+MAP zh-contract blocked=false commits=1 retry=false
+MAP zh-contract blocked=true commits=1 retry=false
+MAP en-first blocked=false commits=4 retry=false
+MAP en-first blocked=true commits=4 retry=false
+MAP en-trial blocked=false commits=1 retry=false
+MAP en-trial blocked=true commits=1 retry=false
+MAP en-easy blocked=false commits=2 retry=false
+MAP en-easy blocked=true commits=2 retry=false
+MAP en-loss blocked=false commits=2 retry=false
+MAP en-loss blocked=true commits=2 retry=false
+MAP en-lone blocked=false commits=4 retry=false
+MAP en-lone blocked=true commits=4 retry=false
+MAP en-contract blocked=false commits=1 retry=false
+MAP en-contract blocked=true commits=1 retry=false
+
+After
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+MAP zh-first blocked=false commits=1 retry=false
+MAP zh-first blocked=true commits=1 retry=true
+MAP zh-trial blocked=false commits=1 retry=false
+MAP zh-trial blocked=true commits=1 retry=true
+MAP zh-easy blocked=false commits=1 retry=false
+MAP zh-easy blocked=true commits=1 retry=true
+MAP zh-loss blocked=false commits=1 retry=false
+MAP zh-loss blocked=true commits=1 retry=true
+MAP zh-lone blocked=false commits=1 retry=false
+MAP zh-lone blocked=true commits=1 retry=true
+MAP zh-contract blocked=false commits=1 retry=false
+MAP zh-contract blocked=true commits=1 retry=true
+MAP en-first blocked=false commits=1 retry=false
+MAP en-first blocked=true commits=1 retry=true
+MAP en-trial blocked=false commits=1 retry=false
+MAP en-trial blocked=true commits=1 retry=true
+MAP en-easy blocked=false commits=1 retry=false
+MAP en-easy blocked=true commits=1 retry=true
+MAP en-loss blocked=false commits=1 retry=false
+MAP en-loss blocked=true commits=1 retry=true
+MAP en-lone blocked=false commits=1 retry=false
+MAP en-lone blocked=true commits=1 retry=true
+MAP en-contract blocked=false commits=1 retry=false
+MAP en-contract blocked=true commits=1 retry=true
+Map recovery finished with 0 failure(s).
+
+Isolated tests
+PASS import 0
+PASS isolation 0
+PASS map_recovery_smoke 0
+PASS m11_5_smoke 0
+PASS m4_3_smoke 0
+PASS m7_smoke 0
+PASS m8_2_smoke 0
+PASS m9_1_smoke 0
+PASS m9_4_smoke 0
+PASS m11_4_smoke 0
+PASS m11_6_smoke 0
+PASS m11_7_smoke 0
+PASS m12_1_smoke 0
+PASS m12_2_smoke 0
+PASS profile_recovery_smoke 0
+PASS contract_path_smoke 0
+PASS weekly_recovery_smoke 0
+PASS watch_recovery_smoke 0
+PASS m6_4_smoke 0
+PASS m9_3_smoke 0
+PASS m10_1_smoke 0
+PASS m10_2_4_smoke 0
+PASS m8_5_smoke 0
+PASS m8_4_smoke 0
+PASS m8_mine_smoke 0
+PASS solo_language_smoke 0
+PASS android_touch_smoke 0
+PASS menu_navigation_smoke 0
+PASS entrance_smoke 0
+PASS expedition_ui_smoke 0
+PASS beacon_ember_hud 0
+Completed 29 cases, 0 failed
+Exit 0
+FINISHED
+
+Migration fixtures
+create 1.34.0 0
+read 1.34.0 0
+PASS 1.34.0
+create 1.35.0 0
+read 1.35.0 0
+PASS 1.35.0
+create 1.35.0-ember 0
+read 1.35.0-ember 0
+PASS 1.35.0-ember
+FINISHED
+
+Touch simulation. M11.5 intentionally tests a missing folder once per window.
+720x540 map_recovery_smoke 0
+Map recovery finished with 0 failure(s).
+720x540 beacon_ember_hud 0
+Beacon HUD finished with 0 failure(s).
+720x540 m11_5_smoke 0
+M11.5 smoke finished with 0 failure(s).
+960x540 map_recovery_smoke 0
+Map recovery finished with 0 failure(s).
+960x540 beacon_ember_hud 0
+Beacon HUD finished with 0 failure(s).
+960x540 m11_5_smoke 0
+M11.5 smoke finished with 0 failure(s).
+1280x540 map_recovery_smoke 0
+Map recovery finished with 0 failure(s).
+1280x540 beacon_ember_hud 0
+Beacon HUD finished with 0 failure(s).
+1280x540 m11_5_smoke 0
+M11.5 smoke finished with 0 failure(s).

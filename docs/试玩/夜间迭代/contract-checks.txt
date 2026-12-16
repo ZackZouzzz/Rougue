@@ -1,0 +1,63 @@
+Godot 4.8 stable, Windows. Isolated scripted runs only.
+Before, controlled UI checks
+A stale press: 6
+Missing results link: 24
+Missing map link: 6
+Stamp and result agree: 18
+
+After, pixel bounds and touch simulation
+720x540 contract_path_smoke 0
+Contract paths 18 launches finished with 0 failure(s).
+720x540 m12_2_smoke 0
+M12.2 smoke finished with 0 failure(s).
+720x540 beacon_ember_hud 0
+Beacon HUD finished with 0 failure(s).
+960x540 contract_path_smoke 0
+Contract paths 18 launches finished with 0 failure(s).
+960x540 m12_2_smoke 0
+M12.2 smoke finished with 0 failure(s).
+960x540 beacon_ember_hud 0
+Beacon HUD finished with 0 failure(s).
+1280x540 contract_path_smoke 0
+Contract paths 18 launches finished with 0 failure(s).
+1280x540 m12_2_smoke 0
+M12.2 smoke finished with 0 failure(s).
+1280x540 beacon_ember_hud 0
+Beacon HUD finished with 0 failure(s).
+FINISHED
+
+After, isolated tests
+PASS import 0
+PASS isolation 0
+PASS m12_2_playthrough 0
+PASS contract_path_smoke 0
+PASS m12_2_smoke 0
+PASS m12_1_smoke 0
+PASS m11_4_smoke 0
+PASS m11_5_smoke 0
+PASS m11_7_smoke 0
+PASS watch_recovery_smoke 0
+PASS m9_3_smoke 0
+PASS m9_4_smoke 0
+PASS expedition_ui_smoke 0
+PASS m8_2_smoke 0
+PASS m6_4_smoke 0
+PASS solo_language_smoke 0
+PASS android_touch_smoke 0
+PASS menu_navigation_smoke 0
+PASS entrance_smoke 0
+PASS beacon_ember_hud 0
+Completed 18 cases, 0 failed
+Exit 0
+FINISHED
+
+Normal keyboard pilot, identical before and after
+CONTRACT {"beam_shots":0,"first_tide":2,"hp":88,"id":"reverse_tide","kills":17,"lit":3,"peak_shells":0,"result":"WON","seed":8042,"ticks":3405}
+CONTRACT {"beam_shots":0,"first_tide":2,"hp":81,"id":"reverse_tide","kills":18,"lit":3,"peak_shells":0,"result":"WON","seed":9413,"ticks":3707}
+CONTRACT {"beam_shots":0,"first_tide":2,"hp":88,"id":"reverse_tide","kills":18,"lit":3,"peak_shells":0,"result":"WON","seed":1729,"ticks":3409}
+CONTRACT {"beam_shots":0,"first_tide":0,"hp":78,"id":"both_banks","kills":96,"lit":3,"peak_shells":0,"result":"WON","seed":8042,"ticks":2662}
+CONTRACT {"beam_shots":0,"first_tide":0,"hp":67,"id":"both_banks","kills":105,"lit":3,"peak_shells":0,"result":"WON","seed":9413,"ticks":2823}
+CONTRACT {"beam_shots":0,"first_tide":0,"hp":56,"id":"both_banks","kills":101,"lit":3,"peak_shells":0,"result":"WON","seed":1729,"ticks":2877}
+CONTRACT {"beam_shots":0,"first_tide":0,"hp":100,"id":"shell_vigil","kills":108,"lit":3,"peak_shells":1,"result":"WON","seed":8042,"ticks":3216}
+CONTRACT {"beam_shots":0,"first_tide":0,"hp":89,"id":"shell_vigil","kills":105,"lit":3,"peak_shells":1,"result":"WON","seed":9413,"ticks":3412}
+CONTRACT {"beam_shots":0,"first_tide":0,"hp":91,"id":"shell_vigil","kills":114,"lit":3,"peak_shells":1,"result":"WON","seed":1729,"ticks":3627}

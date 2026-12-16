@@ -1,0 +1,96 @@
+Godot 4.8 / Windows / seed 3931456721 / synthetic leg completion
+Baseline camp (1280x540)
+ERROR: Keep highlighted reward after cancel zh-fire
+ERROR: Confirm original choice zh-fire
+ERROR: Keep highlighted reward after cancel zh-ice
+ERROR: Confirm original choice zh-ice
+ERROR: Keep highlighted reward after cancel zh-switch
+ERROR: Confirm original choice zh-switch
+ERROR: Card overflow en-fire-first Ember
+ERROR: Card overflow en-fire-first Every third hit burns ground for 2s
+ERROR: Card overflow en-fire-first Firebolt branch
+ERROR: Card overflow en-fire-final Heal 25 HP
+ERROR: Card overflow en-fire-final Keep branch and charm.
+ERROR: Card overflow en-fire-final Heal
+ERROR: Card overflow en-fire-final Take Knot
+ERROR: Card overflow en-fire-final Leave for 1s and return to draw XP
+ERROR: Card overflow en-fire-final Swap charm
+ERROR: Card overflow en-fire-final Ember
+ERROR: Card overflow en-fire-final Every third hit burns ground for 2s
+ERROR: Card overflow en-fire-final Firebolt branch
+ERROR: Keep highlighted reward after cancel en-fire
+ERROR: Confirm original choice en-fire
+ERROR: Card overflow en-ice-final Heal 25 HP
+ERROR: Card overflow en-ice-final Keep branch and charm.
+ERROR: Card overflow en-ice-final Heal
+ERROR: Card overflow en-ice-final Take Hourglass
+ERROR: Card overflow en-ice-final Hold 2s to block 8 damage
+ERROR: Card overflow en-ice-final Swap charm
+ERROR: Keep highlighted reward after cancel en-ice
+ERROR: Confirm original choice en-ice
+ERROR: Card overflow en-switch-first Ember
+ERROR: Card overflow en-switch-first Every third hit burns ground for 2s
+ERROR: Card overflow en-switch-first Firebolt branch
+ERROR: Card overflow en-switch-final Take Ember
+ERROR: Card overflow en-switch-final Every third hit burns ground for 2s
+ERROR: Card overflow en-switch-final Replaces your branch
+ERROR: Keep highlighted reward after cancel en-switch
+ERROR: Confirm original choice en-switch
+
+Stamp back probes before navigation fix
+ERROR: Back to selected stamp zh 5
+ERROR: Back to selected stamp zh 7
+ERROR: Back to selected stamp en 5
+ERROR: Back to selected stamp en 7
+
+Menu and touch before fixes
+720x540 entrance_smoke 0
+Entrance smoke finished with 0 failure(s).
+720x540 menu_loadouts_smoke 0
+Loadout previews 24 cases finished with 0 failure(s).
+720x540 android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+1280x540 entrance_smoke 0
+Entrance smoke finished with 0 failure(s).
+1280x540 menu_loadouts_smoke 0
+Loadout previews 24 cases finished with 0 failure(s).
+1280x540 android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+FINISHED
+
+Isolated regression after fixes
+PASS import 0
+PASS isolation 0
+PASS m9_1_smoke 0
+PASS m9_3_smoke 0
+PASS m9_4_smoke 0
+PASS m11_7_smoke 0
+PASS m12_2_smoke 0
+PASS expedition_ui_smoke 0
+PASS solo_language_smoke 0
+PASS menu_navigation_smoke 0
+PASS beacon_ember_hud 0
+Completed 9 cases, 0 failed
+Exit 0
+FINISHED
+
+Final rendered tests
+720x540 android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+720x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+720x540 entrance_smoke 0
+Entrance smoke finished with 0 failure(s).
+960x540 android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+960x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+960x540 entrance_smoke 0
+Entrance smoke finished with 0 failure(s).
+1280x540 android_touch_smoke 0
+Android touch smoke finished with 0 failure(s).
+1280x540 expedition_ui_smoke 0
+Expedition UI 24 panels finished with 0 failure(s).
+1280x540 entrance_smoke 0
+Entrance smoke finished with 0 failure(s).
+FINISHED

@@ -67,6 +67,15 @@ func _verify() -> void:
 		await process_frame
 		await process_frame
 		_check(paused and app.watch_panel.visible, "Camp holds combat")
+		var exit_point: Vector2 = app.watch_panel.cancel.get_global_rect().get_center()
+		_touch(2, exit_point, true)
+		app.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_OUT)
+		app.propagate_notification(Node.NOTIFICATION_APPLICATION_FOCUS_IN)
+		_touch(2, exit_point, false)
+		if not _check(paused and app.watch_panel.visible and watch_run.outcome == Run.Outcome.ACTIVE,
+				"Returning to the camp does not extract on an old release"):
+			quit(1)
+			return
 		if wave == 3:
 			_tap_control(app.watch_panel.start)
 			_check(not paused and watch_run.watch.wave == 4, "Continue at wave four")
@@ -96,6 +105,12 @@ func _verify() -> void:
 	_tap_control(app.event_panel.options[0])
 	await process_frame
 	_check(paused and event_run.events.contracts.is_empty(), "Tap only previews")
+	var accept: Vector2 = app.event_panel.accept.get_global_rect().get_center()
+	_touch(2, accept, true)
+	_tap_control(app.event_panel.options[1])
+	_touch(2, accept, false)
+	_check(paused and event_run.events.contracts.is_empty(), "A new preview needs a fresh confirmation")
+	_tap_control(app.event_panel.options[0])
 	_tap_control(app.event_panel.accept)
 	await _wait_ticks(3)
 	_check(not paused and event_run.events.contracts.size() == 1 and event_run.touch_movement.x > 0.7, "Pact resumes held stick")
@@ -313,8 +328,13 @@ func _verify() -> void:
 	_tap_control(app.book.start)
 	await process_frame
 	_check(app.challenge_picker.visible, "Touch opens the Lone Lamp contract from stamps")
-	app._close_challenge()
+	_tap_control(app.challenge_picker.cancel)
 	await process_frame
+	_check(app.book.visible and app.book.selected == 5, "Cancel returns to the selected stamp")
+	app.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	await process_frame
+	_check(app.entrance.page == "trials" and app.entrance.actions.trip.is_visible_in_tree(),
+		"Android Back closes stamps and restores trial actions")
 	await _touch_expedition(app)
 	await _touch_lone_lamp(app)
 	print("Android touch smoke finished with %d failure(s)." % _failures)

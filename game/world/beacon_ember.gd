@@ -15,6 +15,8 @@ const Lang = preload("res://game/ui/language.gd")
 @export_range(0.0, 1.0) var reinforcement_rate := 0.35
 @export_range(0.2, 2.0) var pickup_radius := 0.72
 @export_range(0.4, 1.5) var pincer_warning_seconds := 0.8
+@export_range(0.5, 3.0) var intercept_radius := 2.4
+@export_range(1, 4) var intercept_multiplier := 4
 
 var station: Station
 var carrier_id := 0
@@ -24,7 +26,12 @@ var _pincer: Array[Node3D] = []
 var _pincer_tick := 0
 var ember: Node3D
 var collected := false
-var record := {"guide": -1, "leave": -1, "pickup": -1, "return": -1, "impact": -1, "wave": ""}
+var record := {
+	"start": -1, "guide": -1, "leave": -1, "intercept": -1, "pickup": -1, "return": -1,
+	"impact": -1, "wave": "", "lit": -1, "exits": 0, "returns": 0, "recalls": 0,
+	"last_leave": -1, "last_return": -1,
+}
+var _outside := false
 var _objective: Objective
 var _director: Director
 var _marker: Node3D
@@ -42,7 +49,7 @@ func configure(objective: Objective, director: Director, seed_value: int) -> voi
 	rng.seed = hash([seed_value, &"beacon_ember"])
 	_side = rng.randi_range(0, 31)
 	_impact_angle = rng.randf_range(0.0, TAU)
-	objective.station_lit.connect(_on_lit)
+	objective.recalled.connect(_on_recall)
 
 
 func advance(player: Vector3, tick: int) -> void:
@@ -50,16 +57,15 @@ func advance(player: Vector3, tick: int) -> void:
 		return
 	if station == null:
 		station = _objective.stations[_objective.first_charge_station - 1]
+		record.start = tick
 	if station.lit:
 		close()
 		return
 	_respite_left = maxi(0, _respite_left - 1)
 	var required := _objective.required_ticks()
-	if carrier_id > 0 and _objective.aligned and station == _objective.station:
-		if not _objective.charging and record.leave < 0:
-			record.leave = tick
-		elif _objective.charging and record.leave >= 0 and record.return < 0:
-			record.return = tick
+	if carrier_id > 0 and not collected and ember == null:
+		_update_intercept(player, tick)
+	_track_ring(player, tick)
 	if ember != null and player.distance_squared_to(ember.position) <= pickup_radius * pickup_radius:
 		collected = true
 		record.pickup = tick
@@ -105,6 +111,24 @@ func advance(player: Vector3, tick: int) -> void:
 
 func station_rate() -> float:
 	return reinforcement_rate if _respite_left > 0 and station == _objective.station else 1.0
+
+
+# A short pursuit opens the guide's guard. Keep spell targeting and reaction status independent.
+func _update_intercept(player: Vector3, tick: int) -> void:
+	var carrier := _director.enemy_at(carrier_id)
+	if carrier == null or carrier.health <= 0:
+		return
+	var close_by := player.distance_squared_to(carrier.position) <= intercept_radius * intercept_radius
+	var outside := _objective.station == station and _objective.aligned and not _objective.contains(player)
+	var multiplier := intercept_multiplier if close_by and outside else 1
+	if carrier.intercept_multiplier == multiplier:
+		return
+	carrier.intercept_multiplier = multiplier
+	var label := _marker.get_node("Label") as Label3D
+	label.modulate = Color("#ffda77") if multiplier == 1 else Color.WHITE
+	label.text = Lang.t("引灯者") if multiplier == 1 else Lang.t("破绽 ×%d") % multiplier
+	if multiplier > 1 and record.intercept < 0:
+		record.intercept = tick
 
 
 func on_defeat(id: int, point: Vector3) -> void:
@@ -217,6 +241,7 @@ func _mark(parent: Node3D, moving: bool) -> Node3D:
 	var height := 1.04 if moving else 0.29
 	Fx.glow(mark, 1.35, Color("#ff7618"), true).position.y = height
 	var label := Label3D.new()
+	label.name = "Label"
 	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	label.position.y = height + 0.37
 	label.text = Lang.t("引灯者") if moving else Lang.t("余烬 +%d%%") % bonus_percent
@@ -227,6 +252,21 @@ func _mark(parent: Node3D, moving: bool) -> Node3D:
 	label.outline_size = 11
 	mark.add_child(label)
 	return mark
+
+
+# Show the gain on the progress line, so a simultaneous red-line warning stays readable.
+func progress_hint() -> String:
+	if _closed or station == null or _objective.station != station or not _objective.aligned:
+		return ""
+	var percent := floori(100.0 * station.charged_ticks / _objective.required_ticks())
+	if _respite_left > 0:
+		var title := Lang.t("守阵 %d%%  (+%d%%)") if _objective.charging else Lang.t("返阵 %d%%  (+%d%%)")
+		return title % [percent, bonus_percent]
+	if not _objective.charging:
+		if not collected and (ember != null or _director.enemy_at(carrier_id) != null):
+			return Lang.t("离圈保留  %d%%") % percent
+		return Lang.t("返阵续充  %d%%") % percent
+	return ""
 
 
 func hint(player: Vector3) -> String:
@@ -242,17 +282,23 @@ func hint(player: Vector3) -> String:
 		return Lang.t("%s 冲锋 · 侧移躲红线") % _arrow(player, impact.position)
 	if collected:
 		if _respite_left > 0:
-			if not _objective.charging and _objective.aligned and _objective.station == station:
-				return Lang.t("%s 返阵 · 充能 +%d%% · 增援减缓") % [_arrow(player, _objective.lamp.position), bonus_percent]
-			return Lang.t("余烬 +%d%% · 增援减缓") % bonus_percent
+			if not _objective.aligned or _objective.station != station:
+				return Lang.t("原灯台充能 +%d%%") % bonus_percent
+			if not _objective.charging:
+				return Lang.t("%s 返阵 · 增援减缓") % _arrow(player, _objective.lamp.position)
+			return Lang.t("增援减缓")
 		if not _objective.charging and not _objective.carrying and _objective.station == station:
 			return Lang.t("%s 返阵续充") % _arrow(player, station.position)
-	elif ember != null:
+	elif ember != null and _objective.station == station and _objective.aligned:
 		return Lang.t("%s 拾取余烬 · 充能 +%d%%") % [_arrow(player, ember.position), bonus_percent]
 	else:
 		var carrier := _director.enemy_at(carrier_id)
 		if carrier != null:
-			return Lang.t("%s 引灯者 · 追击取余烬或守阵") % _arrow(player, carrier.position)
+			var arrow := _arrow(player, carrier.position)
+			if carrier.intercept_multiplier > 1:
+				return Lang.t("%s 引灯者破绽 · 伤害 ×%d") % [arrow, carrier.intercept_multiplier]
+			if _objective.station == station and _objective.aligned:
+				return Lang.t("%s 引灯者 · 守阵或离圈近攻") % arrow
 	return ""
 
 
@@ -263,13 +309,54 @@ func _arrow(player: Vector3, target: Vector3) -> String:
 	return "↓" if diff.z > 0.0 else "↑"
 
 
-func _on_lit(target: Station) -> void:
-	if target == station:
-		close()
+func _on_recall(_position: Vector3) -> void:
+	# Replacing the lamp starts a new circle, even on the same station.
+	if not _closed and station != null and station == _objective.station and _objective.aligned:
+		record.recalls += 1
+		_outside = false
+
+
+func _track_ring(player: Vector3, tick: int) -> void:
+	if carrier_id == 0 or not _objective.aligned or station != _objective.station:
+		return
+	var outside := not _objective.contains(player)
+	if _outside == outside:
+		return
+	_outside = outside
+	if outside:
+		record.exits += 1
+		record.last_leave = tick
+		if record.leave < 0:
+			record.leave = tick
+	else:
+		record.returns += 1
+		record.last_return = tick
+		if record.return < 0:
+			record.return = tick
+
+
+func on_lit(player: Vector3, tick: int) -> void:
+	# The final charging tick can be the first tick back inside the field.
+	_track_ring(player, tick)
+	record.lit = tick
+	close()
+
+
+func summary() -> String:
+	if carrier_id == 0:
+		return ""
+	var duration := Lang.t("未点亮")
+	if record.lit >= 0:
+		duration = Lang.t("%.1f 秒") % (float(record.lit - record.start + 1) / Engine.physics_ticks_per_second)
+	return Lang.t("%d 号灯台 · %s · 离圈 %d 次 · %s") % [
+		_objective.first_charge_station, duration, record.exits, Lang.t("已拾余烬" if collected else "未拾余烬")]
 
 
 func close() -> void:
 	_closed = true
+	var carrier := _director.enemy_at(carrier_id)
+	if carrier != null:
+		carrier.intercept_multiplier = 1
 	_clear_pincer()
 	_respite_left = 0
 	for mark in [_marker, ember]:

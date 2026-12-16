@@ -65,7 +65,8 @@ var elapsed_ticks := 0
 var vigil_hint_until := 0
 var defeated_count := 0
 var outcome := Outcome.ACTIVE
-var codex_settled := false
+var map_settled := false
+var map_save_failed := false
 var defeat_source: StringName = &""
 # Bounded team totals, indexed in map order. Times are combat ticks, never wall time.
 var stats := {
@@ -593,6 +594,8 @@ func _record_light(station: Node3D) -> void:
 	if record.lit_tick >= 0:
 		return
 	record.lit_tick = elapsed_ticks
+	if beacon_ember != null and station == beacon_ember.station:
+		beacon_ember.on_lit(_player.position, elapsed_ticks)
 	if is_replica or station_relief.is_empty():
 		return
 	if party == null:

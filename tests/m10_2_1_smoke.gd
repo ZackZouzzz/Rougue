@@ -99,8 +99,9 @@ func _verify() -> void:
 		await process_frame
 		await RenderingServer.frame_post_draw
 		var volley := run.combat.elemental._volley
-		_check(volley._parts.size() == 4 and volley._parts.all(func(part): return part.visible_instance_count == 1),
-			"Plain and empowered tips and tails rendered separately")
+		_check(volley._parts.size() == 2 and volley._parts.all(func(part):
+			return part.visible_instance_count == 1 and part.mesh.get_surface_count() == 2),
+			"Plain and empowered batches each render a tip and tail")
 		_check(run._director._crowd._flames.visible_instance_count == 2, "Both transferred flames rendered")
 		var folder := OS.get_environment("ROUGUE_CROWD_SHOTS")
 		if not folder.is_empty():
