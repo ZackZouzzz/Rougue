@@ -1,0 +1,24 @@
+old-9413
+CROSSING {"elapsed":2475,"escort":true,"hp":100,"kills":79,"outcome":"WON","patrol":{},"picks":7,"rank":1,"seed":9413,"stage_ticks":[594,1247,1935],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+new-9413
+CROSSING {"elapsed":2636,"escort":true,"hp":78,"kills":79,"outcome":"WON","patrol":{"roles":["crab","smith"],"started":2,"tasks":[0,2],"traits":[0,2],"won":2,"xp":3},"picks":5,"rank":1,"seed":9413,"stage_ticks":[594,1247,1933],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+mobile-9413
+CROSSING {"elapsed":2636,"escort":true,"hp":78,"kills":79,"outcome":"WON","patrol":{"roles":["crab","smith"],"started":2,"tasks":[0,2],"traits":[0,2],"won":2,"xp":3},"picks":5,"rank":1,"seed":9413,"stage_ticks":[594,1247,1933],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+old-3202
+CROSSING {"elapsed":2645,"escort":true,"hp":65,"kills":83,"outcome":"WON","patrol":{},"picks":5,"rank":1,"seed":3202,"stage_ticks":[595,1234,1940],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+new-3202
+CROSSING {"elapsed":2724,"escort":true,"hp":56,"kills":83,"outcome":"WON","patrol":{"roles":["mirror","crab"],"started":2,"tasks":[0,2],"traits":[0,2],"won":1,"xp":1},"picks":5,"rank":1,"seed":3202,"stage_ticks":[595,1234,1939],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+mobile-3202
+CROSSING {"elapsed":2724,"escort":true,"hp":56,"kills":83,"outcome":"WON","patrol":{"roles":["mirror","crab"],"started":2,"tasks":[0,2],"traits":[0,2],"won":1,"xp":1},"picks":5,"rank":1,"seed":3202,"stage_ticks":[595,1234,1939],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+old-1729
+CROSSING {"elapsed":2553,"escort":true,"hp":100,"kills":80,"outcome":"WON","patrol":{},"picks":6,"rank":1,"seed":1729,"stage_ticks":[595,1247,1952],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+new-1729
+CROSSING {"elapsed":2683,"escort":true,"hp":56,"kills":80,"outcome":"WON","patrol":{"roles":["smith","mirror"],"started":2,"tasks":[0,1],"traits":[1,0],"won":1,"xp":1},"picks":8,"rank":1,"seed":1729,"stage_ticks":[595,1234,1921],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+mobile-1729
+CROSSING {"elapsed":2683,"escort":true,"hp":56,"kills":80,"outcome":"WON","patrol":{"roles":["smith","mirror"],"started":2,"tasks":[0,1],"traits":[1,0],"won":1,"xp":1},"picks":8,"rank":1,"seed":1729,"stage_ticks":[595,1234,1921],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+old-8052
+CROSSING {"elapsed":2649,"escort":true,"hp":47,"kills":83,"outcome":"WON","patrol":{},"picks":6,"rank":1,"seed":8052,"stage_ticks":[594,1234,1941],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+new-8052
+CROSSING {"elapsed":2649,"escort":true,"hp":65,"kills":83,"outcome":"WON","patrol":{"roles":["mirror","smith"],"started":2,"tasks":[0,2],"traits":[0,1],"won":2,"xp":3},"picks":5,"rank":1,"seed":8052,"stage_ticks":[594,1234,1940],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+mobile-8052
+CROSSING {"elapsed":2649,"escort":true,"hp":65,"kills":83,"outcome":"WON","patrol":{"roles":["mirror","smith"],"started":2,"tasks":[0,2],"traits":[0,1],"won":2,"xp":3},"picks":5,"rank":1,"seed":8052,"stage_ticks":[594,1234,1940],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}

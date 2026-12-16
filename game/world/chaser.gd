@@ -25,6 +25,7 @@ var spell_cover: BridgeShield
 var armor_source: Node3D
 var shell_target: Node3D
 var shell_front := Vector3.ZERO
+var claw_multiplier := 0.0
 var intercept_multiplier := 1
 var navigation_waypoint := Vector3.INF
 var _area_victims: Dictionary[int, bool] = {}
@@ -159,7 +160,11 @@ func effective_damage(damage: int) -> int:
 	damage *= intercept_multiplier
 	if shell_target != null and not shell_front.is_zero_approx():
 		var front := shell_front.dot(shell_target.position - position) >= 0
-		damage = maxi(1, roundi(damage * (0.65 if front else 1.65)))
+		if claw_multiplier > 0.0:
+			if front:
+				damage = maxi(1, roundi(damage * claw_multiplier))
+		else:
+			damage = maxi(1, roundi(damage * (0.65 if front else 1.65)))
 	if is_instance_valid(armor_source) and not armor_source.is_queued_for_deletion():
 		damage = roundi(damage * 0.7)
 	if status.melting and (status.burn_ticks > 0 or status.burn_last_tick):

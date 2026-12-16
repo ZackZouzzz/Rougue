@@ -3,6 +3,12 @@
   "beaconEncounters": {
     "xpPerLight": 1,
     "xpLights": 2,
+    "patrol": {
+      "huntSeconds": 18, "bonusXp": 1, "challengeXp": 2, "firstSeconds": 3, "secondSeconds": 14,
+      "crab": {"hp": 2.4, "speed": 0.78, "frontDamage": 0.4},
+      "mirror": {"hp": 1.6, "speed": 1.0},
+      "smith": {"hp": 1.4, "speed": 0.86}
+    },
     "bonusPercent": 20,
     "normal": {"heal": 24, "sigilCooldown": 10, "returnSeconds": 4},
     "hard": {"heal": 18, "sigilCooldown": 11, "returnSeconds": 3.5},

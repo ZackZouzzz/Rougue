@@ -2,6 +2,7 @@ extends Node3D
 
 const Lang = preload("res://game/ui/language.gd")
 
+signal batch_member(enemy: CharacterBody3D)
 signal hostile_shot_requested(origin: Vector3, direction: Vector3, speed: float, damage: int, source: StringName)
 signal area_attack_requested(attacker: Node3D, from: Vector3, to: Vector3, radius: float, damage: int, force: float)
 signal enemy_self_defeated(entity_id: int, point: Vector3)
@@ -205,7 +206,7 @@ func _spawn_batch(number: int, origin: Vector3, guaranteed_elite: bool = false) 
 		var elite_point := _find_spawn_position(origin, false)
 		if not elite_point.is_finite():
 			elite_point = _edge_away_from(origin)
-		add_enemy(Config.ELITE, elite_point)
+		batch_member.emit(add_enemy(Config.ELITE, elite_point))
 		count -= 1
 	var room := _special_room()
 	for index in mini(count + extra, maxi(0, cap - get_child_count())):
@@ -226,7 +227,9 @@ func _spawn_batch(number: int, origin: Vector3, guaranteed_elite: bool = false) 
 				id = Config.CHASER
 			else:
 				room[id] -= 1
-		add_enemy(id, point)
+		var actor := add_enemy(id, point)
+		if id == Config.CHASER:
+			batch_member.emit(actor)
 
 
 # Fixed sentries and bridge encounters keep their scripted roles but consume ambient slots.

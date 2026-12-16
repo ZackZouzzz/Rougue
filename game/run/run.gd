@@ -70,6 +70,8 @@ var watch: Watch
 var fire_trail: FireTrail
 var arrival: Arrival
 var station_relief: Dictionary = {}
+const Patrol = preload("res://game/run/patrol.gd")
+var patrol: Patrol
 var encounter_rules: Dictionary = {}
 var beacon_ember: BeaconEmber
 var elapsed_ticks := 0
@@ -184,6 +186,11 @@ func _ready() -> void:
 		run_seed = randi()
 	setup.seed = run_seed
 	_director.set_run_seed(run_seed)
+	if not encounter_rules.is_empty():
+		patrol = Patrol.new()
+		add_child(patrol)
+		patrol.configure(self)
+		stats["patrol"] = patrol.record
 	if level_id == RunSetup.WASTELAND and not encounter_rules.is_empty():
 		beacon_ember = get_node_or_null("BeaconEmber")
 		if beacon_ember != null:
@@ -410,7 +417,7 @@ func _advance_vigil(elite: Chaser) -> void:
 	shell.advance(elite, elapsed_ticks)
 
 
-func mark_elite(elite: Node3D, title := "") -> void:
+func mark_elite(elite: Node3D, title := "") -> Label3D:
 	var mark := Label3D.new()
 	mark.text = Lang.t("◆ 守关精英") if title.is_empty() else title
 	mark.modulate = Color("#ffdc89")
@@ -419,6 +426,7 @@ func mark_elite(elite: Node3D, title := "") -> void:
 	mark.position.y = 1.12
 	mark.pixel_size = 0.0048
 	elite.add_child(mark)
+	return mark
 
 
 func _physics_process(delta: float) -> void:
@@ -528,6 +536,8 @@ func _physics_process(delta: float) -> void:
 			if enemy is TideShell:
 				enemy.advance_tide(salt, elapsed_ticks)
 	combat.advance_statuses(enemies)
+	if patrol != null:
+		patrol.advance(enemies, tide_danger)
 	var lantern_target := Vector3.INF if objective.carrying else objective.lamp.position
 	var touching: Dictionary[Chaser, PlayerBody] = {}
 	for enemy: Chaser in enemies:
@@ -550,6 +560,8 @@ func _physics_process(delta: float) -> void:
 				enemy.navigation_waypoint = target.trail_position if follow else Vector3.INF
 				if watch != null and watch.followers.has(enemy.entity_id):
 					enemy.navigation_waypoint = watch.followers[enemy.entity_id]
+			if patrol != null and patrol.routes.has(enemy.entity_id):
+				enemy.navigation_waypoint = patrol.routes[enemy.entity_id]
 			if enemy.chase(destination, delta):
 				touching[enemy] = target
 		if enemy.config_id == Config.ELITE and setup.contract == RunSetup.VIGIL:
@@ -904,7 +916,10 @@ func _record_enemy_death(entity_id: int, ground_position: Vector3) -> void:
 	if fire_trail and is_instance_valid(enemy) and not combat.elemental.skills.fusion.resolving:
 		fire_trail.on_death(enemy)
 		combat.elemental.skills.on_death(enemy)
-	progression.drop_experience(ground_position, enemy.xp_value if is_instance_valid(enemy) else 1)
+	var xp := enemy.xp_value if is_instance_valid(enemy) else 1
+	if patrol != null:
+		xp += patrol.claim(entity_id)
+	progression.drop_experience(ground_position, xp)
 	if is_instance_valid(enemy) and enemy.drops_relic:
 		var side := -1.0 if ground_position.x > 0.0 else 1.0
 		progression.drop_experience(ground_position + Vector3(0.28 * side, 0.0, 0.0), 0, true)

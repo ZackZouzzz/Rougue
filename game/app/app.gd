@@ -210,6 +210,12 @@ func _ready() -> void:
 	event_button.add_theme_font_size_override("font_size", 16)
 	event_button.add_theme_color_override("font_color", Color("#ffda90"))
 	event_button.add_theme_color_override("font_disabled_color", Color("#a1ecdc"))
+	var notice_style := StyleBoxFlat.new()
+	notice_style.bg_color = Color("#0d2025ef")
+	notice_style.border_color = Color("#639693")
+	notice_style.set_border_width_all(1)
+	notice_style.set_corner_radius_all(7)
+	event_button.add_theme_stylebox_override("disabled", notice_style)
 	event_button.pressed.connect(_open_event)
 	$UI.add_child(codex_panel)
 	codex_panel.theme = main_menu.theme
@@ -421,6 +427,13 @@ func _update_event() -> void:
 		message = "%s  ·  %ds" % [state, ceili((ev.deadline - tick) / hz)]
 	elif tick < ev.notice_end:
 		message = ev.notice
+	elif active_run.patrol != null:
+		message = active_run.patrol.banner()
+		var hunted := active_run.patrol.target
+		if is_instance_valid(hunted) and message.contains("\n"):
+			var direction := _station_arrow(hunted.host.global_position)
+			if not direction.is_empty():
+				message = direction + " " + message
 	event_button.visible = not message.is_empty()
 	event_button.disabled = ev.kind.is_empty()
 	if event_button.text != message:
@@ -1293,6 +1306,8 @@ func _set_view(view: View) -> void:
 					var key := String(active_run.level_id)
 					var target := Lang.t("灯台精通 · %s  %s · 击败首领") % [Mastery.goal(key), Mastery.count_text(key, active_run.stats)]
 					summary = target + "\n" + Mastery.tip(key) + ("" if summary.is_empty() else "\n" + summary)
+				if active_run.patrol != null:
+					summary += active_run.patrol.pause_text()
 				overlay_summary.visible = not summary.is_empty()
 				if overlay_summary.visible:
 					overlay_summary.text = summary
@@ -1434,6 +1449,9 @@ func _finish_map(result: Run.Outcome) -> void:
 		if not active_run.encounter_rules.is_empty():
 			var rewards: Dictionary = active_run.stats.beacon_rewards
 			overlay_summary.text += Lang.t("   ·   点灯 +%d 经验 / +%d 生命") % [rewards.xp, rewards.healing]
+		if active_run.patrol != null and active_run.patrol.record.started > 0:
+			var logbook := active_run.patrol.record
+			overlay_summary.text += Lang.t("   ·   巡猎 %d/%d") % [logbook.won, logbook.started]
 		var charm := active_run.health.charm
 		var show_ember := active_run.beacon_ember != null and active_run.beacon_ember.carrier_id > 0
 		var charm_line := ""
@@ -1457,7 +1475,8 @@ func _finish_map(result: Run.Outcome) -> void:
 			overlay_summary.text += (Lang.t(" · 反应 %d") if compact else Lang.t("\n元素反应  %d")) % active_run.combat.reaction_count
 		if result == Run.Outcome.DEFEATED:
 			var sources := {&"tower_beam": Lang.t("塔楼射线"), &"city": Lang.t("长夜司灯官与城区机关"), &"chaser": Lang.t("噬暗魔"), &"charger": Lang.t("影袭者"), &"gatekeeper": Lang.t("守门兽"),
-				&"ranged_projectile": Lang.t("暗影射手弹体"), &"bomber": Lang.t("自爆灯蛾"), &"elite": Lang.t("精英·暗影重甲"), &"tide_shell": Lang.t("潮壳兵"), &"tide": Lang.t("盐场涨潮")}
+				&"ranged_projectile": Lang.t("暗影射手弹体"), &"bomber": Lang.t("自爆灯蛾"), &"elite": Lang.t("精英·暗影重甲"), &"tide_shell": Lang.t("潮壳兵"), &"tide": Lang.t("盐场涨潮"),
+				&"crab": Lang.t("抱灯蟹"), &"mirror": Lang.t("镜面侍从"), &"smith": Lang.t("拾骨匠")}
 			overlay_summary.text += Lang.t("\n致命伤害  %s") % sources.get(active_run.defeat_source, Lang.t("怪物攻击"))
 	var lesson: Node = active_run.city_lab if active_run.city_lab != null else active_run.surf_lab
 	if lesson == null:

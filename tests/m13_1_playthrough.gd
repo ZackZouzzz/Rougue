@@ -32,7 +32,14 @@ func _play() -> void:
 	var valid := true
 	while run.outcome == Run.Outcome.ACTIVE and run.elapsed_ticks < 10800:
 		while paused and run.progression.offer_id > 0 and choices < 80:
+			var offer := run.progression.offer_id
 			app._choose_upgrade(0)
+			# Consecutive level-ups refresh the controls on the next idle frame.
+			await process_frame
+			if run.progression.offer_id == offer:
+				push_error("Offer not accepted: %d" % offer)
+				valid = false
+				break
 			choices += 1
 		if paused:
 			valid = false
@@ -62,7 +69,7 @@ func _play() -> void:
 	var earned := int(app._profile.mastery.get("cavern", 0))
 	valid = valid and earned == int(run.outcome == Run.Outcome.WON and swarm.record.deliveries == 2)
 	print("CROSSING ", JSON.stringify({"seed":number,"escort":escort,"stage_ticks":ticks,"elapsed":run.elapsed_ticks,
-		"hp":run.health.current_health,"kills":run.defeated_count,"picks":choices,"swarm":swarm.record,
+		"hp":run.health.current_health,"kills":run.defeated_count,"picks":choices,"swarm":swarm.record, "patrol":run.stats.get("patrol", {}),
 		"outcome":Run.Outcome.keys()[run.outcome],"rank":earned}))
 	app._return_to_menu()
 	await process_frame

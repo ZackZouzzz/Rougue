@@ -1,0 +1,21 @@
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+BUDGET wasteland normal population 44 identical true
+BUDGET wasteland hard population 64 identical true
+BUDGET wasteland nightmare population 80 identical true
+BUDGET mine normal population 27 identical true
+BUDGET mine hard population 38 identical true
+BUDGET mine nightmare population 53 identical true
+BUDGET ferry normal population 33 identical true
+BUDGET ferry hard population 38 identical true
+BUDGET ferry nightmare population 35 identical true
+BUDGET salt normal population 26 identical true
+BUDGET salt hard population 35 identical true
+BUDGET salt nightmare population 53 identical true
+BUDGET cavern normal population 43 identical true
+BUDGET cavern hard population 63 identical true
+BUDGET cavern nightmare population 74 identical true
+BUDGET city normal population 18 identical true
+BUDGET city hard population 25 identical true
+BUDGET city nightmare population 38 identical true
+Budget finished with 0 failure(s).

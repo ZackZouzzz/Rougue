@@ -1,6 +1,6 @@
 extends MeshInstance3D
 ## The existing shell shader and Chaser.effective_damage share the same +Z front.
-## Only contract elites get this node. Its clock belongs to the run, not the renderer.
+## Campaign and contract shells advance on the combat clock.
 const Chaser = preload("res://game/world/chaser.gd")
 var next_turn := 0
 

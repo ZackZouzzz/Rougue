@@ -193,7 +193,7 @@ static func encounter_rules(id: StringName) -> Dictionary:
 	load_data()
 	var rules: Dictionary = _data.beaconEncounters
 	return {"xp": int(rules.xpPerLight), "lights": int(rules.xpLights),
-		"bonus": int(rules.bonusPercent)}.merged(rules[String(id)])
+		"bonus": int(rules.bonusPercent), "patrol": rules.patrol}.merged(rules[String(id)])
 
 
 static func rarity_weights() -> Dictionary:
