@@ -20,6 +20,8 @@ const STAMPS := {"wasteland": "荒原灯站", "ferry": "断桥渡口", "mine": "
 	"city": "长夜灯城", "lone_lamp": "矿道孤灯", "trip_mine": "矿道远征", "trip_ferry": "渡口远征",
 	"cavern": "烬火幽窟",
 	Setup.REVERSE: "盐场逆流", Setup.BANKS: "渡口双岸", Setup.VIGIL: "荒原守夜"}
+const Mastery = preload("res://game/progression/beacon_mastery.gd")
+var mastery := {}
 var stamps := {}
 var unlocked_heroes := Heroes.initial_heroes()
 var selected_hero := Heroes.LAMPLIGHTER
@@ -42,6 +44,11 @@ func _init(path: String = DEFAULT_PATH) -> void:
 		data = backup
 	expedition_unlocked = primary.get("expedition_unlocked", false) or backup.get("expedition_unlocked", false)
 	for saved in [primary, backup]:
+		if saved.get("mastery") is Dictionary:
+			for key in saved.mastery:
+				var rank: Variant = saved.mastery[key]
+				if key in Mastery.GOALS and typeof(rank) in [TYPE_FLOAT, TYPE_INT] and rank in [1, 2, 3]:
+					mastery[key] = maxi(int(mastery.get(key, 0)), int(rank))
 		if saved.has("watch"):
 			_merge_watch(saved.watch)
 		if saved.get("stamps") is Dictionary:
@@ -131,7 +138,19 @@ func settle_map(setup: Setup, won: bool, ticks: int, lit: bool, stats: Dictionar
 		unlocked_heroes.append(Heroes.THUNDERCALLER)
 	var receipt: Dictionary
 	if not stats.is_empty():
+		var previous := int(mastery.get(key, 0))
+		var rank := int(Codex.RANK.get(setup.difficulty_id, 0))
+		var improved: bool = won and setup.campaign_encounters and rank > previous and stats.get("mastered", false) == true
+		if improved:
+			mastery[key] = rank
 		receipt = settle(key, setup.difficulty_id, won, ticks, stats)
+		if improved:
+			if not receipt.is_empty():
+				receipt.mastery = rank
+			elif previous > 0:
+				mastery[key] = previous
+			else:
+				mastery.erase(key)
 	else:
 		var stamp := "lone_lamp" if cleared and setup.lone_lamp else ""
 		receipt = _save_stamp(stamp, ticks, expedition or frost or hero)
@@ -337,11 +356,15 @@ func _valid_watch(data: Variant) -> bool:
 
 
 func _data() -> Dictionary:
-	return {"schema_version": SCHEMA_VERSION, "frost_unlocked": frost_unlocked, "codex": codex.save_data(), "watch": watch,
+	var data := {"schema_version": SCHEMA_VERSION, "frost_unlocked": frost_unlocked, "codex": codex.save_data(), "watch": watch,
 		"expedition_unlocked": expedition_unlocked, "stamps": stamps,
 		"unlocked_heroes": Array(unlocked_heroes).map(func(id: StringName) -> String: return String(id)),
 		"selected_hero": String(selected_hero), "secondary_spell": String(secondary_spell),
 		"selected_difficulty": String(selected_difficulty)}
+	# An untouched v3 profile should remain byte-identical after an upgrade.
+	if not mastery.is_empty():
+		data.mastery = mastery.duplicate()
+	return data
 
 
 func _save() -> bool:
@@ -386,6 +409,11 @@ func _read(path: String) -> Dictionary:
 		return {}
 	if data.has("watch") and not _valid_watch(data.watch):
 		return {}
+	if data.get("mastery") is Dictionary:
+		for key in data.mastery:
+			var rank: Variant = data.mastery[key]
+			if rank is float and rank == int(rank):
+				data.mastery[key] = int(rank)
 	if data.get("stamps") is Dictionary:
 		for key in data.stamps:
 			if data.stamps[key] is float:

@@ -141,6 +141,8 @@ var _use_touch := OS.has_feature("mobile")
 var profile_path := PlayerProfile.DEFAULT_PATH
 var _profile: PlayerProfile
 var _retry_waiting := false
+const Mastery = PlayerProfile.Mastery
+var _previous_mastery := ""
 var _previous_ember := ""
 var _playtest_saved := false
 var _easy_start_position: Vector3
@@ -1127,13 +1129,16 @@ func _confirm_retry() -> void:
 		&"", active_run.setup.contract)
 	setup.is_rechallenge = true
 	var retry_pool := active_run.progression.chapter_pool
+	var last_mastery := Mastery.count_text(active_run.level_id, active_run.stats) if not active_run.encounter_rules.is_empty() else ""
 	var last_ember := active_run.beacon_ember.summary() if active_run.beacon_ember != null else ""
 	_unload_run()
 	_start_run(setup, retry_pool)
 	_previous_ember = last_ember
+	_previous_mastery = last_mastery
 
 
 func _unload_run() -> void:
+	_previous_mastery = ""
 	_previous_ember = ""
 	if active_run == null:
 		return
@@ -1266,6 +1271,7 @@ func _set_view(view: View) -> void:
 			retry_details.text = Lang.t("第 %d 段  ·  %s  ·  种子 %d") % [d.stage + 1, level_name, d.seed]
 		if view != View.PAUSED and not editing_retry and not active_run.events.summary().is_empty():
 			retry_details.text += "\n" + active_run.events.summary()
+		retry_details.add_theme_constant_override("line_spacing", 1)
 		if retry_details.text.contains("\n"):
 			retry_details.add_theme_font_size_override("font_size", 16)
 		else:
@@ -1282,6 +1288,11 @@ func _set_view(view: View) -> void:
 		View.PAUSED:
 			if not active_run.setup.journey:
 				var summary := active_run.events.summary()
+				if not active_run.encounter_rules.is_empty():
+					overlay_summary.add_theme_font_size_override("font_size", 17)
+					var key := String(active_run.level_id)
+					var target := Lang.t("灯台精通 · %s  %s · 击败首领") % [Mastery.goal(key), Mastery.count_text(key, active_run.stats)]
+					summary = target + "\n" + Mastery.tip(key) + ("" if summary.is_empty() else "\n" + summary)
 				overlay_summary.visible = not summary.is_empty()
 				if overlay_summary.visible:
 					overlay_summary.text = summary
@@ -1293,7 +1304,9 @@ func _set_view(view: View) -> void:
 		View.RESULTS:
 			var lines := overlay_summary.text.count("\n")
 			var dense := lines >= 6 or not active_run.events.summary().is_empty() or not ember_summary.is_empty()
-			var compact := lines >= 8 or (not ember_summary.is_empty() and lines + retry_details.text.count("\n") >= 9)
+			var compact := lines + retry_details.text.count("\n") >= 8
+			if compact:
+				_actions.add_theme_constant_override("separation", 4)
 			overlay_summary.add_theme_font_size_override("font_size", 14 if compact else (16 if dense else 18))
 			overlay_summary.add_theme_constant_override("line_spacing", 1 if dense else 3)
 			overlay_title.text = _result_title
@@ -1324,6 +1337,8 @@ func _settle_map(result: Run.Outcome) -> Dictionary:
 		var fx := run.combat.elemental.skills
 		stats = {"event_materials": run.events.materials, "ignite": fx.ignited, "freeze": fx.frozen, "chain": fx.longest_chain,
 			"coals": run.fire_trail.ember_kills, "fire_build": run.progression.upgrade_stacks.has(Config.FireTree.ROOT)}
+		if not run.encounter_rules.is_empty():
+			stats.mastered = Mastery.complete(run.level_id, run.stats)
 	var receipt := _profile.settle_map(run.setup, result == Run.Outcome.WON, run.elapsed_ticks,
 		run.objective.lit_count > 0, stats)
 	run.map_save_failed = receipt.is_empty()
@@ -1366,6 +1381,22 @@ func _on_finished(result: Run.Outcome) -> void:
 	_finish_map(result)
 
 
+func _mastery_review(result: Run.Outcome, receipt: Dictionary) -> String:
+	var key := String(active_run.level_id)
+	var count := Mastery.count_text(key, active_run.stats)
+	if not _previous_mastery.is_empty():
+		count = _previous_mastery + " → " + count
+	if not Mastery.complete(key, active_run.stats):
+		return Lang.t("精通 %s · %s") % [count, Mastery.tip(key)]
+	count = Mastery.goal(key) + " " + count
+	if result != Run.Outcome.WON:
+		return Lang.t("精通 %s · 动作完成，还需通关") % count
+	if active_run.map_save_failed:
+		return Lang.t("精通 %s · 等待保存") % count
+	var rank := int(_profile.mastery.get(key, 0))
+	return Lang.t("精通 %s · 新纪录 %d/3" if receipt.has("mastery") else "精通 %s · 最佳 %d/3") % [count, rank]
+
+
 func _finish_map(result: Run.Outcome) -> void:
 	var seconds := floori(float(active_run.elapsed_ticks) / Engine.physics_ticks_per_second)
 	var elapsed := _format_time(seconds)
@@ -1400,6 +1431,9 @@ func _finish_map(result: Run.Outcome) -> void:
 		else:
 			overlay_summary.text += Lang.t("\n点亮灯台  %d / %d") % [
 				active_run.objective.lit_count, active_run.objective.stations.size()]
+		if not active_run.encounter_rules.is_empty():
+			var rewards: Dictionary = active_run.stats.beacon_rewards
+			overlay_summary.text += Lang.t("   ·   点灯 +%d 经验 / +%d 生命") % [rewards.xp, rewards.healing]
 		var charm := active_run.health.charm
 		var show_ember := active_run.beacon_ember != null and active_run.beacon_ember.carrier_id > 0
 		var charm_line := ""
@@ -1419,7 +1453,7 @@ func _finish_map(result: Run.Outcome) -> void:
 			var pair := Lang.t("留薪 %d") % fuse.pairs if active_run.progression.spell_level(Config.FIRE) > 0 else Lang.t("反应 %d") % active_run.combat.reaction_count
 			overlay_summary.text += Lang.t("\n火线命中 %d · 回响 %d 次命中 %d · %s") % [fuse.hits, fuse.echoes, fuse.echo_hits, pair]
 		elif not active_run.simple_mode:
-			var compact := show_ember or charm.id != &"" or (active_run.ferry != null and active_run.ferry.beam.shots > 0)
+			var compact := not active_run.encounter_rules.is_empty() or show_ember or charm.id != &"" or (active_run.ferry != null and active_run.ferry.beam.shots > 0)
 			overlay_summary.text += (Lang.t(" · 反应 %d") if compact else Lang.t("\n元素反应  %d")) % active_run.combat.reaction_count
 		if result == Run.Outcome.DEFEATED:
 			var sources := {&"tower_beam": Lang.t("塔楼射线"), &"city": Lang.t("长夜司灯官与城区机关"), &"chaser": Lang.t("噬暗魔"), &"charger": Lang.t("影袭者"), &"gatekeeper": Lang.t("守门兽"),
@@ -1442,6 +1476,8 @@ func _finish_map(result: Run.Outcome) -> void:
 		_set_view(View.RESULTS)
 		return
 	var settlement := _settle_map(result)
+	if not active_run.encounter_rules.is_empty():
+		overlay_summary.text += "\n" + _mastery_review(result, settlement)
 	var stamp: String = settlement.get("stamp", "")
 	if not active_run.setup.contract.is_empty():
 		var id := active_run.setup.contract
@@ -1466,7 +1502,8 @@ func _finish_map(result: Run.Outcome) -> void:
 	if active_run.simple_mode and result == Run.Outcome.WON and _profile.frost_unlocked:
 		overlay_summary.text += Lang.t("\n出战配置 → 普通难度可装备霜针")
 	if hero_unlocked:
-		overlay_summary.text += Lang.t("\n已解锁英雄 · 引雷师")
+		var unlock := Lang.t("\n已解锁英雄 · 引雷师")
+		overlay_summary.text += unlock.replace("\n", "   ·   ") if frost_unlocked else unlock
 	if frost_unlocked or hero_unlocked:
 		menu_loadout.show_choices(_profile, _profile.selected_hero, _profile.secondary_spell)
 	_set_view(View.RESULTS)
@@ -2022,6 +2059,16 @@ func _update_ability_hint(required: int) -> void:
 		_update_easy_hint(required)
 		return
 	var actor := active_run._player
+	var crossing := active_run.fireflies
+	if crossing != null and crossing.visible:
+		ability_hint.text = crossing.hint()
+		if crossing.guiding(actor.position):
+			if crossing.step < 2:
+				objective_hint.text = Lang.t("引萤过桥 · 持灯前进")
+			guide_arrow.hide()
+			if actor.position.distance_to(crossing.target()) > 0.6:
+				_point_at(crossing.target(), false, true)
+		return
 	if active_run.beacon_ember != null:
 		var encounter_hint := active_run.beacon_ember.hint(actor.position)
 		if active_run.beacon_ember.return_to_lamp():

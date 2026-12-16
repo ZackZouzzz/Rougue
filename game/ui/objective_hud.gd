@@ -114,6 +114,8 @@ func _alert(run: Run) -> String:
 	if not run.full_level and (run.mine_lab != null or run.ferry_lab != null or run.surf_lab != null or run.city_lab != null):
 		return _app.ability_hint.text
 	if run.full_level and not run.boss_spawned:
+		if run.fireflies != null and run.fireflies.visible:
+			return _app.ability_hint.text
 		if run.surf_lab != null and run.surf_lab.rally_active():
 			return _app.ability_hint.text
 		if run.ferry_lab != null and (run.ferry_lab._pad.visible or run.ferry_lab._warning()):

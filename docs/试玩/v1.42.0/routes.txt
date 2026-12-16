@@ -1,0 +1,4 @@
+CROSSING {"elapsed":2716,"escort":true,"hp":65,"kills":83,"outcome":"WON","picks":6,"rank":1,"seed":3202,"stage_ticks":[594,1230,1932],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+CROSSING {"elapsed":2762,"escort":false,"hp":67,"kills":91,"outcome":"WON","picks":7,"rank":0,"seed":3202,"stage_ticks":[594,1310,2027],"swarm":{"deliveries":0,"expired":0,"legs":[false,false]}}
+CROSSING {"elapsed":2514,"escort":true,"hp":76,"kills":79,"outcome":"WON","picks":7,"rank":1,"seed":9413,"stage_ticks":[594,1243,1929],"swarm":{"deliveries":2,"expired":0,"legs":[true,true]}}
+CROSSING {"elapsed":2515,"escort":false,"hp":100,"kills":94,"outcome":"WON","picks":6,"rank":0,"seed":9413,"stage_ticks":[594,1310,2027],"swarm":{"deliveries":0,"expired":1,"legs":[false,false]}}

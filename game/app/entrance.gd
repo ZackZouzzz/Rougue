@@ -1,6 +1,7 @@
 extends Control
 ## Main menu and its five subpages. App owns the profile and run lifecycle.
 const Setup = preload("res://game/run/run_setup.gd")
+const Mastery = preload("res://game/progression/beacon_mastery.gd")
 const LEVELS := [Setup.WASTELAND, Setup.FERRY, Setup.MINE, Setup.SALT, Setup.CITY, Setup.CAVERN]
 const Lang = preload("res://game/ui/language.gd")
 const Preferences = preload("res://game/ui/local_preferences.gd")
@@ -202,6 +203,7 @@ func _build_maps() -> void:
 		var area := Rect2((i % 2) * 206, 178 + floori(i / 2.0) * 102, 194, 93)
 		var tile := _tile(maps, String(LEVELS[i]), area, Lang.t(Setup.LEVEL_NAMES[LEVELS[i]]),
 			details[i], app._start_local.bind(LEVELS[i]))
+		tile.set_meta("easy_detail", details[i])
 		map_notes.append(_label(tile, "", 17, 62, 170, 24, 14, AMBER))
 		if i == 0:
 			first.maps = tile
@@ -399,17 +401,23 @@ func _refresh_maps() -> void:
 		if secondary != &"":
 			loadout += "  ·  " + Lang.t(C.spell(secondary).name)
 	map_loadout.text = build_detail.text + "  ·  " + loadout
-	map_hint.text = Lang.t("简单模式可自由练习。普通及以上首通解锁奖励。") if easy else Lang.t("首通奖励会加入后续对局的升级卡池。")
+	map_hint.text = Lang.t("简单模式可自由练习。普通及以上首通解锁奖励。") if easy else Lang.t("灯台精通 %d/18 · 完成目标并通关，记录最高难度") % Mastery.total(app._profile.mastery)
 	for i in LEVELS.size():
 		var key := String(LEVELS[i])
 		var ms := int(app._profile.stamps.get(key, 0))
 		if ms > 0:
-			map_notes[i].text = Lang.t("最佳  %02d:%02d.%02d") % [ms / 60000, ms / 1000 % 60, ms / 10 % 100]
+			var centiseconds := roundi(ms / 10.0)
+			map_notes[i].text = Lang.t("最佳  %02d:%02d.%02d") % [centiseconds / 6000, centiseconds / 100 % 60, centiseconds % 100]
 		else:
 			var reward: String = C.Chapters.CARDS[C.Chapters.card_for(key)][1]
 			var prefix := Lang.t("普通首通  %s") if easy else Lang.t("首通  %s")
 			map_notes[i].text = prefix % Lang.t(reward)
 		var tile: Button = actions[key]
+		var detail := tile.get_node("Detail") as Label
+		var rank := int(app._profile.mastery.get(key, 0))
+		detail.text = tile.get_meta("easy_detail") if easy else "%d/3  %s" % [rank, Mastery.goal(key)]
+		detail.add_theme_color_override("font_color", MUTED if easy or not rank else Color("#86eed1"))
+		detail.add_theme_font_size_override("font_size", 13 if Lang.english and not easy else 14)
 		tile.accessibility_description = tile.get_node("Detail").text + " · " + map_notes[i].text
 
 

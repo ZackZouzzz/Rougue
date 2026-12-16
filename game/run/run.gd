@@ -40,6 +40,8 @@ const TideShell = preload("res://game/world/tide_shell.gd")
 var tide_trial := false
 var shells_spawned := 0
 var _last_warning := -1
+const Fireflies = preload("res://game/world/firefly_crossing.gd")
+var fireflies: Fireflies
 const CavernArena = preload("res://game/world/cavern/cavern_arena.gd")
 const Charm = preload("res://game/combat/lamp_charm.gd")
 
@@ -228,6 +230,11 @@ func _ready() -> void:
 	cavern = _arena as CavernArena
 	if cavern != null:
 		cavern.bind_objective(objective)
+		if not encounter_rules.is_empty():
+			fireflies = Fireflies.new()
+			add_child(fireflies)
+			fireflies.configure(objective, run_seed, encounter_rules.bonus)
+			stats["fireflies"] = fireflies.record
 		_director.spawn_allowed = cavern.spawn_allowed
 	if ferry != null:
 		ferry.both_banks = setup.contract == RunSetup.BANKS
@@ -448,6 +455,8 @@ func _physics_process(delta: float) -> void:
 		if beacon_ember != null:
 			beacon_ember.advance(_player.position, elapsed_ticks)
 		objective.set_holder(_player.rig)
+		if fireflies != null:
+			fireflies.advance(_player.position, elapsed_ticks, combat)
 	else:
 		party.advance_lamp(_lamp_toggle_requested)
 	_lamp_toggle_requested = false

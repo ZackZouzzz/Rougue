@@ -9,7 +9,7 @@ const RADIUS := 0.62
 const CYAN := Color("#63eaff")
 const GOLD := Color("#ffcd54")
 
-var record := {"hits": 0, "refractions": 0, "north_tick": -1, "south_tick": -1}
+var record := {"paired": false, "hits": 0, "refractions": 0, "north_tick": -1, "south_tick": -1}
 var _objective: Lamp
 var _junction: Lamp.LampStation
 var _progression: Node
@@ -17,6 +17,7 @@ var bonus_percent := 25
 var campaign := false
 var _combat: Node
 var _fragments: Dictionary = {}
+var _first_volley := -1
 var _lit := [false, false]
 var _stones: Array[Node3D] = []
 var _colors: Array[StandardMaterial3D] = []
@@ -54,7 +55,7 @@ func can_aim(origin: Vector3, reach: float) -> bool:
 
 func track(bolt: Bolt, socket: Vector3) -> void:
 	if not _junction.lit and record.hits < 2 and Mine.is_junction_socket(socket):
-		_fragments[bolt] = Vector2(socket.x, socket.z)
+		_fragments[bolt] = [Vector2(socket.x, socket.z), record.refractions]
 
 
 func advance(tick: int, player: Vector3) -> void:
@@ -80,21 +81,25 @@ func advance(tick: int, player: Vector3) -> void:
 		if not is_instance_valid(bolt):
 			_fragments.erase(bolt)
 			continue
-		var start: Vector2 = _fragments[bolt]
+		var start: Vector2 = _fragments[bolt][0]
 		var end := Vector2(bolt.position.x, bolt.position.z)
 		for index in SPOTS.size():
 			if _lit[index] or _junction.lit:
 				continue
 			var target := Vector2(SPOTS[index].x, SPOTS[index].z)
 			if Geometry2D.get_closest_point_to_segment(target, start, end).distance_to(target) <= RADIUS:
-				_light(index, tick)
+				_light(index, tick, _fragments[bolt][1])
 		if bolt.is_queued_for_deletion() or record.hits == 2:
 			_fragments.erase(bolt)
 		else:
-			_fragments[bolt] = end
+			_fragments[bolt][0] = end
 
 
-func _light(index: int, tick: int) -> void:
+func _light(index: int, tick: int, volley := -1) -> void:
+	if record.hits == 0:
+		_first_volley = volley
+	else:
+		record.paired = volley > 0 and volley == _first_volley
 	_lit[index] = true
 	record.hits += 1
 	if record.hits == 2:

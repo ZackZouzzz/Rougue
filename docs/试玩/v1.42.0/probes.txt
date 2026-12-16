@@ -1,0 +1,120 @@
+android-ios_font_smoke.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Bundled glyphs without OS fallback, missing []
+PASS | Font license present
+PASS | Menu font
+PASS | All Chinese menu pages without system glyphs, missing []
+PASS | Touch control labels
+PASS | HUD Status
+PASS | HUD Defeated
+PASS | HUD Status
+PASS | HUD Status
+PASS | HUD Ability
+PASS | HUD Pause
+PASS | HUD ReturnToMenu
+PASS | HUD Spells
+PASS | 3D lamp label
+PASS | Upgrade card font
+PASS | Pause overlay font
+PASS | running map wasteland
+PASS | running map ferry
+PASS | running map mine
+PASS | running map salt
+PASS | running map city
+PASS | running map cavern
+PASS | running map echo_mine
+PASS | running map echo_field_ice
+iOS font check finished with 0 failure(s).
+android-m12_8_smoke.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Campaign encounters finished with 0 failure(s).
+android-m13_1_smoke.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Beacon mastery finished with 0 failure(s).
+windows-ios_font_smoke.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Bundled glyphs without OS fallback, missing []
+PASS | Font license present
+PASS | Menu font
+PASS | All Chinese menu pages without system glyphs, missing []
+PASS | Touch control labels
+PASS | HUD Status
+PASS | HUD Defeated
+PASS | HUD Status
+PASS | HUD Status
+PASS | HUD Ability
+PASS | HUD Pause
+PASS | HUD ReturnToMenu
+PASS | HUD Spells
+PASS | 3D lamp label
+PASS | Upgrade card font
+PASS | Pause overlay font
+PASS | running map wasteland
+PASS | running map ferry
+PASS | running map mine
+PASS | running map salt
+PASS | running map city
+PASS | running map cavern
+PASS | running map echo_mine
+PASS | running map echo_field_ice
+iOS font check finished with 0 failure(s).
+windows-m12_8_smoke.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Campaign encounters finished with 0 failure(s).
+windows-m13_1_smoke.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Beacon mastery finished with 0 failure(s).
+android-new.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+windows-new.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+PASS | Language and quality
+PASS | Prior unlocks
+PASS | Loadout and difficulty
+PASS | Stamp, best and codex
+PASS | Weekly best
+PASS | Resume takes priority
+PASS | Chinese after English
+PASS | Menu and language reload left both saves, backups and weekly record byte-identical
+PASS | Original route seed and unclaimed reward
+PASS | Depart on leg two
+android-m12_3_circle.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+CIRCLE {"crowd":1.44,"drafts":8,"first":749,"hp":60,"hp30":[102,98,84,76,68],"kills":43,"outcome":"TIMED_OUT","resumed":8,"route":0,"seed":9413,"ticks":10800}
+Circle trial finished with 0 failure(s).
+windows-m12_3_circle.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+CIRCLE {"crowd":1.44,"drafts":8,"first":749,"hp":60,"hp30":[102,98,84,76,68],"kills":43,"outcome":"TIMED_OUT","resumed":8,"route":0,"seed":9413,"ticks":10800}
+Circle trial finished with 0 failure(s).
+android-light.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Placed via lamp button at 5505
+CIRCLE {"crowd":1.61,"drafts":5,"first":749,"hp":72,"hp30":[102,98,84],"kills":24,"outcome":"WON","resumed":5,"route":4,"seed":9413,"ticks":5985}
+Circle trial finished with 0 failure(s).
+windows-light.log
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+Placed via lamp button at 5505
+CIRCLE {"crowd":1.61,"drafts":5,"first":749,"hp":72,"hp30":[102,98,84],"kills":24,"outcome":"WON","resumed":5,"route":4,"seed":9413,"ticks":5985}
+Circle trial finished with 0 failure(s).

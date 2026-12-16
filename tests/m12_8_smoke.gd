@@ -106,6 +106,7 @@ func check_mine() -> void:
 	for frame in 45:
 		await physics_frame
 	expect(run.mine_lab.record.hits == 2 and obj.stations[1].charged_ticks == saved + 72 and obj.stations[2].charged_ticks == 0, "Refraction awards junction only")
+	expect(current_scene.Mastery.complete("mine", run.stats), "Single volley earns twin crystals")
 	await capture("mine")
 	run.request_lamp_toggle()
 	await physics_frame
@@ -127,6 +128,7 @@ func check_ferry() -> void:
 	for frame in 105:
 		await physics_frame
 	expect(run.ferry_lab.record.break_tick > 0 and run.objective.stations[2].charged_ticks == 96, "Real shield hit earns 20%")
+	expect(current_scene.Mastery.complete("ferry", run.stats), "Shield break counts towards ferry mastery")
 	light(run, 1)
 	light(run, 2)
 	await physics_frame
@@ -180,6 +182,7 @@ func check_city() -> void:
 	run._player.position = run.city_lab.centers[2]
 	await physics_frame
 	expect(run.health.protection_ticks == 180, "Workshop ward")
+	expect(current_scene.Mastery.complete("city", run.stats), "Two distinct sigils count towards city mastery")
 	await capture("battle")
 	run.combat._resolve_hit(run.boss, 50000)
 	await physics_frame

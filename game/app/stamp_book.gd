@@ -154,4 +154,7 @@ func _select(index: int) -> void:
 	elif key == "lone_lamp":
 		start.text = Lang.t("挑战契约 · 选择霜针分支")
 	else:
+		if key in Profile.Mastery.GOALS:
+			info.text = Lang.t("灯台精通 %d/3 · %s · 完成后击败首领") % [_profile.mastery.get(key, 0), Profile.Mastery.goal(key)]
+			hint.text = Profile.Mastery.tip(key)
 		start.text = Lang.t("单人出发 · ") + _diff + " · " + Lang.t(Profile.STAMPS.values()[index])
